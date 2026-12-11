@@ -19,12 +19,7 @@
 
 See **[SETUP.md](./SETUP.md)** for full step-by-step instructions across every environment:
 
-1. **Bind your GitHub repo & rebuild `lib/`:**
-   ```bash
-   npm install
-   npm run configure:repo -- LolZyfurr/Slightly-iOS
-   ```
-2. **Use in Standalone Web (jsDelivr Auto-Updater):**
+1. **Use in Standalone Web (jsDelivr Auto-Updater):**
    ```html
    <div id="app"></div>
    <script type="module">
@@ -33,11 +28,11 @@ See **[SETUP.md](./SETUP.md)** for full step-by-step instructions across every e
      renderSlightlyIOS(ActionSheet, { title: 'Hello Slightly iOS' }, '#app');
    </script>
    ```
-3. **Use in Node.js or Electron:**
+2. **Use in Node.js or Electron:**
    ```bash
    npm install github:LolZyfurr/Slightly-iOS#main
    ```
-4. **Install / Sync AI Agent Skill:**
+3. **Install / Sync AI Agent Skill:**
    ```bash
    npx slightly-ios sync-skill --all
    ```
