@@ -18,7 +18,7 @@ const mountedRoots = new WeakMap<Element, Root>();
  * Injects the Slightly iOS stylesheet from jsDelivr (or a custom CSS URL) into `<head>` once.
  */
 export function injectSlightlyIOSStyles(
-  cssUrl = 'https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.css'
+  cssUrl = 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css'
 ): HTMLLinkElement | null {
   if (typeof document === 'undefined') return null;
   const existing = document.querySelector<HTMLLinkElement>('link[data-slightly-ios-css="true"]');
@@ -41,7 +41,7 @@ export function injectSlightlyIOSStyles(
  * ```html
  * <div id="app"></div>
  * <script type="module">
- *   import { ActionSheet, renderSlightlyIOS, injectSlightlyIOSStyles } from 'https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.standalone.js';
+ *   import { ActionSheet, renderSlightlyIOS, injectSlightlyIOSStyles } from 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.standalone.js';
  *   injectSlightlyIOSStyles();
  *   renderSlightlyIOS(ActionSheet, { title: 'Save Changes?' }, '#app');
  * </script>

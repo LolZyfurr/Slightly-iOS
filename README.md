@@ -22,20 +22,20 @@ See **[SETUP.md](./SETUP.md)** for full step-by-step instructions across every e
 1. **Bind your GitHub repo & rebuild `lib/`:**
    ```bash
    npm install
-   npm run configure:repo -- YOUR_GITHUB_USER/slightly-ios
+   npm run configure:repo -- LolZyfurr/Slightly-iOS
    ```
 2. **Use in Standalone Web (jsDelivr Auto-Updater):**
    ```html
    <div id="app"></div>
    <script type="module">
-     import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/autoload.js';
+     import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/autoload.js';
      const { ActionSheet, renderSlightlyIOS } = await loadSlightlyIOS();
      renderSlightlyIOS(ActionSheet, { title: 'Hello Slightly iOS' }, '#app');
    </script>
    ```
 3. **Use in Node.js or Electron:**
    ```bash
-   npm install github:YOUR_GITHUB_USER/slightly-ios#main
+   npm install github:LolZyfurr/Slightly-iOS#main
    ```
 4. **Install / Sync AI Agent Skill:**
    ```bash

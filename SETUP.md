@@ -10,7 +10,7 @@ After cloning or pushing this project to GitHub, run the configuration script on
 
 ```bash
 npm install
-npm run configure:repo -- YOUR_GITHUB_USER/slightly-ios
+npm run configure:repo -- LolZyfurr/Slightly-iOS
 ```
 
 This single command:
@@ -42,7 +42,7 @@ git push -u origin main
     <div id="app"></div>
 
     <script type="module">
-      import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/autoload.js';
+      import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/autoload.js';
 
       const { ActionSheet, renderSlightlyIOS } = await loadSlightlyIOS();
 
@@ -69,7 +69,7 @@ git push -u origin main
 If your page already uses React via import maps, load `slightly-ios.cdn.js` (which bundles icons while sharing your page's React instance):
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css" />
 
 <script type="importmap">
   {
@@ -77,7 +77,7 @@ If your page already uses React via import maps, load `slightly-ios.cdn.js` (whi
       "react": "https://esm.sh/react@19",
       "react-dom": "https://esm.sh/react-dom@19",
       "react/jsx-runtime": "https://esm.sh/react@19/jsx-runtime",
-      "slightly-ios": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.cdn.js"
+      "slightly-ios": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.cdn.js"
     }
   }
 </script>
@@ -96,8 +96,8 @@ If your page already uses React via import maps, load `slightly-ios.cdn.js` (whi
 ### Option C: Classic `<script>` Tag (Global `window.SlightlyIOS`)
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.css" />
-<script src="https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.umd.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css" />
+<script src="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.umd.js"></script>
 <script>
   SlightlyIOS.renderSlightlyIOS(SlightlyIOS.ActionSheet, { title: 'Hello World' }, '#app');
 </script>
@@ -110,7 +110,7 @@ If your page already uses React via import maps, load `slightly-ios.cdn.js` (whi
 Install directly from your GitHub repository:
 
 ```bash
-npm install github:YOUR_GITHUB_USER/slightly-ios#main
+npm install github:LolZyfurr/Slightly-iOS#main
 ```
 
 ### A. Pure Node.js Tokens & CSS Generation (Zero React Required)
@@ -152,7 +152,7 @@ const html = renderToString(
 Install in your Electron project:
 
 ```bash
-npm install github:YOUR_GITHUB_USER/slightly-ios#main
+npm install github:LolZyfurr/Slightly-iOS#main
 ```
 
 ### Main Process (`electron/main.ts`)
@@ -212,7 +212,7 @@ export default function App() {
 }
 ```
 
-> **Tip (Live Auto-Updating CSS in Electron):** If you want old Electron binaries to pick up visual tweaks without rebuilding the app, load `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.css">` in your Electron `index.html` (or use `loadSlightlyIOS()` in renderer).
+> **Tip (Live Auto-Updating CSS in Electron):** If you want old Electron binaries to pick up visual tweaks without rebuilding the app, load `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css">` in your Electron `index.html` (or use `loadSlightlyIOS()` in renderer).
 
 ---
 
@@ -229,7 +229,7 @@ npx slightly-ios sync-skill --all
 
 Or pull directly from GitHub into any project (even one without Node dependencies):
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/scripts/sync-skill.mjs | node - --all
+curl -fsSL https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/scripts/sync-skill.mjs | node - --all
 ```
 
 This syncs the latest skill into `.skills/slightly-ios/`, `.claude/skills/slightly-ios/`, `.agents/skills/slightly-ios/`, `.aistudio/skills/slightly-ios/`, and `.cursor/rules/slightly-ios.mdc`.
@@ -241,7 +241,7 @@ Add these scripts to any consuming app's `package.json`:
 ```json
 {
   "dependencies": {
-    "slightly-ios": "github:YOUR_GITHUB_USER/slightly-ios#main"
+    "slightly-ios": "github:LolZyfurr/Slightly-iOS#main"
   },
   "scripts": {
     "postinstall": "slightly-ios sync-skill",

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DEFAULT_REPO = 'YOUR_GITHUB_USER/slightly-ios';
+const DEFAULT_REPO = 'LolZyfurr/Slightly-iOS';
 const DEFAULT_BRANCH = 'main';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

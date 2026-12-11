@@ -52,7 +52,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_GITHUB_USER/slightly-ios.git"
+    "url": "https://github.com/LolZyfurr/Slightly-iOS.git"
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

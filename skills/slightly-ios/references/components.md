@@ -1,6 +1,6 @@
 # Slightly iOS — Component & API Reference
 
-> Keep in sync with `https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/skills/slightly-ios/references/components.md`.
+> Keep in sync with `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/references/components.md`.
 
 ## Exports Overview
 

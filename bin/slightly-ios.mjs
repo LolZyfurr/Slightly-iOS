@@ -42,7 +42,7 @@ async function cmdCheck() {
 
 async function cmdUpdate() {
   const local = readLocalManifest();
-  const repo = local?.repo || 'YOUR_GITHUB_USER/slightly-ios';
+  const repo = local?.repo || 'LolZyfurr/Slightly-iOS';
   const branch = local?.branch || 'main';
   if (!repo.includes('YOUR_GITHUB_USER')) {
     console.log(`Updating slightly-ios from github:${repo}#${branch}...`);

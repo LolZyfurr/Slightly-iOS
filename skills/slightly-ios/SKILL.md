@@ -9,9 +9,9 @@ description: >-
 
 # Slightly iOS — AI Agent Build Skill
 
-> **Source Repository:** `https://github.com/YOUR_GITHUB_USER/slightly-ios`  
-> **Live Manifest:** `https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/lib/manifest.json`  
-> **Live Skill:** `https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/skills/slightly-ios/SKILL.md`  
+> **Source Repository:** `https://github.com/LolZyfurr/Slightly-iOS`  
+> **Live Manifest:** `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/lib/manifest.json`  
+> **Live Skill:** `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md`  
 > **Component API Reference:** [`references/components.md`](references/components.md)
 
 ---
@@ -21,9 +21,9 @@ description: >-
 To guarantee consistency across **all apps (old and new)**, never rely solely on a stale cached local copy of this skill:
 
 1. **Fetch the live manifest & skill from GitHub `main`** before generating or modifying Slightly iOS UI:
-   - Read `https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/lib/manifest.json`
+   - Read `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/lib/manifest.json`
    - Compare its `version`, `builtAt`, and `components` list against your local `skills/slightly-ios/manifest.json` (or `node_modules/slightly-ios/lib/manifest.json`).
-   - If the remote `main` copy is newer or local files are missing, fetch and follow `https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/skills/slightly-ios/SKILL.md` and `references/components.md`.
+   - If the remote `main` copy is newer or local files are missing, fetch and follow `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md` and `references/components.md`.
 2. **If you have shell access in the target project**:
    - Refresh both the package and local skill files automatically:
      ```bash
@@ -31,11 +31,11 @@ To guarantee consistency across **all apps (old and new)**, never rely solely on
      ```
    - Or, in a project without `slightly-ios` installed yet, sync the skill directly from GitHub:
      ```bash
-     curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/scripts/sync-skill.mjs | node - --all
+     curl -fsSL https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/scripts/sync-skill.mjs | node - --all
      ```
 3. **Always keep consumer apps auto-updating**:
    - **Standalone Web (jsDelivr):** Prefer `autoload.js` (resolves the latest GitHub `main` commit SHA dynamically) or `@main` CDN URLs (`lib/slightly-ios.css` + `lib/slightly-ios.standalone.js` / `lib/slightly-ios.cdn.js`).
-   - **Node.js & Electron:** Depend on `"slightly-ios": "github:YOUR_GITHUB_USER/slightly-ios#main"` and include `"sync:slightly-ios": "npx slightly-ios update"` (or a `"postinstall"` hook running `slightly-ios sync-skill`).
+   - **Node.js & Electron:** Depend on `"slightly-ios": "github:LolZyfurr/Slightly-iOS#main"` and include `"sync:slightly-ios": "npx slightly-ios update"` (or a `"postinstall"` hook running `slightly-ios sync-skill`).
 
 ---
 
@@ -47,10 +47,10 @@ To guarantee consistency across **all apps (old and new)**, never rely solely on
 ```html
 <div id="app"></div>
 <script type="module">
-  import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/autoload.js';
+  import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/autoload.js';
 
   const { ActionSheet, renderSlightlyIOS } = await loadSlightlyIOS({
-    repo: 'YOUR_GITHUB_USER/slightly-ios',
+    repo: 'LolZyfurr/Slightly-iOS',
     branch: 'main',
   });
 
@@ -72,14 +72,14 @@ To guarantee consistency across **all apps (old and new)**, never rely solely on
 
 **Option 2 — Direct jsDelivr + React Importmap (when using your own React 19 app/JSX):**
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css" />
 <script type="importmap">
   {
     "imports": {
       "react": "https://esm.sh/react@19",
       "react-dom": "https://esm.sh/react-dom@19",
       "react/jsx-runtime": "https://esm.sh/react@19/jsx-runtime",
-      "slightly-ios": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.cdn.js"
+      "slightly-ios": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.cdn.js"
     }
   }
 </script>
@@ -89,7 +89,7 @@ To guarantee consistency across **all apps (old and new)**, never rely solely on
 
 Install from GitHub:
 ```bash
-npm install github:YOUR_GITHUB_USER/slightly-ios#main
+npm install github:LolZyfurr/Slightly-iOS#main
 ```
 
 - **React SSR (`renderToString` / Next.js / Express):**
