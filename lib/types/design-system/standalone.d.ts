@@ -18,7 +18,7 @@ export declare function injectSlightlyIOSStyles(cssUrl?: string): HTMLLinkElemen
  * ```html
  * <div id="app"></div>
  * <script type="module">
- *   import { ActionSheet, renderSlightlyIOS, injectSlightlyIOSStyles } from 'https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.standalone.js';
+ *   import { ActionSheet, renderSlightlyIOS, injectSlightlyIOSStyles } from 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.standalone.js';
  *   injectSlightlyIOSStyles();
  *   renderSlightlyIOS(ActionSheet, { title: 'Save Changes?' }, '#app');
  * </script>
