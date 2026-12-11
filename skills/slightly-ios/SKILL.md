@@ -22,7 +22,7 @@ To guarantee consistency across **all apps (old and new)**, never rely solely on
 
 1. **Fetch the live manifest & skill from GitHub `main`** before generating or modifying Slightly iOS UI:
    - Read `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/lib/manifest.json`
-   - Compare its `version`, `builtAt`, and `components` list against your local `skills/slightly-ios/manifest.json` (or `node_modules/slightly-ios/lib/manifest.json`).
+   - Compare its `version`, `contentHash`, and `components` list against your local `skills/slightly-ios/manifest.json` (or `node_modules/slightly-ios/lib/manifest.json`).
    - If the remote `main` copy is newer or local files are missing, fetch and follow `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md` and `references/components.md`.
 2. **If you have shell access in the target project**:
    - Refresh both the package and local skill files automatically:

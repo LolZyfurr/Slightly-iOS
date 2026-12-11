@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -358,15 +359,37 @@ function buildTypes() {
   fs.writeFileSync(path.join(libDir, 'standalone.d.ts'), `export * from './types/design-system/standalone';\n`);
 }
 
-// 4. Write machine-readable manifest for AI agents & auto-updaters
+// 4. Write deterministic machine-readable manifest for AI agents & auto-updaters
+function computeContentHash() {
+  const hash = crypto.createHash('sha256');
+  const inputs = [
+    'lib/slightly-ios.css',
+    'lib/slightly-ios.js',
+    'lib/slightly-ios.cdn.js',
+    'lib/slightly-ios.standalone.js',
+    'lib/tokens.js',
+    'lib/electron.js',
+    'skills/slightly-ios/SKILL.md',
+  ];
+  for (const rel of inputs) {
+    const p = path.join(rootDir, rel);
+    if (fs.existsSync(p)) {
+      hash.update(rel);
+      hash.update(fs.readFileSync(p));
+    }
+  }
+  return hash.digest('hex').slice(0, 16);
+}
+
 function writeManifest(cssBytes) {
+  const contentHash = computeContentHash();
   const manifest = {
     name: 'slightly-ios',
     displayName: 'Slightly iOS',
     version,
     repo,
     branch,
-    builtAt: new Date().toISOString(),
+    contentHash,
     cssBytes,
     cdn: {
       css: `https://cdn.jsdelivr.net/gh/${repo}@${branch}/lib/slightly-ios.css`,

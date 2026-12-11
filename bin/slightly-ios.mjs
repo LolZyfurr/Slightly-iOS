@@ -29,8 +29,10 @@ async function cmdCheck() {
     const res = await fetch(local.cdn.manifest, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const remote = await res.json();
-    console.log(`Remote GitHub main: v${remote.version} (built ${remote.builtAt})`);
-    if (remote.builtAt !== local.builtAt || remote.version !== local.version) {
+    const remoteSig = remote.contentHash || remote.builtAt || 'unknown';
+    const localSig = local.contentHash || local.builtAt || 'unknown';
+    console.log(`Remote GitHub main: v${remote.version} (${remoteSig})`);
+    if (remoteSig !== localSig || remote.version !== local.version) {
       console.log('Update available! Run `npx slightly-ios update` to sync code & AI skill.');
     } else {
       console.log('You are up to date with GitHub main.');

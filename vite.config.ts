@@ -27,6 +27,13 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'strip-gh-pages-guard',
+        apply: 'build',
+        transformIndexHtml(html: string): string {
+          return html.replace(/<script\s+data-gh-pages-guard="true">[\s\S]*?<\/script>\s*/g, '');
+        },
+      },
     ],
     resolve: {
       alias: {

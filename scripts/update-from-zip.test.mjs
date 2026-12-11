@@ -6,11 +6,50 @@ import test from 'node:test';
 import zlib from 'node:zlib';
 
 import {
+  cleanupStrayNestedRepoDirs,
   extractZipBuffer,
   findProjectRoot,
   parseGitHubRepoFromRemote,
   syncProjectDirectories,
 } from './update-from-zip.mjs';
+
+test('cleanupStrayNestedRepoDirs removes nested project dir containing only .git when root .git exists', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'si-stray-test-'));
+  try {
+    fs.mkdirSync(path.join(tmp, '.git'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.git/HEAD'), 'ref: refs/heads/main\n');
+    fs.mkdirSync(path.join(tmp, 'slightly-ios-design-system/.git/objects'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'slightly-ios-design-system/.git/HEAD'), 'ref: refs/heads/main\n');
+
+    const removed = cleanupStrayNestedRepoDirs(tmp);
+    assert.deepEqual(removed, ['slightly-ios-design-system']);
+    assert.equal(fs.existsSync(path.join(tmp, 'slightly-ios-design-system')), false);
+    assert.equal(fs.existsSync(path.join(tmp, '.git/HEAD')), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('syncProjectDirectories never copies nested .git or nested project subfolders from ZIP', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'si-nested-ignore-'));
+  try {
+    const srcRoot = path.join(tmp, 'src-zip');
+    const dstRoot = path.join(tmp, 'local-repo');
+    fs.mkdirSync(path.join(srcRoot, 'src'), { recursive: true });
+    fs.mkdirSync(path.join(srcRoot, 'slightly-ios-design-system/.git'), { recursive: true });
+    fs.mkdirSync(path.join(srcRoot, 'src/.git'), { recursive: true });
+    fs.writeFileSync(path.join(srcRoot, 'src/ok.ts'), 'export const ok = 1;\n');
+    fs.writeFileSync(path.join(srcRoot, 'slightly-ios-design-system/.git/HEAD'), 'bad');
+    fs.writeFileSync(path.join(srcRoot, 'src/.git/HEAD'), 'bad');
+
+    syncProjectDirectories(srcRoot, dstRoot);
+    assert.equal(fs.existsSync(path.join(dstRoot, 'src/ok.ts')), true);
+    assert.equal(fs.existsSync(path.join(dstRoot, 'slightly-ios-design-system')), false);
+    assert.equal(fs.existsSync(path.join(dstRoot, 'src/.git')), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
 
 /**
  * Minimal standard ZIP builder (supports Stored method 0 & Deflate method 8) for unit tests.

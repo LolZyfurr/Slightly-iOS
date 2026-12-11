@@ -231,15 +231,52 @@ function walkFiles(baseDir, currentDir = baseDir, results = []) {
   return results;
 }
 
+const IGNORED_PATH_SEGMENTS = new Set(['.git', 'node_modules', '.aistudio', '.playwright-cli', 'dist', '__MACOSX']);
+const STRAY_NESTED_PROJECT_DIRS = new Set(['slightly-ios-design-system', 'Slightly-iOS']);
+
 function shouldIgnoreRelPath(relPath) {
-  const top = relPath.split('/')[0];
+  const segments = relPath.split('/').filter(Boolean);
+  if (segments.length === 0) return true;
+  const top = segments[0];
   if (PROTECTED_TOP_LEVEL.has(top)) return true;
-  if (relPath.startsWith('.env')) return true;
+  if (STRAY_NESTED_PROJECT_DIRS.has(top)) return true;
+  if (segments.some((seg) => IGNORED_PATH_SEGMENTS.has(seg))) return true;
+  if (relPath.startsWith('.env') || segments[segments.length - 1].startsWith('.env')) return true;
   if (relPath.endsWith('.log')) return true;
   for (const prefix of IGNORED_ZIP_PREFIXES) {
     if (relPath === prefix.slice(0, -1) || relPath.startsWith(prefix)) return true;
   }
   return false;
+}
+
+export function cleanupStrayNestedRepoDirs(targetRoot, options = {}) {
+  const { dryRun = false } = options;
+  const rootGit = path.join(targetRoot, '.git');
+  if (!fs.existsSync(rootGit)) return [];
+
+  const removed = [];
+  for (const dirName of STRAY_NESTED_PROJECT_DIRS) {
+    const nestedDir = path.join(targetRoot, dirName);
+    if (!fs.existsSync(nestedDir)) continue;
+    try {
+      if (!fs.statSync(nestedDir).isDirectory()) continue;
+    } catch {
+      continue;
+    }
+
+    // Only auto-remove if the nested folder contains nothing other than .git / empty dirs (safe!)
+    const nonGitFiles = walkFiles(nestedDir).filter((rel) => {
+      const segs = rel.split('/');
+      return !segs.includes('.git') && !segs.includes('.DS_Store') && segs[segs.length - 1] !== 'Thumbs.db';
+    });
+    if (nonGitFiles.length === 0) {
+      removed.push(dirName);
+      if (!dryRun) {
+        fs.rmSync(nestedDir, { recursive: true, force: true });
+      }
+    }
+  }
+  return removed;
 }
 
 function removeEmptyDirs(dirPath) {
@@ -478,6 +515,26 @@ export async function main(argv = process.argv.slice(2), rootDir = DEFAULT_ROOT)
     localConfig?.repo && localConfig.repo !== PLACEHOLDER_REPO ? localConfig.repo : originRepo;
   const preservedBranch = localConfig?.branch || gitBranch || 'main';
 
+  const hasRootGit = fs.existsSync(path.join(rootDir, '.git'));
+  if (hasRootGit && originUrl && !dryRun) {
+    try {
+      const dirtyBefore = execSync('git status --porcelain', { cwd: rootDir }).toString('utf8').trim();
+      execSync(`git fetch origin ${preservedBranch} --quiet`, { cwd: rootDir, stdio: 'ignore' });
+      const behindCount = Number(
+        execSync(`git rev-list --count HEAD..origin/${preservedBranch}`, {
+          cwd: rootDir,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        })
+          .toString('utf8')
+          .trim() || '0'
+      );
+      if (behindCount > 0 && !dirtyBefore) {
+        console.log(`Syncing ${behindCount} newer commit(s) from origin/${preservedBranch}...`);
+        execSync(`git pull --ff-only origin ${preservedBranch}`, { cwd: rootDir, stdio: 'inherit' });
+      }
+    } catch {}
+  }
+
   const tmpExtractDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slightly-ios-zip-'));
   try {
     console.log('1/5 Extracting ZIP archive (preserving .git, node_modules, .env)...');
@@ -490,9 +547,13 @@ export async function main(argv = process.argv.slice(2), rootDir = DEFAULT_ROOT)
 
     console.log('2/5 Syncing project files...');
     const summary = syncProjectDirectories(sourceRoot, rootDir, { dryRun });
+    const cleanedDirs = cleanupStrayNestedRepoDirs(rootDir, { dryRun });
     console.log(
       `    Added: ${summary.added.length}, Updated: ${summary.updated.length}, Deleted: ${summary.deleted.length}, Unchanged: ${summary.unchanged}`
     );
+    if (cleanedDirs.length > 0) {
+      console.log(`    Cleaned stray nested folder(s): ${cleanedDirs.join(', ')}`);
+    }
 
     if (dryRun) {
       console.log('\n[dry-run] No files modified.');
@@ -564,7 +625,13 @@ export async function main(argv = process.argv.slice(2), rootDir = DEFAULT_ROOT)
               stdio: 'inherit',
             });
             if (originUrl) {
-              execSync('git push', { cwd: rootDir, stdio: 'inherit' });
+              try {
+                execSync('git push', { cwd: rootDir, stdio: 'inherit' });
+              } catch {
+                console.log(`\nRemote origin/${preservedBranch} has new commits — rebasing automatically and retrying push...`);
+                execSync(`git pull --rebase -X ours origin ${preservedBranch}`, { cwd: rootDir, stdio: 'inherit' });
+                execSync('git push', { cwd: rootDir, stdio: 'inherit' });
+              }
               console.log('\nPushed to GitHub! GitHub Actions + jsDelivr purge will refresh all connected apps automatically.');
             } else {
               console.log('\nCommitted locally. Add a remote with "git remote add origin <url>" and run "git push -u origin main".');
