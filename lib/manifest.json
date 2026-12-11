@@ -1,0 +1,40 @@
+{
+  "name": "slightly-ios",
+  "displayName": "Slightly iOS",
+  "version": "1.0.0",
+  "repo": "YOUR_GITHUB_USER/slightly-ios",
+  "branch": "main",
+  "builtAt": "2026-12-11T20:53:02.587Z",
+  "cssBytes": 26201,
+  "cdn": {
+    "css": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.css",
+    "esm": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.cdn.js",
+    "standalone": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.standalone.js",
+    "umd": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/slightly-ios.umd.js",
+    "autoload": "https://cdn.jsdelivr.net/gh/YOUR_GITHUB_USER/slightly-ios@main/lib/autoload.js",
+    "skill": "https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/skills/slightly-ios/SKILL.md",
+    "skillComponents": "https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/skills/slightly-ios/references/components.md",
+    "manifest": "https://raw.githubusercontent.com/YOUR_GITHUB_USER/slightly-ios/main/lib/manifest.json"
+  },
+  "components": [
+    "ActionSheet",
+    "ActionSheetModal",
+    "LiquidGlassSurface",
+    "ContextMenu",
+    "ContextMenuOverlay",
+    "Slider",
+    "ToggleSwitch",
+    "TabBar",
+    "Typography",
+    "SegmentedControl",
+    "Window"
+  ],
+  "exports": {
+    ".": "./lib/slightly-ios.js",
+    "./tokens": "./lib/tokens.js",
+    "./electron": "./lib/electron.js",
+    "./standalone": "./lib/slightly-ios.standalone.js",
+    "./styles.css": "./lib/slightly-ios.css",
+    "./manifest.json": "./lib/manifest.json"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./lib/types",
+    "rootDir": "./src",
+    "skipLibCheck": true,
+    "allowJs": true,
+    "isolatedModules": true,
+    "strict": false
+  },
+  "include": [
+    "src/design-system/**/*.ts",
+    "src/design-system/**/*.tsx",
+    "src/lib/liquid-glass.d.ts"
+  ],
+  "exclude": [
+    "src/design-system/**/*.test.ts"
+  ]
+}

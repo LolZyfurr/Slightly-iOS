@@ -1,0 +1,103 @@
+{
+  "name": "slightly-ios",
+  "version": "1.0.0",
+  "description": "Slightly iOS — Figma-faithful Apple Liquid Glass React component library for Web (jsDelivr), Node.js, and Electron.",
+  "type": "module",
+  "main": "./lib/slightly-ios.cjs",
+  "module": "./lib/slightly-ios.js",
+  "types": "./lib/index.d.ts",
+  "bin": {
+    "slightly-ios": "./bin/slightly-ios.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/slightly-ios.js",
+      "require": "./lib/slightly-ios.cjs",
+      "default": "./lib/slightly-ios.js"
+    },
+    "./tokens": {
+      "types": "./lib/tokens.d.ts",
+      "import": "./lib/tokens.js",
+      "require": "./lib/tokens.cjs",
+      "default": "./lib/tokens.js"
+    },
+    "./electron": {
+      "types": "./lib/electron.d.ts",
+      "import": "./lib/electron.js",
+      "require": "./lib/electron.cjs",
+      "default": "./lib/electron.js"
+    },
+    "./standalone": {
+      "types": "./lib/standalone.d.ts",
+      "import": "./lib/slightly-ios.standalone.js",
+      "default": "./lib/slightly-ios.standalone.js"
+    },
+    "./autoload": {
+      "import": "./lib/autoload.js",
+      "default": "./lib/autoload.js"
+    },
+    "./styles.css": "./lib/slightly-ios.css",
+    "./manifest.json": "./lib/manifest.json",
+    "./skill": "./skills/slightly-ios/SKILL.md"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "scripts/sync-skill.mjs",
+    "skills",
+    "slightly-ios.config.json",
+    "README.md",
+    "SETUP.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_GITHUB_USER/slightly-ios.git"
+  },
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "build:lib": "node scripts/build-lib.mjs",
+    "test": "npx --yes tsx --test src/design-system/*/*.test.ts",
+    "configure:repo": "node scripts/configure-repo.mjs",
+    "sync:skill": "node scripts/sync-skill.mjs",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0"
+  },
+  "devDependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "autoprefixer": "^10.4.21",
+    "dotenv": "^17.2.3",
+    "esbuild": "^0.28.0",
+    "express": "^4.21.2",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  }
+}
