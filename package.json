@@ -50,14 +50,16 @@
     "README.md",
     "SETUP.md"
   ],
+  "homepage": "https://lolzyfurr.github.io/Slightly-iOS/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_GITHUB_USER/slightly-ios.git"
+    "url": "https://github.com/LolZyfurr/Slightly-iOS.git"
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "build:lib": "node scripts/build-lib.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
     "test": "npx --yes tsx --test src/design-system/*/*.test.ts scripts/*.test.mjs",
     "configure:repo": "node scripts/configure-repo.mjs",
     "sync:skill": "node scripts/sync-skill.mjs",

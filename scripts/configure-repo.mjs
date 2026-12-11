@@ -24,6 +24,11 @@ currentConfig.repo = inputRepo;
 currentConfig.branch = inputBranch;
 fs.writeFileSync(configPath, JSON.stringify(currentConfig, null, 2) + '\n', 'utf8');
 
+const [prevOwner = 'YOUR_GITHUB_USER', prevName = 'slightly-ios'] = prevRepo.split('/');
+const prevPagesHost = `https://${prevOwner.toLowerCase()}.github.io/${prevName}`;
+const [nextOwner, nextName] = inputRepo.split('/');
+const nextPagesHost = `https://${nextOwner.toLowerCase()}.github.io/${nextName}`;
+
 const filesToUpdate = [
   'package.json',
   'README.md',
@@ -42,7 +47,9 @@ for (const relPath of filesToUpdate) {
   const content = fs.readFileSync(fullPath, 'utf8');
   const updated = content
     .replaceAll(prevRepo, inputRepo)
-    .replaceAll('YOUR_GITHUB_USER/slightly-ios', inputRepo);
+    .replaceAll('YOUR_GITHUB_USER/slightly-ios', inputRepo)
+    .replaceAll(prevPagesHost, nextPagesHost)
+    .replaceAll('https://lolzyfurr.github.io/Slightly-iOS', nextPagesHost);
   if (updated !== content) {
     fs.writeFileSync(fullPath, updated, 'utf8');
     console.log(`Updated ${relPath}`);
@@ -52,3 +59,6 @@ for (const relPath of filesToUpdate) {
 console.log(`Configured Slightly iOS for github:${inputRepo}#${inputBranch}`);
 console.log('Rebuilding lib/ bundles and manifest...');
 execSync('node scripts/build-lib.mjs', { cwd: rootDir, stdio: 'inherit' });
+console.log('Rebuilding GitHub Pages docs/ folder...');
+execSync('node scripts/build-pages.mjs', { cwd: rootDir, stdio: 'inherit' });
+

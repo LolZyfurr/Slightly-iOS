@@ -1,39 +1,14 @@
 # Slightly iOS — Setup & Integration Guide
 
-This guide covers publishing **Slightly iOS** to GitHub and consuming it—with automatic cross-app updates—in **Standalone Web (jsDelivr)**, **Node.js**, **Electron**, and **AI coding agents**.
+Everything you need to use **Slightly iOS** in **Standalone Web pages (jsDelivr)**, **Node.js / React apps**, **Electron desktop apps**, and **AI coding agents** — plus maintainer instructions for connecting the GitHub repository, GitHub Pages (`/docs`), and pushing updates.
 
 ---
 
-## 1. Bind Your GitHub Repository (One-Time Setup)
+## 1. Standalone Web (jsDelivr CDN — Zero Build Step)
 
-After cloning or pushing this project to GitHub, run the configuration script once with your `<owner>/<repo>`:
+### Option A: Auto-Updating Loader (Recommended)
 
-```bash
-npm install
-npm run configure:repo -- LolZyfurr/Slightly-iOS
-```
-
-This single command:
-1. Updates `slightly-ios.config.json`, `package.json`, `README.md`, `SETUP.md`, `skills/slightly-ios/*`, and `lib/autoload.js` with your real GitHub repository path.
-2. Rebuilds all production artifacts in `lib/` (`slightly-ios.css`, ESM, CJS, jsDelivr CDN, Standalone browser, Electron, Node tokens, `.d.ts` declarations, and `lib/manifest.json`).
-
-Commit and push to `main`:
-
-```bash
-git add .
-git commit -m "chore: configure Slightly iOS for GitHub, jsDelivr, Node, and Electron"
-git push -u origin main
-```
-
-> **Note:** Keep `lib/` tracked in Git! jsDelivr serves files directly from your GitHub repository without running a build step, and `.github/workflows/build-and-purge.yml` automatically rebuilds `lib/` and purges the jsDelivr cache on every push to `main`.
-
----
-
-## 2. Standalone Web (jsDelivr CDN — Zero Build Step)
-
-### Option A: Auto-Updating Loader (Always Latest Across All Apps)
-
-`lib/autoload.js` queries GitHub's latest `main` commit SHA (cached briefly in `sessionStorage` with automatic fallback to `@main`), injects the matching `slightly-ios.css`, and imports the standalone bundle from that exact commit. Every old and new web page immediately receives updates when you push to `main`:
+`lib/autoload.js` looks up the latest `main` commit SHA on GitHub (cached briefly in `sessionStorage` with fallback to `@main`), injects `lib/slightly-ios.css`, and loads the standalone browser bundle from that exact commit. Any page using it stays consistent whenever updates ship to `main`:
 
 ```html
 <!doctype html>
@@ -50,7 +25,7 @@ git push -u origin main
         ActionSheet,
         {
           title: 'Slightly iOS',
-          message: 'Loaded directly from GitHub + jsDelivr with auto-updates.',
+          message: 'Loaded directly from jsDelivr with automatic updates.',
           actions: [
             { id: 'ok', label: 'Continue', role: 'none' },
             { id: 'delete', label: 'Remove Item', role: 'destructive' },
@@ -64,9 +39,9 @@ git push -u origin main
 </html>
 ```
 
-### Option B: Direct ESM + Import Map (Use Your Own React/JSX App)
+### Option B: Direct ESM + Import Map (Share Your Own React 19 Instance)
 
-If your page already uses React via import maps, load `slightly-ios.cdn.js` (which bundles icons while sharing your page's React instance):
+If your site already loads React via an import map, use `slightly-ios.cdn.js`:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css" />
@@ -93,7 +68,7 @@ If your page already uses React via import maps, load `slightly-ios.cdn.js` (whi
 </script>
 ```
 
-### Option C: Classic `<script>` Tag (Global `window.SlightlyIOS`)
+### Option C: Classic `<script>` Tag (`window.SlightlyIOS`)
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css" />
@@ -105,15 +80,24 @@ If your page already uses React via import maps, load `slightly-ios.cdn.js` (whi
 
 ---
 
-## 3. Node.js Environment
+## 2. React & Node.js Environments
 
-Install directly from your GitHub repository:
+Install directly from GitHub:
 
 ```bash
 npm install github:LolZyfurr/Slightly-iOS#main
 ```
 
-### A. Pure Node.js Tokens & CSS Generation (Zero React Required)
+### A. React / Vite / Next.js Components
+
+```tsx
+import 'slightly-ios/styles.css';
+import { ActionSheet, ContextMenu, SegmentedControl, Slider, TabBar, ToggleSwitch, Typography, Window } from 'slightly-ios';
+```
+
+### B. Pure Node.js Tokens & CSS Generation (Zero React Required)
+
+Use the `slightly-ios/tokens` entry in Node scripts, build pipelines, or backend CSS generators:
 
 ```js
 import {
@@ -127,13 +111,15 @@ const css = generateWindowCssTokens({ ...FIGMA_WINDOW_DEFAULTS, mode: 'dark' });
 console.log(css);
 ```
 
-CommonJS (`require`) also works out of the box:
+CommonJS (`require`) is also supported:
 
 ```js
 const { generateWindowCssTokens, FIGMA_WINDOW_DEFAULTS } = require('slightly-ios/tokens');
 ```
 
-### B. Node.js Server-Side Rendering (SSR with React)
+### C. Node.js Server-Side Rendering (SSR)
+
+All components use isomorphic layout effects so they render cleanly in Node.js:
 
 ```js
 import React from 'react';
@@ -147,7 +133,7 @@ const html = renderToString(
 
 ---
 
-## 4. Electron Environment
+## 3. Electron Environment
 
 Install in your Electron project:
 
@@ -168,7 +154,7 @@ app.whenReady().then(() => {
       width: 840,
       height: 400,
       mode: 'light',
-      surface: 'glass', // sets transparent: true + macOS vibrancy
+      surface: 'glass', // enables transparent: true + macOS vibrancy
       preload: path.join(__dirname, 'preload.js'),
     })
   );
@@ -177,7 +163,7 @@ app.whenReady().then(() => {
     BrowserWindow.fromWebContents(event.sender)
   );
 
-  win.loadURL('http://localhost:5173'); // or loadFile('dist/index.html')
+  win.loadURL('http://localhost:5173'); // or win.loadFile('dist/index.html')
 });
 ```
 
@@ -212,31 +198,33 @@ export default function App() {
 }
 ```
 
-> **Tip (Live Auto-Updating CSS in Electron):** If you want old Electron binaries to pick up visual tweaks without rebuilding the app, load `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css">` in your Electron `index.html` (or use `loadSlightlyIOS()` in renderer).
+> **Tip (Live Styling Updates in Electron):** To let installed desktop builds pick up visual updates without shipping a new binary, add `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css">` to your renderer `index.html`.
 
 ---
 
-## 5. AI Agent Skill & Cross-App Auto-Updating
+## 4. AI Coding Agents (Auto-Updating Skill)
 
-The AI agent skill lives at `skills/slightly-ios/SKILL.md` (with full component prop specs in `skills/slightly-ios/references/components.md`).
+Slightly iOS ships with an AI agent skill at `skills/slightly-ios/SKILL.md` (and prop references in `skills/slightly-ios/references/components.md`).
 
-### Install / Sync Skill into Any App (Old or New)
+If `slightly-ios` is installed in your project:
 
-If `slightly-ios` is installed in the project:
 ```bash
 npx slightly-ios sync-skill --all
 ```
 
-Or pull directly from GitHub into any project (even one without Node dependencies):
+Or install it into any repo without adding `slightly-ios` to `package.json`:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/scripts/sync-skill.mjs | node - --all
 ```
 
-This syncs the latest skill into `.skills/slightly-ios/`, `.claude/skills/slightly-ios/`, `.agents/skills/slightly-ios/`, `.aistudio/skills/slightly-ios/`, and `.cursor/rules/slightly-ios.mdc`.
+This writes the skill into `.skills/slightly-ios/`, `.claude/skills/slightly-ios/`, `.agents/skills/slightly-ios/`, `.aistudio/skills/slightly-ios/`, and `.cursor/rules/slightly-ios.mdc`. Whenever an AI agent uses the skill, it checks `lib/manifest.json` on GitHub `main` first so your old and new projects stay consistent.
 
-### Keep All Apps Auto-Synced Automatically
+---
 
-Add these scripts to any consuming app's `package.json`:
+## 5. Keeping Consumer Apps Updated Automatically
+
+Add these lines to any app's `package.json` so both the library and AI agent skill refresh together:
 
 ```json
 {
@@ -250,6 +238,67 @@ Add these scripts to any consuming app's `package.json`:
 }
 ```
 
-- Whenever someone runs `npm install` or `npm run sync:ui`, both the library (`#main`) and the AI agent skill stay synchronized with GitHub `main`.
-- Whenever an AI agent reads `SKILL.md`, its first instruction is to check GitHub `main`'s `lib/manifest.json` and live `SKILL.md` so even older repos build with the newest components and tokens.
-- Whenever you push to `main`, `.github/workflows/build-and-purge.yml` automatically rebuilds `lib/` and purges jsDelivr's cache so standalone web apps stay consistent right away.
+- Run `npm run sync:ui` (or `npx slightly-ios check`) in any project to pull the latest code and skill from `main`.
+- Standalone web pages using `autoload.js` pick up the latest commit SHA automatically on page load.
+
+---
+
+## 6. Connecting to the GitHub Repo, GitHub Pages & Pushing Updates
+
+*(For maintainers managing or forking the Slightly iOS source repository itself.)*
+
+### A. Connect a Local Folder to GitHub
+
+If you cloned directly from GitHub (`git clone https://github.com/LolZyfurr/Slightly-iOS.git`), your Git connection is already configured.
+
+If you are starting from a fresh folder or ZIP without `.git`:
+
+```bash
+git init -b main
+git remote add origin https://github.com/LolZyfurr/Slightly-iOS.git
+npm install
+npm run configure:repo -- LolZyfurr/Slightly-iOS
+git add -A
+git commit -m "feat: initial Slightly iOS setup"
+git push -u origin main
+```
+
+> If your remote repo already has commits and this is a fresh local folder, run `git pull origin main --allow-unrelated-histories` or clone first and use the drag-and-drop updater below instead so you never have to reconnect Git again.
+
+### B. Enable GitHub Pages (Root `/docs` Folder)
+
+The compiled interactive Playground and Documentation site lives in the repository's root `/docs` folder (with `.nojekyll` and relative asset paths):
+
+1. Open your repository on GitHub and go to **Settings** -> **Pages**.
+2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+3. Select **Branch: `main`** and **Folder: `/docs`**, then click **Save**.
+4. Your live site will publish at `https://lolzyfurr.github.io/Slightly-iOS/`.
+
+### C. Push Updates Later (Drag-and-Drop ZIP — No PowerShell)
+
+Whenever you download an updated `.zip` of this project:
+
+- **Windows (CMD + Node.js, zero PowerShell):** Drag and drop the downloaded `.zip` directly onto **`update-from-zip.bat`** in your local repo folder (or double-click `update-from-zip.bat` to auto-select the newest project `.zip` in `Downloads`).
+- **macOS / Linux:** Run `./update-from-zip.sh ~/Downloads/your-download.zip` (or `./update-from-zip.sh` to auto-detect from `~/Downloads`).
+
+The updater automatically:
+1. Extracts the `.zip` and updates source files while preserving `.git/`, `node_modules/`, `.env*`, and your repo binding.
+2. Runs `npm install` if dependencies changed.
+3. Rebuilds `lib/` (jsDelivr/Node/Electron bundles) and `docs/` (GitHub Pages).
+4. Runs `npm test` to verify all unit tests pass.
+5. Offers to `git add -A`, `git commit`, and `git push` to GitHub in one keystroke.
+
+### D. Push Manual Edits with Git
+
+If you edit files directly inside your clone:
+
+```bash
+npm test
+npm run build:lib
+npm run build:pages
+git add -A
+git commit -m "feat: describe your update"
+git push
+```
+
+Every push to `main` also triggers `.github/workflows/build-and-purge.yml`, which runs tests, ensures `lib/` and `docs/` are up to date, and purges jsDelivr's `@main` cache automatically.

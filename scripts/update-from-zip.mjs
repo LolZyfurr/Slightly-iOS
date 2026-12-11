@@ -43,7 +43,7 @@ export const PROTECTED_TOP_LEVEL = new Set([
 
 export const IGNORED_ZIP_PREFIXES = ['.aistudio/', '.git/', 'node_modules/', 'dist/', '.playwright-cli/'];
 
-export const MANAGED_SYNC_DIRS = ['src', 'scripts', 'skills', 'bin', 'lib', '.github', 'public'];
+export const MANAGED_SYNC_DIRS = ['src', 'scripts', 'skills', 'bin', 'lib', 'docs', '.github', 'public'];
 
 export function parseGitHubRepoFromRemote(remoteUrl) {
   if (!remoteUrl || typeof remoteUrl !== 'string') return null;
@@ -513,20 +513,22 @@ export async function main(argv = process.argv.slice(2), rootDir = DEFAULT_ROOT)
       console.log('3/5 Dependencies unchanged — skipping npm install.');
     }
 
-    // Re-apply GitHub repository binding if known, then rebuild lib/
+    // Re-apply GitHub repository binding if known, then rebuild lib/ & docs/
     const updatedConfig = readJsonSafe(path.join(rootDir, 'slightly-ios.config.json'));
     if (preservedRepo && preservedRepo !== PLACEHOLDER_REPO) {
-      console.log(`4/5 Re-applying GitHub repo binding (${preservedRepo}#${preservedBranch}) & rebuilding lib/...`);
+      console.log(`4/5 Re-applying GitHub repo binding (${preservedRepo}#${preservedBranch}) & rebuilding lib/ + docs/...`);
       execSync(`node scripts/configure-repo.mjs ${preservedRepo} ${preservedBranch}`, {
         cwd: rootDir,
         stdio: 'inherit',
       });
     } else if (updatedConfig?.repo && updatedConfig.repo !== PLACEHOLDER_REPO) {
-      console.log(`4/5 Rebuilding lib/ for ${updatedConfig.repo}...`);
+      console.log(`4/5 Rebuilding lib/ and GitHub Pages docs/ for ${updatedConfig.repo}...`);
       execSync('npm run build:lib', { cwd: rootDir, stdio: 'inherit' });
+      execSync('npm run build:pages', { cwd: rootDir, stdio: 'inherit' });
     } else {
-      console.log('4/5 Rebuilding lib/ (tip: run "npm run configure:repo -- <owner>/<repo>" when ready)...');
+      console.log('4/5 Rebuilding lib/ and GitHub Pages docs/...');
       execSync('npm run build:lib', { cwd: rootDir, stdio: 'inherit' });
+      execSync('npm run build:pages', { cwd: rootDir, stdio: 'inherit' });
     }
 
     if (!skipTest) {
