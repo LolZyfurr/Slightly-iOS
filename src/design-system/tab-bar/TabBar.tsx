@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { LiquidGlassSurface } from '../action-sheet/LiquidGlassSurface';
+import { CustomIconGlyph } from '../shared/CustomIconGlyph';
 import type { FigmaGlassTokens } from '../shared/glassTokens';
 import {
   FIGMA_TAB_BAR_DEFAULTS,
@@ -24,7 +25,7 @@ import {
   type TabBarType,
 } from './tabBarTokens';
 
-export interface TabBarProps {
+export interface TabBarProps<TCustomIcon = React.ReactNode> {
   /** Horizontal bottom pill (Figma 50:1447) or vertical duo rail (Figma 50:1672) */
   orientation?: TabBarOrientation;
   /** Light or Dark Liquid Glass Regular appearance */
@@ -36,9 +37,9 @@ export interface TabBarProps {
   /** Controlled active tab ID */
   activeId?: string;
   /** Ordered tab items (2 to 5 recommended) */
-  items?: TabBarItem[];
+  items?: TabBarItem<TCustomIcon>[];
   /** Invoked when a tab is clicked or activated via keyboard navigation */
-  onSelect?: (id: string, item: TabBarItem) => void;
+  onSelect?: (id: string, item: TabBarItem<TCustomIcon>) => void;
   /** Invoked when the detached Search pill is clicked (when type="search") */
   onSearchClick?: () => void;
   /** Optional Liquid Glass Regular optical overrides */
@@ -98,13 +99,13 @@ function TabIcon({ name, size = 18 }: { name: TabBarIconName; size?: number }) {
  * featuring Accents/Blue (#0088FF) active tinting, a smooth sliding vibrant selection pill,
  * optional detached Search orb, and minimized scroll-compact mode.
  */
-export const TabBar: React.FC<TabBarProps> = ({
+export function TabBar<TCustomIcon = React.ReactNode>({
   orientation = FIGMA_TAB_BAR_DEFAULTS.orientation,
   mode = FIGMA_TAB_BAR_DEFAULTS.mode,
   type = FIGMA_TAB_BAR_DEFAULTS.type,
   minimized = FIGMA_TAB_BAR_DEFAULTS.minimized,
   activeId,
-  items = FIGMA_TAB_BAR_DEFAULTS.items,
+  items = FIGMA_TAB_BAR_DEFAULTS.items as TabBarItem<TCustomIcon>[],
   onSelect,
   onSearchClick,
   glass,
@@ -113,7 +114,7 @@ export const TabBar: React.FC<TabBarProps> = ({
   positionKey,
   ariaLabel = 'Tab bar navigation',
   className = '',
-}) => {
+}: TabBarProps<TCustomIcon>) {
   const isDark = mode === 'dark';
   const isVertical = orientation === 'vertical';
 
@@ -297,7 +298,27 @@ export const TabBar: React.FC<TabBarProps> = ({
                   className="relative flex items-center justify-center"
                   style={{ height: isVertical ? '28px' : minimized ? '24px' : '28px' }}
                 >
-                  <TabIcon name={item.icon} size={isVertical ? 18 : 19} />
+                  {(() => {
+                    const hasCustomValue =
+                      item.customIcon !== undefined &&
+                      item.customIcon !== null &&
+                      (typeof item.customIcon !== 'string' || item.customIcon.trim().length > 0);
+                    const useCustomIcon =
+                      item.iconSource === 'custom'
+                        ? hasCustomValue
+                        : item.iconSource !== 'preset' && hasCustomValue;
+                    const iconPx = isVertical ? 18 : 19;
+                    if (useCustomIcon) {
+                      return (
+                        <CustomIconGlyph
+                          value={item.customIcon as React.ReactNode}
+                          size={iconPx}
+                          strokeWidth={2}
+                        />
+                      );
+                    }
+                    return <TabIcon name={item.icon ?? 'sparkles'} size={iconPx} />;
+                  })()}
                   {item.badge && (
                     <span
                       className="absolute -right-2.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF383C] px-1 font-sf-pro text-[10px] font-semibold leading-none text-white tabular-nums"
@@ -360,4 +381,4 @@ export const TabBar: React.FC<TabBarProps> = ({
       )}
     </div>
   );
-};
+}

@@ -8,6 +8,18 @@ export type WindowType = 'default-title' | 'sidebar' | 'toolbar' | 'frameless';
 export type WindowSurface = 'solid' | 'glass';
 export type WindowSymbolName = 'folder' | 'document' | 'terminal' | 'layers' | 'sparkles';
 
+export interface WindowSizeBounds {
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
+}
+
+export interface WindowDimensionRange {
+  min?: number;
+  max?: number;
+}
+
 export interface WindowConfig {
   title: string;
   subtitle: string;
@@ -21,6 +33,8 @@ export interface WindowConfig {
   surface: WindowSurface;
   width: number;
   height: number;
+  clampEnabled?: boolean;
+  sizeBounds?: WindowSizeBounds;
   cornerRadius: number;
   showScrollbar: boolean;
   electronDragRegion: boolean;
@@ -79,6 +93,13 @@ export const FIGMA_WINDOW_COLORS = Object.freeze({
   },
 });
 
+export const DEFAULT_CUSTOM_WINDOW_BOUNDS: Readonly<WindowSizeBounds> = Object.freeze({
+  minWidth: 320,
+  maxWidth: 1280,
+  minHeight: 220,
+  maxHeight: 800,
+});
+
 export const FIGMA_WINDOW_DEFAULTS: Readonly<WindowConfig> = Object.freeze<WindowConfig>({
   title: 'Title',
   subtitle: 'Subtitle',
@@ -92,20 +113,70 @@ export const FIGMA_WINDOW_DEFAULTS: Readonly<WindowConfig> = Object.freeze<Windo
   surface: 'solid',
   width: 840,
   height: 400,
+  clampEnabled: false,
+  sizeBounds: { ...DEFAULT_CUSTOM_WINDOW_BOUNDS },
   cornerRadius: 16,
   showScrollbar: true,
   electronDragRegion: true,
   glass: { ...FIGMA_GLASS_DEFAULTS },
 });
 
-export function clampWindowWidth(width: number): number {
-  if (!Number.isFinite(width)) return 840;
-  return Math.round(Math.min(1080, Math.max(320, width)));
+function clampPositiveWithOptionalBounds(
+  value: number,
+  fallback: number,
+  bounds?: WindowDimensionRange
+): number {
+  if (!Number.isFinite(value)) return fallback;
+  let next = Math.max(1, Math.round(value));
+  const minVal =
+    bounds?.min !== undefined && Number.isFinite(bounds.min)
+      ? Math.max(1, Math.round(bounds.min))
+      : undefined;
+  const maxVal =
+    bounds?.max !== undefined && Number.isFinite(bounds.max)
+      ? Math.max(1, Math.round(bounds.max))
+      : undefined;
+  if (minVal !== undefined) {
+    next = Math.max(minVal, next);
+  }
+  if (maxVal !== undefined) {
+    const safeMax = minVal !== undefined ? Math.max(minVal, maxVal) : maxVal;
+    next = Math.min(safeMax, next);
+  }
+  return next;
 }
 
-export function clampWindowHeight(height: number): number {
-  if (!Number.isFinite(height)) return 400;
-  return Math.round(Math.min(720, Math.max(220, height)));
+/**
+ * Resolves window width cleanly. By default there are no fixed min/max size bounds;
+ * pass `bounds` to clamp to custom min/max constraints.
+ */
+export function clampWindowWidth(width: number, bounds?: WindowDimensionRange): number {
+  return clampPositiveWithOptionalBounds(width, FIGMA_WINDOW_DIMENSIONS.width, bounds);
+}
+
+/**
+ * Resolves window height cleanly. By default there are no fixed min/max size bounds;
+ * pass `bounds` to clamp to custom min/max constraints.
+ */
+export function clampWindowHeight(height: number, bounds?: WindowDimensionRange): number {
+  return clampPositiveWithOptionalBounds(height, FIGMA_WINDOW_DIMENSIONS.height, bounds);
+}
+
+export function resolveWindowSize(
+  width: number,
+  height: number,
+  sizeBounds?: WindowSizeBounds
+): { width: number; height: number } {
+  return {
+    width: clampWindowWidth(
+      width,
+      sizeBounds ? { min: sizeBounds.minWidth, max: sizeBounds.maxWidth } : undefined
+    ),
+    height: clampWindowHeight(
+      height,
+      sizeBounds ? { min: sizeBounds.minHeight, max: sizeBounds.maxHeight } : undefined
+    ),
+  };
 }
 
 export function clampWindowRadius(radius: number): number {
@@ -140,7 +211,26 @@ export function computeScrollbarThumbMetrics(
   return { visible: true, thumbHeight, thumbTop };
 }
 
+function formatSizeBoundsProp(bounds: WindowSizeBounds): string | null {
+  const entries: string[] = [];
+  if (bounds.minWidth !== undefined && Number.isFinite(bounds.minWidth)) {
+    entries.push(`minWidth: ${Math.max(1, Math.round(bounds.minWidth))}`);
+  }
+  if (bounds.maxWidth !== undefined && Number.isFinite(bounds.maxWidth)) {
+    entries.push(`maxWidth: ${Math.max(1, Math.round(bounds.maxWidth))}`);
+  }
+  if (bounds.minHeight !== undefined && Number.isFinite(bounds.minHeight)) {
+    entries.push(`minHeight: ${Math.max(1, Math.round(bounds.minHeight))}`);
+  }
+  if (bounds.maxHeight !== undefined && Number.isFinite(bounds.maxHeight)) {
+    entries.push(`maxHeight: ${Math.max(1, Math.round(bounds.maxHeight))}`);
+  }
+  return entries.length > 0 ? `{ ${entries.join(', ')} }` : null;
+}
+
 export function generateWindowJsx(config: WindowConfig): string {
+  const activeBounds = config.clampEnabled ? config.sizeBounds : undefined;
+  const resolved = resolveWindowSize(config.width, config.height, activeBounds);
   const props: string[] = [`title=${JSON.stringify(config.title)}`];
 
   if (config.showSubtitle) {
@@ -156,8 +246,14 @@ export function generateWindowJsx(config: WindowConfig): string {
   if (!config.active) props.push(`active={false}`);
   if (config.windowType !== 'default-title') props.push(`windowType="${config.windowType}"`);
   if (config.surface !== 'solid') props.push(`surface="${config.surface}"`);
-  if (config.width !== 840) props.push(`width={${clampWindowWidth(config.width)}}`);
-  if (config.height !== 400) props.push(`height={${clampWindowHeight(config.height)}}`);
+  if (resolved.width !== 840) props.push(`width={${resolved.width}}`);
+  if (resolved.height !== 400) props.push(`height={${resolved.height}}`);
+  if (activeBounds) {
+    const serializedBounds = formatSizeBoundsProp(activeBounds);
+    if (serializedBounds) {
+      props.push(`sizeBounds={${serializedBounds}}`);
+    }
+  }
   if (config.cornerRadius !== 16) {
     props.push(`cornerRadius={${clampWindowRadius(config.cornerRadius)}}`);
   }
@@ -182,11 +278,26 @@ export function DesktopAppShell() {
 
 export function generateWindowCssTokens(config: WindowConfig): string {
   const palette = FIGMA_WINDOW_COLORS[config.mode];
+  const activeBounds = config.clampEnabled ? config.sizeBounds : undefined;
+  const resolved = resolveWindowSize(config.width, config.height, activeBounds);
+  const boundsCssLines: string[] = [];
+  if (activeBounds?.minWidth !== undefined && Number.isFinite(activeBounds.minWidth)) {
+    boundsCssLines.push(`  --si-window-min-width: ${Math.max(1, Math.round(activeBounds.minWidth))}px;`);
+  }
+  if (activeBounds?.maxWidth !== undefined && Number.isFinite(activeBounds.maxWidth)) {
+    boundsCssLines.push(`  --si-window-max-width: ${Math.max(1, Math.round(activeBounds.maxWidth))}px;`);
+  }
+  if (activeBounds?.minHeight !== undefined && Number.isFinite(activeBounds.minHeight)) {
+    boundsCssLines.push(`  --si-window-min-height: ${Math.max(1, Math.round(activeBounds.minHeight))}px;`);
+  }
+  if (activeBounds?.maxHeight !== undefined && Number.isFinite(activeBounds.maxHeight)) {
+    boundsCssLines.push(`  --si-window-max-height: ${Math.max(1, Math.round(activeBounds.maxHeight))}px;`);
+  }
   return `/* Slightly iOS Window — Figma Node 56:5129 ("Windows - Composed", ${config.mode}) */
 :root {
-  --si-window-width: ${clampWindowWidth(config.width)}px;
-  --si-window-height: ${clampWindowHeight(config.height)}px;
-  --si-window-radius: ${clampWindowRadius(config.cornerRadius)}px;
+  --si-window-width: ${resolved.width}px;
+  --si-window-height: ${resolved.height}px;
+${boundsCssLines.length > 0 ? `${boundsCssLines.join('\n')}\n` : ''}  --si-window-radius: ${clampWindowRadius(config.cornerRadius)}px;
   --si-window-bg: ${palette.windowBackground};
   --si-window-shadow-active: ${palette.shadowActive};
   --si-window-shadow-inactive: ${palette.shadowInactive};

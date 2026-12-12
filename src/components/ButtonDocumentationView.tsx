@@ -127,10 +127,10 @@ const PROPS_TABLE = [
     desc: 'Switches between text pill, circular symbol orb (50×50 Large), or compact icon+label button.',
   },
   {
-    prop: 'symbol',
-    type: 'ButtonSymbolName',
-    defaultVal: "'check'",
-    desc: 'Built-in icon glyph rendered at 19px (590 Semibold) in Large orbs or 13–17px alongside text.',
+    prop: 'symbol / customIcon',
+    type: 'ButtonSymbolName / ReactNode',
+    defaultVal: "'check' / undefined",
+    desc: 'Built-in icon glyph or custom ReactNode, inline SVG, path d, image URL, or emoji rendered beside or instead of label text.',
   },
   {
     prop: 'accent / destructive',

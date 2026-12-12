@@ -16,6 +16,7 @@ import {
   Window as SlightlyWindow,
   generateWindowCssTokens,
   generateWindowJsx,
+  resolveWindowSize,
   type WindowConfig,
   type WindowMode,
   type WindowSurface,
@@ -107,7 +108,13 @@ export function WindowStage({
 
   const isGlass = config.surface === 'glass';
   const isDark = config.mode === 'dark';
-  const effectiveHeight = isZoomed ? Math.min(560, config.height + 90) : config.height;
+  const activeBounds = config.clampEnabled ? config.sizeBounds : undefined;
+  const resolvedSize = resolveWindowSize(config.width, config.height, activeBounds);
+  const effectiveHeight = resolveWindowSize(
+    config.width,
+    isZoomed ? config.height + 90 : config.height,
+    activeBounds
+  ).height;
 
   const handleCopy = async () => {
     try {
@@ -294,7 +301,8 @@ export function WindowStage({
                 windowType={config.windowType}
                 surface={config.surface}
                 width={config.width}
-                height={effectiveHeight}
+                height={isZoomed ? config.height + 90 : config.height}
+                sizeBounds={activeBounds}
                 cornerRadius={config.cornerRadius}
                 showScrollbar={config.showScrollbar}
                 electronDragRegion={config.electronDragRegion}
@@ -342,11 +350,12 @@ export function WindowStage({
                       </p>
                     </div>
                     <span
+                      data-testid="window-stage-dimensions"
                       className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
                       style={{ color: isDark ? 'rgba(255,255,255,0.52)' : '#667085' }}
                     >
                       <Sliders className="h-3 w-3" aria-hidden="true" />
-                      {config.width} × {effectiveHeight}px
+                      {resolvedSize.width} × {effectiveHeight}px
                     </span>
                   </div>
 
@@ -360,8 +369,8 @@ export function WindowStage({
                       }}
                     >
                       <code>{`const mainWindow = new BrowserWindow({
-  width: ${config.width},
-  height: ${config.height},
+  width: ${resolvedSize.width},
+  height: ${resolvedSize.height},
   frame: false,
   transparent: ${isGlass},
   titleBarStyle: 'hidden',

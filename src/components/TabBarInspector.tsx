@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import React, { useState, type ChangeEvent } from 'react';
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { DEFAULT_CUSTOM_ICON_SVG } from '../design-system/shared/customIconSpec';
 import {
   mapFigmaGlassToLiquidGlass,
   type FigmaGlassTokens,
@@ -88,6 +89,23 @@ export const TabBarInspector: React.FC<TabBarInspectorProps> = ({
         [key]: value,
       },
     }));
+  };
+
+  const handleTabCustomIconUpload = (tabId: string, e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onUpdateTab(tabId, { iconSource: 'custom', customIcon: reader.result });
+      }
+    };
+    if (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
+      reader.readAsText(file);
+    } else {
+      reader.readAsDataURL(file);
+    }
+    e.target.value = '';
   };
 
   const pillW = config.orientation === 'vertical' ? 48 : Math.max(188, config.items.length * 82);
@@ -288,14 +306,135 @@ export const TabBarInspector: React.FC<TabBarInspectorProps> = ({
                         </button>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          role="group"
+                          aria-label={`Tab ${idx + 1} icon source`}
+                          className="grid grid-cols-2 rounded-md border border-[#DCE0E8] bg-white p-0.5"
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={item.iconSource !== 'custom'}
+                            onClick={() => onUpdateTab(item.id, { iconSource: 'preset' })}
+                            className={`rounded px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                              item.iconSource !== 'custom'
+                                ? 'bg-[#111318] text-white'
+                                : 'text-[#5B6170] hover:text-[#111318]'
+                            }`}
+                          >
+                            Preset
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={item.iconSource === 'custom'}
+                            onClick={() =>
+                              onUpdateTab(item.id, {
+                                iconSource: 'custom',
+                                customIcon:
+                                  item.customIcon && item.customIcon.trim().length > 0
+                                    ? item.customIcon
+                                    : '★',
+                              })
+                            }
+                            className={`rounded px-2 py-0.5 text-[10px] font-medium transition-colors ${
+                              item.iconSource === 'custom'
+                                ? 'bg-[#111318] text-white'
+                                : 'text-[#5B6170] hover:text-[#111318]'
+                            }`}
+                          >
+                            Custom
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            aria-label={`Tab ${idx + 1} badge`}
+                            placeholder="Badge"
+                            maxLength={3}
+                            value={item.badge ?? ''}
+                            onChange={(e) =>
+                              onUpdateTab(item.id, {
+                                badge: e.target.value.trim() || undefined,
+                              })
+                            }
+                            className="w-14 rounded-md border border-[#DCE0E8] bg-white px-2 py-1 text-xs text-[#111318] focus:border-[#111318] focus:outline-none"
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() => onChange((prev) => ({ ...prev, activeId: item.id }))}
+                            className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                              isActive
+                                ? 'bg-[#0088FF] text-white'
+                                : 'border border-[#DCE0E8] bg-white text-[#5B6170] hover:text-[#111318]'
+                            }`}
+                          >
+                            {isActive ? 'Active' : 'Select'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {item.iconSource === 'custom' ? (
+                        <div className="space-y-1.5">
+                          <input
+                            type="text"
+                            aria-label={`Tab ${idx + 1} custom icon`}
+                            placeholder="<svg ...>, path, URL, or ★"
+                            value={item.customIcon ?? ''}
+                            onChange={(e) =>
+                              onUpdateTab(item.id, {
+                                iconSource: 'custom',
+                                customIcon: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-md border border-[#DCE0E8] bg-white px-2 py-1 font-mono text-[11px] text-[#111318] focus:border-[#111318] focus:outline-none"
+                          />
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <div className="flex items-center gap-1">
+                              {[
+                                { label: '⚡ SVG', value: DEFAULT_CUSTOM_ICON_SVG },
+                                { label: '★', value: '★' },
+                                { label: '⌘', value: '⌘' },
+                              ].map((sample) => (
+                                <button
+                                  key={sample.label}
+                                  type="button"
+                                  onClick={() =>
+                                    onUpdateTab(item.id, {
+                                      iconSource: 'custom',
+                                      customIcon: sample.value,
+                                    })
+                                  }
+                                  className="rounded border border-[#DCE0E8] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#344054] transition-colors hover:border-[#111318] hover:text-[#111318]"
+                                >
+                                  {sample.label}
+                                </button>
+                              ))}
+                            </div>
+                            <label className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#DCE0E8] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#344054] transition-colors hover:border-[#111318] hover:text-[#111318]">
+                              <Upload className="h-2.5 w-2.5" aria-hidden="true" />
+                              Upload
+                              <input
+                                type="file"
+                                accept=".svg,image/*"
+                                onChange={(e) => handleTabCustomIconUpload(item.id, e)}
+                                className="sr-only"
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      ) : (
                         <select
                           aria-label={`Tab ${idx + 1} icon`}
-                          value={item.icon}
+                          value={item.icon ?? 'sparkles'}
                           onChange={(e) =>
-                            onUpdateTab(item.id, { icon: e.target.value as TabBarIconName })
+                            onUpdateTab(item.id, {
+                              iconSource: 'preset',
+                              icon: e.target.value as TabBarIconName,
+                            })
                           }
-                          className="min-w-0 flex-1 rounded-md border border-[#DCE0E8] bg-white px-2 py-1 text-xs text-[#111318] focus:border-[#111318] focus:outline-none"
+                          className="w-full rounded-md border border-[#DCE0E8] bg-white px-2 py-1 text-xs text-[#111318] focus:border-[#111318] focus:outline-none"
                         >
                           {TAB_BAR_ICONS.map((ic) => (
                             <option key={ic.id} value={ic.id}>
@@ -303,33 +442,7 @@ export const TabBarInspector: React.FC<TabBarInspectorProps> = ({
                             </option>
                           ))}
                         </select>
-
-                        <input
-                          type="text"
-                          aria-label={`Tab ${idx + 1} badge`}
-                          placeholder="Badge"
-                          maxLength={3}
-                          value={item.badge ?? ''}
-                          onChange={(e) =>
-                            onUpdateTab(item.id, {
-                              badge: e.target.value.trim() || undefined,
-                            })
-                          }
-                          className="w-16 rounded-md border border-[#DCE0E8] bg-white px-2 py-1 text-xs text-[#111318] focus:border-[#111318] focus:outline-none"
-                        />
-
-                        <button
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, activeId: item.id }))}
-                          className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
-                            isActive
-                              ? 'bg-[#0088FF] text-white'
-                              : 'border border-[#DCE0E8] bg-white text-[#5B6170] hover:text-[#111318]'
-                          }`}
-                        >
-                          {isActive ? 'Active' : 'Select'}
-                        </button>
-                      </div>
+                      )}
                     </div>
                   );
                 })}

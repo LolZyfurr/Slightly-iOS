@@ -130,9 +130,15 @@ const PROPS_TABLE = [
   },
   {
     prop: 'width / height / cornerRadius',
-    type: 'number | string / number / number',
+    type: 'number | string / number | string / number',
     defaultVal: '840 / 400 / 16',
-    desc: 'Window dimensions and continuous corner radius clamped to safe bounds.',
+    desc: 'Unclamped by default for any positive dimensions; supply sizeBounds to clamp within custom limits.',
+  },
+  {
+    prop: 'sizeBounds',
+    type: '{ minWidth?, maxWidth?, minHeight?, maxHeight? }',
+    defaultVal: 'undefined',
+    desc: 'Optional custom min/max pixel bounds applied when clamping numeric width and height values.',
   },
   {
     prop: 'showScrollbar',

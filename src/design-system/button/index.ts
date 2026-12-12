@@ -16,6 +16,7 @@ export {
   type ButtonAccentPreset,
   type ButtonArchetypePresetId,
   type ButtonConfig,
+  type ButtonIconSource,
   type ButtonLabelStyle,
   type ButtonMode,
   type ButtonSize,

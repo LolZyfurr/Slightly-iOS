@@ -32,14 +32,18 @@ test('Window Figma defaults match Slightly iOS node 56:5129 specification', () =
   assert.equal(FIGMA_WINDOW_DEFAULTS.windowType, 'default-title');
 });
 
-test('Window clamping and vertical scrollbar thumb math behave deterministically', () => {
+test('Window sizing is unclamped by default and honors optional custom clamp bounds', () => {
   assert.equal(clampWindowWidth(Number.NaN), 840);
-  assert.equal(clampWindowWidth(120), 320);
-  assert.equal(clampWindowWidth(1900), 1080);
+  assert.equal(clampWindowWidth(120), 120);
+  assert.equal(clampWindowWidth(1900), 1900);
+  assert.equal(clampWindowWidth(120, { min: 280, max: 1400 }), 280);
+  assert.equal(clampWindowWidth(1900, { min: 280, max: 1400 }), 1400);
 
   assert.equal(clampWindowHeight(Number.NaN), 400);
-  assert.equal(clampWindowHeight(50), 220);
-  assert.equal(clampWindowHeight(999), 720);
+  assert.equal(clampWindowHeight(90), 90);
+  assert.equal(clampWindowHeight(1200), 1200);
+  assert.equal(clampWindowHeight(90, { min: 200, max: 900 }), 200);
+  assert.equal(clampWindowHeight(1200, { min: 200, max: 900 }), 900);
 
   assert.equal(clampWindowRadius(-4), 0);
   assert.equal(clampWindowRadius(64), 32);
@@ -56,7 +60,7 @@ test('Window clamping and vertical scrollbar thumb math behave deterministically
   assert.equal(atBottom.thumbTop, 150);
 });
 
-test('generateWindowJsx and generateWindowCssTokens emit Electron-ready code and tokens', () => {
+test('generateWindowJsx and generateWindowCssTokens emit Electron-ready code and custom bounds', () => {
   const jsx = generateWindowJsx({
     ...FIGMA_WINDOW_DEFAULTS,
     title: 'Slightly iOS Studio',
@@ -68,6 +72,10 @@ test('generateWindowJsx and generateWindowCssTokens emit Electron-ready code and
     mode: 'dark',
     windowType: 'sidebar',
     surface: 'glass',
+    width: 1600,
+    height: 920,
+    clampEnabled: true,
+    sizeBounds: { minWidth: 400, maxWidth: 1440, minHeight: 240, maxHeight: 900 },
   });
   assert.ok(jsx.includes('title="Slightly iOS Studio"'));
   assert.ok(jsx.includes('showSubtitle'));
@@ -75,9 +83,20 @@ test('generateWindowJsx and generateWindowCssTokens emit Electron-ready code and
   assert.ok(jsx.includes('showSymbol'));
   assert.ok(jsx.includes('windowType="sidebar"'));
   assert.ok(jsx.includes('surface="glass"'));
+  assert.ok(jsx.includes('width={1440}'));
+  assert.ok(jsx.includes('height={900}'));
+  assert.ok(jsx.includes('sizeBounds={{ minWidth: 400, maxWidth: 1440, minHeight: 240, maxHeight: 900 }}'));
   assert.ok(jsx.includes('electronDragRegion'));
 
-  const css = generateWindowCssTokens(FIGMA_WINDOW_DEFAULTS);
+  const css = generateWindowCssTokens({
+    ...FIGMA_WINDOW_DEFAULTS,
+    width: 1600,
+    height: 920,
+    clampEnabled: true,
+    sizeBounds: { minWidth: 400, maxWidth: 1440, minHeight: 240, maxHeight: 900 },
+  });
+  assert.ok(css.includes('--si-window-width: 1440px;'));
+  assert.ok(css.includes('--si-window-max-width: 1440px;'));
   assert.ok(css.includes('--si-window-radius: 16px;'));
   assert.ok(css.includes('--si-window-titlebar-blur: 6px;'));
   assert.ok(css.includes('--si-window-scrollbar-thumb: rgba(0, 0, 0, 0.5);'));

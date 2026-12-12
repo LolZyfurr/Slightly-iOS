@@ -4,7 +4,7 @@
 
 ## Exports Overview
 
-- **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 22 React components + `LiquidGlassSurface` + optical glass engine + all token helpers.
+- **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 24 React components & foundations + `LiquidGlassSurface` + optical glass engine + all token helpers.
 - **`slightly-ios/tokens`** (`lib/tokens.js` / `.cjs`): Zero-React, Node-safe tokens, defaults, state helpers, and JSX/CSS code generators.
 - **`slightly-ios/electron`** (`lib/electron.js` / `.cjs`): `createSlightlyWindowOptions`, `registerSlightlyWindowIpc`, `createSlightlyPreloadBridge`, `exposeSlightlyWindowBridge`, `getSlightlyWindowHandlers`, `SLIGHTLY_IPC_CHANNELS`.
 - **`slightly-ios/standalone`** (`lib/slightly-ios.standalone.js`): Self-contained browser ESM with bundled React 19, ReactDOM, Lucide icons, `renderSlightlyIOS()`, and `injectSlightlyIOSStyles()`.
@@ -54,7 +54,7 @@ import { ToggleSwitch } from 'slightly-ios';
 import { TabBar } from 'slightly-ios';
 ```
 
-- **Props**: `orientation?: 'horizontal' | 'vertical'`, `mode?: 'light' | 'dark'`, `type?: 'default' | 'search'`, `minimized?: boolean`, `activeId?: string`, `items?: TabBarItem[]` (`{ id, label, icon, badge? }`), `onSelect?: (id, item) => void`, `onSearchClick?: () => void`, `glass?`, `backdropRef?`, `ariaLabel?`.
+- **Props**: `orientation?: 'horizontal' | 'vertical'`, `mode?: 'light' | 'dark'`, `type?: 'default' | 'search'`, `minimized?: boolean`, `activeId?: string`, `items?: TabBarItem[]` (`{ id, label, icon?, customIcon?, badge? }`), `onSelect?: (id, item) => void`, `onSearchClick?: () => void`, `glass?`, `backdropRef?`, `ariaLabel?`.
 
 ## 6. Typography
 
@@ -78,7 +78,7 @@ import { SegmentedControl } from 'slightly-ios';
 import { Window } from 'slightly-ios';
 ```
 
-- **Props**: `title?`, `subtitle?`, `showSubtitle?`, `edited?`, `showSymbol?`, `symbol?: 'document' | 'folder' | 'terminal' | 'layers' | 'sparkles'`, `mode?: 'light' | 'dark'`, `active?: boolean`, `windowType?: 'default-title' | 'sidebar' | 'toolbar' | 'frameless'`, `surface?: 'solid' | 'glass'`, `width?: number | string` (840), `height?: number` (400), `cornerRadius?: number` (16), `showScrollbar?: boolean`, `electronDragRegion?: boolean`, `glass?`, `backdropRef?`, `sidebarContent?`, `toolbarContent?`, `onClose?`, `onMinimize?`, `onZoom?`, `onTitleBarPointerDown?`, `children`.
+- **Props**: `title?`, `subtitle?`, `showSubtitle?`, `edited?`, `showSymbol?`, `symbol?: 'document' | 'folder' | 'terminal' | 'layers' | 'sparkles'`, `mode?: 'light' | 'dark'`, `active?: boolean`, `windowType?: 'default-title' | 'sidebar' | 'toolbar' | 'frameless'`, `surface?: 'solid' | 'glass'`, `width?: number | string` (840), `height?: number | string` (400), `sizeBounds?: { minWidth?, maxWidth?, minHeight?, maxHeight? }`, `cornerRadius?: number` (16), `showScrollbar?: boolean`, `electronDragRegion?: boolean`, `glass?`, `backdropRef?`, `sidebarContent?`, `toolbarContent?`, `onClose?`, `onMinimize?`, `onZoom?`, `onTitleBarPointerDown?`, `children`.
 
 ## 9. Button
 
@@ -86,7 +86,7 @@ import { Window } from 'slightly-ios';
 import { Button } from 'slightly-ios';
 ```
 
-- **Props**: `label?` ('Label'), `ariaLabel?`, `symbol?: 'check' | 'play' | 'plus' | 'sparkles' | 'share' | 'heart' | 'download' | 'trash' | 'arrow-right'`, `buttonStyle?: 'glass-prominent' | 'glass' | 'bordered-prominent' | 'bordered' | 'plain'`, `size?: 'large' | 'medium' | 'small'`, `labelStyle?: 'title-only' | 'icon-only' | 'title-and-icon'`, `mode?: 'light' | 'dark'`, `accent?: 'blue' | 'green' | 'indigo' | 'orange' | 'pink'`, `destructive?: boolean`, `disabled?: boolean`, `fullWidth?: boolean`, `glass?`, `backdropRef?`, `onClick?`.
+- **Props**: `label?` ('Label'), `ariaLabel?`, `symbol?: 'check' | 'play' | 'plus' | 'sparkles' | 'share' | 'heart' | 'download' | 'trash' | 'arrow-right'`, `customIcon?: ReactNode`, `buttonStyle?: 'glass-prominent' | 'glass' | 'bordered-prominent' | 'bordered' | 'plain'`, `size?: 'large' | 'medium' | 'small'`, `labelStyle?: 'title-only' | 'icon-only' | 'title-and-icon'`, `mode?: 'light' | 'dark'`, `accent?: 'blue' | 'green' | 'indigo' | 'orange' | 'pink'`, `destructive?: boolean`, `disabled?: boolean`, `fullWidth?: boolean`, `glass?`, `backdropRef?`, `onClick?`.
 
 ## 10. Scrollbar
 
@@ -196,3 +196,27 @@ import { Alert, AlertModal } from 'slightly-ios';
 
 - **`Alert` props**: `title?`, `message?`, `showMessage?`, `showTextField?`, `secondField?`, `fields?: AlertTextFieldSpec[]`, `onFieldChange?: (fieldId: string, nextValue: string) => void`, `buttonLayout?: 'stacked' | 'side-by-side'`, `actions?: AlertAction[]`, `onAction?: (action, fieldValues) => void`, `mode?: 'light' | 'dark'`, `width?: number` (300), `cornerRadius?: number` (34), `glass?`, `backdropRef?`.
 - **`AlertModal` props**: All `AlertProps` + `open: boolean`, `onClose: () => void`, `closeOnAction?: boolean`.
+
+## 23. ColorScheme & ColorSwatch
+
+```tsx
+import {
+  ColorScheme,
+  ColorSwatch,
+  FIGMA_COLOR_SCHEME_PALETTE,
+  generateColorSchemeCssVariables,
+} from 'slightly-ios';
+```
+
+- **Figma Source**: Frame `63:3754` ("Color Scheme") · 15 variable groups, 59 color tokens (Accents, Backgrounds, Backgrounds - Grouped, Fills, Fills - Vibrant, Grays, Labels, Labels - Vibrant, Overlays, Separators, Miscellaneous, Miscellaneous/Buttons, Miscellaneous/Toggle, Miscellaneous/Sidebar, Kit) with paired Light and Dark modes plus `--si-color-*` CSS variables.
+- **`ColorScheme` props**: `mode?: 'light' | 'dark'`, `surface?: 'standard' | 'glass'`, `group?: 'all' | ColorSchemeGroupId`, `searchQuery?: string`, `selectedTokenId?: string`, `onSelectToken?: (token: ColorSchemeTokenSpec) => void`, `format?: 'hex' | 'rgba' | 'css-var'`, `swatchSize?: number` (72), `showLabels?: boolean`, `showAlphaCheckerboard?: boolean`, `showContrastBadges?: boolean`, `glass?`, `backdropRef?`, `backdropRevision?`.
+- **`ColorSwatch` props**: `token?: ColorSchemeTokenSpec`, `tokenId?: string`, `mode?: 'light' | 'dark'`, `format?: 'hex' | 'rgba' | 'css-var'`, `size?: number` (72), `selected?: boolean`, `showLabel?: boolean`, `showAlphaCheckerboard?: boolean`, `showContrastBadge?: boolean`, `onSelect?: (token: ColorSchemeTokenSpec) => void`.
+
+## 24. TextField
+
+```tsx
+import { TextField } from 'slightly-ios';
+```
+
+- **Figma Source**: Nodes `63:3997` (Grouped Stack `272×104px`, `r:26px`, `Fills/Secondary`), `63:4009` (List Row `402×52px`, `Separators/Vibrant`), and `63:4014` (Compact Desktop `120×24px`, `r:6px`, `8px` insets).
+- **Props**: `variant?: 'grouped' | 'list-row' | 'compact'` ('grouped'), `value?`, `defaultValue?`, `onChange?: (next: string) => void`, `placeholder?`, `secondField?: boolean` (true), `secondaryValue?`, `defaultSecondaryValue?`, `onSecondaryChange?: (next: string) => void`, `secondaryPlaceholder?`, `rows?: TextFieldRowSpec[]`, `onRowChange?: (rowId: string, nextValue: string) => void`, `onSubmit?: (value: string) => void`, `mode?: 'light' | 'dark'`, `width?: number | string`, `showTopSeparator?: boolean` (true), `showText?: boolean` (true), `showClearButton?: boolean` (true), `secure?: boolean`, `disabled?: boolean`, `ariaLabel?`, `secondaryAriaLabel?`.

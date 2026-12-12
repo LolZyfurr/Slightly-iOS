@@ -1,3 +1,4 @@
+import { formatCustomIconJsxPropValue } from '../shared/customIconSpec';
 import {
   FIGMA_GLASS_DEFAULTS,
   type FigmaGlassTokens,
@@ -6,6 +7,7 @@ import {
 
 export type ButtonMode = SlightlySurfaceMode;
 export type ButtonSize = 'large' | 'medium' | 'small';
+export type ButtonIconSource = 'preset' | 'custom';
 export type ButtonStyle =
   | 'glass-prominent'
   | 'glass'
@@ -28,6 +30,8 @@ export type ButtonSymbolName =
 export interface ButtonConfig {
   label: string;
   symbol: ButtonSymbolName;
+  iconSource?: ButtonIconSource;
+  customIcon?: string;
   buttonStyle: ButtonStyle;
   size: ButtonSize;
   labelStyle: ButtonLabelStyle;
@@ -174,6 +178,8 @@ export const BUTTON_SIZE_METRICS: Readonly<Record<ButtonSize, ButtonSizeMetrics>
 export const FIGMA_BUTTON_DEFAULTS: Readonly<ButtonConfig> = Object.freeze<ButtonConfig>({
   label: 'Label',
   symbol: 'check',
+  iconSource: 'preset',
+  customIcon: '',
   buttonStyle: 'glass-prominent',
   size: 'large',
   labelStyle: 'title-only',
@@ -297,7 +303,12 @@ export function generateButtonJsx(config: ButtonConfig): string {
     props.push(`ariaLabel=${JSON.stringify(config.label)}`);
   }
   if (config.labelStyle !== 'title-only') {
-    props.push(`symbol="${config.symbol}"`);
+    const customIcon = config.customIcon?.trim();
+    if (config.iconSource === 'custom' && customIcon) {
+      props.push(`customIcon=${formatCustomIconJsxPropValue(customIcon)}`);
+    } else {
+      props.push(`symbol="${config.symbol}"`);
+    }
   }
   if (config.buttonStyle !== 'glass-prominent') {
     props.push(`buttonStyle="${config.buttonStyle}"`);

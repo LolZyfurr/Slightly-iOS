@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "repo": "LolZyfurr/Slightly-iOS",
   "branch": "main",
-  "contentHash": "71281ffaf8940696",
-  "cssBytes": 33126,
+  "contentHash": "728c2b980a935277",
+  "cssBytes": 49062,
   "cdn": {
     "css": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css",
     "esm": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.cdn.js",
@@ -45,7 +45,10 @@
     "Sheet",
     "SheetModal",
     "Alert",
-    "AlertModal"
+    "AlertModal",
+    "ColorScheme",
+    "ColorSwatch",
+    "TextField"
   ],
   "exports": {
     ".": "./lib/slightly-ios.js",

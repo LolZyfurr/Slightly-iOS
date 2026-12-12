@@ -16,6 +16,7 @@ export {
 export type {
   TabBarConfig,
   TabBarIconName,
+  TabBarIconSource,
   TabBarItem,
   TabBarMode,
   TabBarOrientation,

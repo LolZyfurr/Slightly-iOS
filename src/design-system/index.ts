@@ -81,6 +81,12 @@ export type { SheetProps, SheetModalProps } from './sheet/Sheet';
 export { Alert, AlertModal } from './alert/Alert';
 export type { AlertProps, AlertModalProps } from './alert/Alert';
 
+export { ColorScheme, ColorSwatch } from './color-scheme/ColorScheme';
+export type { ColorSchemeProps, ColorSwatchProps } from './color-scheme/ColorScheme';
+
+export { TextField } from './text-field/TextField';
+export type { TextFieldProps } from './text-field/TextField';
+
 export {
   DEFAULTS as LIQUID_GLASS_DEFAULTS,
   engine as LIQUID_GLASS_ENGINE,

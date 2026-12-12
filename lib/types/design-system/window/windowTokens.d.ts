@@ -3,6 +3,16 @@ export type WindowMode = 'light' | 'dark';
 export type WindowType = 'default-title' | 'sidebar' | 'toolbar' | 'frameless';
 export type WindowSurface = 'solid' | 'glass';
 export type WindowSymbolName = 'folder' | 'document' | 'terminal' | 'layers' | 'sparkles';
+export interface WindowSizeBounds {
+    minWidth?: number;
+    maxWidth?: number;
+    minHeight?: number;
+    maxHeight?: number;
+}
+export interface WindowDimensionRange {
+    min?: number;
+    max?: number;
+}
 export interface WindowConfig {
     title: string;
     subtitle: string;
@@ -16,6 +26,8 @@ export interface WindowConfig {
     surface: WindowSurface;
     width: number;
     height: number;
+    clampEnabled?: boolean;
+    sizeBounds?: WindowSizeBounds;
     cornerRadius: number;
     showScrollbar: boolean;
     electronDragRegion: boolean;
@@ -69,9 +81,22 @@ export declare const FIGMA_WINDOW_COLORS: Readonly<{
         inactiveControlBorder: string;
     };
 }>;
+export declare const DEFAULT_CUSTOM_WINDOW_BOUNDS: Readonly<WindowSizeBounds>;
 export declare const FIGMA_WINDOW_DEFAULTS: Readonly<WindowConfig>;
-export declare function clampWindowWidth(width: number): number;
-export declare function clampWindowHeight(height: number): number;
+/**
+ * Resolves window width cleanly. By default there are no fixed min/max size bounds;
+ * pass `bounds` to clamp to custom min/max constraints.
+ */
+export declare function clampWindowWidth(width: number, bounds?: WindowDimensionRange): number;
+/**
+ * Resolves window height cleanly. By default there are no fixed min/max size bounds;
+ * pass `bounds` to clamp to custom min/max constraints.
+ */
+export declare function clampWindowHeight(height: number, bounds?: WindowDimensionRange): number;
+export declare function resolveWindowSize(width: number, height: number, sizeBounds?: WindowSizeBounds): {
+    width: number;
+    height: number;
+};
 export declare function clampWindowRadius(radius: number): number;
 export declare function computeScrollbarThumbMetrics(scrollTop: number, scrollHeight: number, clientHeight: number, trackHeight: number): {
     visible: boolean;

@@ -56,10 +56,19 @@ export function ButtonStage({
     }
   };
 
+  const activeCustomIcon =
+    config.iconSource === 'custom' && config.customIcon?.trim()
+      ? config.customIcon
+      : undefined;
+
   const handleHeroPress = () => {
     setPressCount((c) => c + 1);
     setLastPressedLabel(
-      config.labelStyle === 'icon-only' ? `Symbol (${config.symbol})` : config.label
+      config.labelStyle === 'icon-only'
+        ? activeCustomIcon
+          ? 'Custom Icon'
+          : `Symbol (${config.symbol})`
+        : config.label
     );
   };
 
@@ -139,6 +148,7 @@ export function ButtonStage({
               <Button
                 label={config.label}
                 symbol={config.symbol}
+                customIcon={activeCustomIcon}
                 buttonStyle={config.buttonStyle}
                 size={config.size}
                 labelStyle={config.labelStyle}
@@ -164,6 +174,7 @@ export function ButtonStage({
               <Button
                 label={config.label}
                 symbol={config.symbol}
+                customIcon={activeCustomIcon}
                 buttonStyle={config.buttonStyle}
                 size={config.size}
                 labelStyle={config.labelStyle}

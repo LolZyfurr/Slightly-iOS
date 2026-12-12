@@ -101,6 +101,7 @@ export {
 export type {
   TabBarConfig,
   TabBarIconName,
+  TabBarIconSource,
   TabBarItem,
   TabBarMode,
   TabBarOrientation,
@@ -166,6 +167,7 @@ export type {
 } from './segmented-control/segmentedControlTokens';
 
 export {
+  DEFAULT_CUSTOM_WINDOW_BOUNDS,
   FIGMA_WINDOW_COLORS,
   FIGMA_WINDOW_DEFAULTS,
   FIGMA_WINDOW_DIMENSIONS,
@@ -176,10 +178,13 @@ export {
   computeScrollbarThumbMetrics,
   generateWindowCssTokens,
   generateWindowJsx,
+  resolveWindowSize,
 } from './window/windowTokens';
 export type {
   WindowConfig,
+  WindowDimensionRange,
   WindowMode,
+  WindowSizeBounds,
   WindowSurface,
   WindowSymbolName,
   WindowTokenSpecItem,
@@ -205,6 +210,7 @@ export type {
   ButtonAccentPreset,
   ButtonArchetypePresetId,
   ButtonConfig,
+  ButtonIconSource,
   ButtonLabelStyle,
   ButtonMode,
   ButtonSize,
@@ -505,6 +511,61 @@ export type {
   AlertTokenSpecItem,
 } from './alert/alertTokens';
 
+export {
+  COLOR_SCHEME_TOKEN_CATALOG,
+  FIGMA_COLOR_SCHEME_DEFAULTS,
+  FIGMA_COLOR_SCHEME_FRAME_ID,
+  FIGMA_COLOR_SCHEME_GROUPS,
+  FIGMA_COLOR_SCHEME_PALETTE,
+  FIGMA_COLOR_SCHEME_TOKENS,
+  clampColorSchemeSwatchSize,
+  computeContrastRatio,
+  filterColorSchemeTokens,
+  formatColorTokenValue,
+  generateColorSchemeCssVariables,
+  generateColorSchemeJsx,
+  getColorSchemeGroup,
+  getColorSchemeToken,
+  getWcagGrade,
+  resolveColorSchemeValue,
+  rgbaToCssString,
+  rgbaToHex,
+} from './color-scheme/colorSchemeTokens';
+export type {
+  ColorSchemeConfig,
+  ColorSchemeFormat,
+  ColorSchemeGroupId,
+  ColorSchemeGroupSpec,
+  ColorSchemeMode,
+  ColorSchemeStageView,
+  ColorSchemeSurface,
+  ColorSchemeTokenSpec,
+  ColorSchemeTokenSpecItem,
+  RgbaTuple,
+} from './color-scheme/colorSchemeTokens';
+
+export {
+  FIGMA_TEXT_FIELD_ARCHETYPES,
+  FIGMA_TEXT_FIELD_COLORS,
+  FIGMA_TEXT_FIELD_DEFAULTS,
+  TEXT_FIELD_TOKEN_CATALOG,
+  TEXT_FIELD_VARIANT_METRICS,
+  clampTextFieldWidth,
+  generateTextFieldCssTokens,
+  generateTextFieldJsx,
+  resolveTextFieldContainerHeight,
+  resolveTextFieldVisualState,
+} from './text-field/textFieldTokens';
+export type {
+  TextFieldArchetypePreset,
+  TextFieldConfig,
+  TextFieldMode,
+  TextFieldRowSpec,
+  TextFieldTokenSpecItem,
+  TextFieldVariant,
+  TextFieldVariantMetrics,
+} from './text-field/textFieldTokens';
+
 export const SLIGHTLY_IOS_COMPONENTS = Object.freeze([
   'action-sheet',
   'context-menu',
@@ -528,4 +589,6 @@ export const SLIGHTLY_IOS_COMPONENTS = Object.freeze([
   'popover',
   'sheet',
   'alert',
+  'color-scheme',
+  'text-field',
 ] as const);

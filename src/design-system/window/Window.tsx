@@ -18,6 +18,7 @@ import {
   clampWindowWidth,
   computeScrollbarThumbMetrics,
   type WindowMode,
+  type WindowSizeBounds,
   type WindowSurface,
   type WindowSymbolName,
   type WindowType,
@@ -35,7 +36,9 @@ export interface WindowProps {
   windowType?: WindowType;
   surface?: WindowSurface;
   width?: number | string;
-  height?: number;
+  height?: number | string;
+  /** Optional custom min/max size bounds. Unclamped by default. */
+  sizeBounds?: WindowSizeBounds;
   cornerRadius?: number;
   showScrollbar?: boolean;
   /** Emits Electron `-webkit-app-region: drag` on the title bar and `no-drag` on controls. */
@@ -99,6 +102,7 @@ export function Window({
   surface = 'solid',
   width = 840,
   height = 400,
+  sizeBounds,
   cornerRadius = 16,
   showScrollbar = true,
   electronDragRegion = true,
@@ -124,8 +128,20 @@ export function Window({
 
   const palette = FIGMA_WINDOW_COLORS[mode];
   const resolvedRadius = clampWindowRadius(cornerRadius);
-  const resolvedHeight = clampWindowHeight(height);
-  const resolvedWidth = typeof width === 'number' ? `${clampWindowWidth(width)}px` : width;
+  const resolvedHeight =
+    typeof height === 'number'
+      ? `${clampWindowHeight(
+          height,
+          sizeBounds ? { min: sizeBounds.minHeight, max: sizeBounds.maxHeight } : undefined
+        )}px`
+      : height;
+  const resolvedWidth =
+    typeof width === 'number'
+      ? `${clampWindowWidth(
+          width,
+          sizeBounds ? { min: sizeBounds.minWidth, max: sizeBounds.maxWidth } : undefined
+        )}px`
+      : width;
   const SymbolIcon = SYMBOL_ICONS[symbol] ?? FileText;
   const isDark = mode === 'dark';
   const showColoredControls = active || controlsHovered;
@@ -381,7 +397,7 @@ export function Window({
         className={`relative max-w-full transition-shadow ${className}`.trim()}
         style={{
           width: resolvedWidth,
-          height: `${resolvedHeight}px`,
+          height: resolvedHeight,
           borderRadius: `${resolvedRadius}px`,
           boxShadow: outerShadow,
         }}
@@ -394,7 +410,7 @@ export function Window({
           backdropRevision={backdropRevision}
           className="h-full w-full"
         >
-          <div style={{ height: `${resolvedHeight}px` }}>{windowBody}</div>
+          <div style={{ height: resolvedHeight }}>{windowBody}</div>
         </LiquidGlassSurface>
       </section>
     );
@@ -411,7 +427,7 @@ export function Window({
       className={`relative max-w-full overflow-hidden transition-shadow ${className}`.trim()}
       style={{
         width: resolvedWidth,
-        height: `${resolvedHeight}px`,
+        height: resolvedHeight,
         borderRadius: `${resolvedRadius}px`,
         boxShadow: outerShadow,
       }}

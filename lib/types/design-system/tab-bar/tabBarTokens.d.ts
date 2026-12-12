@@ -2,11 +2,14 @@ import { type FigmaGlassTokens, type SlightlySurfaceMode } from '../shared/glass
 export type TabBarMode = SlightlySurfaceMode;
 export type TabBarOrientation = 'horizontal' | 'vertical';
 export type TabBarType = 'default' | 'search';
+export type TabBarIconSource = 'preset' | 'custom';
 export type TabBarIconName = 'sparkles' | 'home' | 'compass' | 'layers' | 'bell' | 'bookmark' | 'folder' | 'user' | 'settings' | 'star';
-export interface TabBarItem {
+export interface TabBarItem<TCustomIcon = string> {
     id: string;
     label: string;
-    icon: TabBarIconName;
+    icon?: TabBarIconName;
+    iconSource?: TabBarIconSource;
+    customIcon?: TCustomIcon;
     badge?: string;
 }
 export interface TabBarConfig {

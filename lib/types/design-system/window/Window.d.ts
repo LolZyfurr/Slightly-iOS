@@ -1,6 +1,6 @@
 import { type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { type FigmaGlassTokens } from '../shared/glassTokens';
-import { type WindowMode, type WindowSurface, type WindowSymbolName, type WindowType } from './windowTokens';
+import { type WindowMode, type WindowSizeBounds, type WindowSurface, type WindowSymbolName, type WindowType } from './windowTokens';
 export interface WindowProps {
     title?: string;
     subtitle?: string;
@@ -13,7 +13,9 @@ export interface WindowProps {
     windowType?: WindowType;
     surface?: WindowSurface;
     width?: number | string;
-    height?: number;
+    height?: number | string;
+    /** Optional custom min/max size bounds. Unclamped by default. */
+    sizeBounds?: WindowSizeBounds;
     cornerRadius?: number;
     showScrollbar?: boolean;
     /** Emits Electron `-webkit-app-region: drag` on the title bar and `no-drag` on controls. */
@@ -34,4 +36,4 @@ export interface WindowProps {
  * Slightly iOS Window component implementing Figma node 56:5129 ("Windows - Composed")
  * for Electron desktop apps and floating web panels.
  */
-export declare function Window({ title, subtitle, showSubtitle, edited, showSymbol, symbol, mode, active, windowType, surface, width, height, cornerRadius, showScrollbar, electronDragRegion, glass, backdropRef, backdropRevision, sidebarContent, toolbarContent, onClose, onMinimize, onZoom, onTitleBarPointerDown, children, className, }: WindowProps): import("react").JSX.Element;
+export declare function Window({ title, subtitle, showSubtitle, edited, showSymbol, symbol, mode, active, windowType, surface, width, height, sizeBounds, cornerRadius, showScrollbar, electronDragRegion, glass, backdropRef, backdropRevision, sidebarContent, toolbarContent, onClose, onMinimize, onZoom, onTitleBarPointerDown, children, className, }: WindowProps): import("react").JSX.Element;

@@ -88,3 +88,25 @@ test('generateTabBarCssTokens emits exact Accents/Blue and Regular Frost tokens'
   assert.match(darkCss, /--si-tab-selected-color: #0A84FF;/);
   assert.match(darkCss, /--si-tab-idle-color: #FFFFFF;/);
 });
+
+test('TabBar generateTabBarJsx supports per-item customIcon alongside preset icons', () => {
+  const mixedCode = generateTabBarJsx({
+    ...FIGMA_TAB_BAR_DEFAULTS,
+    items: [
+      { id: 'tab-1', label: 'Preset Tab', icon: 'home', iconSource: 'preset', customIcon: '★' },
+      {
+        id: 'tab-2',
+        label: 'SVG Tab',
+        icon: 'sparkles',
+        iconSource: 'custom',
+        customIcon: '<svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+      },
+      { id: 'tab-3', label: 'Glyph Tab', customIcon: '★' },
+    ],
+  });
+
+  assert.match(mixedCode, /id: "tab-1", label: "Preset Tab", icon: "home"/);
+  assert.match(mixedCode, /id: "tab-2", label: "SVG Tab", customIcon: <svg viewBox="0 0 24 24"/);
+  assert.doesNotMatch(mixedCode, /customIcon: \{<svg/);
+  assert.match(mixedCode, /id: "tab-3", label: "Glyph Tab", customIcon: "★"/);
+});

@@ -1,5 +1,5 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useState, type ChangeEvent, type Dispatch, type SetStateAction } from 'react';
+import { RotateCcw, Upload } from 'lucide-react';
 import {
   BUTTON_ACCENT_COLORS,
   BUTTON_SIZE_METRICS,
@@ -12,6 +12,7 @@ import {
   type ButtonStyle,
   type ButtonSymbolName,
 } from '../design-system/button';
+import { DEFAULT_CUSTOM_ICON_SVG } from '../design-system/shared/customIconSpec';
 import { mapFigmaGlassToLiquidGlass } from '../design-system/shared/glassTokens';
 
 interface ButtonInspectorProps {
@@ -75,6 +76,23 @@ export function ButtonInspector({
 
   const patchGlass = (partial: Partial<ButtonConfig['glass']>) =>
     onChange((prev) => ({ ...prev, glass: { ...prev.glass, ...partial } }));
+
+  const handleCustomIconUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        patch({ iconSource: 'custom', customIcon: reader.result });
+      }
+    };
+    if (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
+      reader.readAsText(file);
+    } else {
+      reader.readAsDataURL(file);
+    }
+    e.target.value = '';
+  };
 
   return (
     <aside
@@ -226,22 +244,120 @@ export function ButtonInspector({
             </div>
 
             {config.labelStyle !== 'title-only' && (
-              <div className="flex flex-col gap-1">
-                <label htmlFor="si-button-symbol" className="text-xs font-semibold text-[#111318]">
-                  SF Symbol
-                </label>
-                <select
-                  id="si-button-symbol"
-                  value={config.symbol}
-                  onChange={(e) => patch({ symbol: e.target.value as ButtonSymbolName })}
-                  className="rounded-lg border border-[#D9DDE6] bg-white px-2.5 py-1.5 text-xs text-[#111318] outline-none focus:border-[#111318]"
-                >
-                  {SYMBOL_OPTIONS.map((sym) => (
-                    <option key={sym.id} value={sym.id}>
-                      {sym.label}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#111318]">Icon</span>
+                  <div
+                    role="group"
+                    aria-label="Button icon source"
+                    className="grid grid-cols-2 rounded-lg border border-[#E5E7EE] bg-[#FAFBFD] p-0.5"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={config.iconSource !== 'custom'}
+                      onClick={() => patch({ iconSource: 'preset' })}
+                      className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                        config.iconSource !== 'custom'
+                          ? 'bg-[#111318] text-white'
+                          : 'text-[#667085] hover:text-[#111318]'
+                      }`}
+                    >
+                      Preset
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={config.iconSource === 'custom'}
+                      onClick={() =>
+                        patch({
+                          iconSource: 'custom',
+                          customIcon:
+                            config.customIcon && config.customIcon.trim().length > 0
+                              ? config.customIcon
+                              : DEFAULT_CUSTOM_ICON_SVG,
+                        })
+                      }
+                      className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                        config.iconSource === 'custom'
+                          ? 'bg-[#111318] text-white'
+                          : 'text-[#667085] hover:text-[#111318]'
+                      }`}
+                    >
+                      Custom
+                    </button>
+                  </div>
+                </div>
+
+                {config.iconSource === 'custom' ? (
+                  <div className="flex flex-col gap-1.5 rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-2.5">
+                    <label
+                      htmlFor="si-button-custom-icon"
+                      className="text-[11px] font-medium text-[#4B5565]"
+                    >
+                      SVG markup, path data, URL, or emoji
+                    </label>
+                    <input
+                      id="si-button-custom-icon"
+                      type="text"
+                      value={config.customIcon ?? ''}
+                      placeholder="<svg ...> or 🚀 or https://..."
+                      onChange={(e) =>
+                        patch({ iconSource: 'custom', customIcon: e.target.value })
+                      }
+                      className="rounded-lg border border-[#D9DDE6] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#111318] outline-none focus:border-[#111318]"
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1">
+                        {[
+                          { label: 'Bolt SVG', value: DEFAULT_CUSTOM_ICON_SVG },
+                          { label: '★', value: '★' },
+                          { label: '🚀', value: '🚀' },
+                        ].map((sample) => (
+                          <button
+                            key={sample.label}
+                            type="button"
+                            onClick={() =>
+                              patch({ iconSource: 'custom', customIcon: sample.value })
+                            }
+                            className="rounded-md border border-[#D9DDE6] bg-white px-2 py-0.5 text-[11px] font-medium text-[#344054] transition-colors hover:border-[#111318] hover:text-[#111318]"
+                          >
+                            {sample.label}
+                          </button>
+                        ))}
+                      </div>
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#D9DDE6] bg-white px-2 py-0.5 text-[11px] font-medium text-[#344054] transition-colors hover:border-[#111318] hover:text-[#111318]">
+                        <Upload className="h-3 w-3" aria-hidden="true" />
+                        Upload
+                        <input
+                          type="file"
+                          accept=".svg,image/*"
+                          onChange={handleCustomIconUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor="si-button-symbol"
+                      className="text-[11px] font-medium text-[#4B5565]"
+                    >
+                      SF Symbol Preset
+                    </label>
+                    <select
+                      id="si-button-symbol"
+                      value={config.symbol}
+                      onChange={(e) => patch({ symbol: e.target.value as ButtonSymbolName })}
+                      className="rounded-lg border border-[#D9DDE6] bg-white px-2.5 py-1.5 text-xs text-[#111318] outline-none focus:border-[#111318]"
+                    >
+                      {SYMBOL_OPTIONS.map((sym) => (
+                        <option key={sym.id} value={sym.id}>
+                          {sym.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
             )}
           </div>

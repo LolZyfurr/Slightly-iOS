@@ -112,7 +112,7 @@ const TAB_BAR_PROPS = [
   { name: 'type', type: "'default' | 'search'", defaultVal: "'default'", description: 'Pairs the tab capsule with a detached circular Liquid Glass Search orb (62px or 48px).' },
   { name: 'minimized', type: 'boolean', defaultVal: 'false', description: 'Collapses the pill to a compact single-tab bubble representing scrolled-down mobile chrome.' },
   { name: 'activeId', type: 'string', defaultVal: "'tab-1'", description: 'Controlled active tab ID driving the sliding vibrant selection capsule.' },
-  { name: 'items', type: 'TabBarItem[]', defaultVal: '2 Figma tabs', description: 'Ordered array of 2–5 tabs ({ id, label, icon, badge? }).' },
+  { name: 'items', type: 'TabBarItem[]', defaultVal: '2 Figma tabs', description: 'Ordered array of 2–5 tabs ({ id, label, icon?, customIcon?, badge? }) supporting preset SF symbols or any custom ReactNode/SVG/image/glyph.' },
   { name: 'onSelect', type: '(id, item) => void', defaultVal: 'undefined', description: 'Invoked when a tab is clicked or navigated via Arrow/Home/End keys.' },
   { name: 'onSearchClick', type: '() => void', defaultVal: 'undefined', description: 'Fires when the detached Search orb is pressed (type="search").' },
   { name: 'glass', type: 'Partial<FigmaGlassTokens>', defaultVal: 'Frost 6 · Refract 0.7', description: 'Overrides for Figma Liquid Glass - Regular optical parameters.' },

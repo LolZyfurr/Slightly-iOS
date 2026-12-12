@@ -18,9 +18,11 @@ import {
   PanelBottom,
   PanelBottomOpen,
   PanelTop,
+  Palette,
   Play,
   Search,
   SlidersHorizontal,
+  TextCursorInput,
   ToggleRight,
   Type,
   X,
@@ -92,8 +94,10 @@ import {
   type SegmentedControlOption,
 } from './design-system/segmented-control';
 import {
+  DEFAULT_CUSTOM_WINDOW_BOUNDS,
   FIGMA_WINDOW_DEFAULTS,
   Window as SlightlyWindow,
+  resolveWindowSize,
   type WindowConfig,
 } from './design-system/window';
 import {
@@ -307,6 +311,35 @@ import { AlertStage } from './components/AlertStage';
 import { AlertInspector } from './components/AlertInspector';
 import { AlertDocumentationView } from './components/AlertDocumentationView';
 import { AlertTokensSpecView } from './components/AlertTokensSpecView';
+import {
+  FIGMA_COLOR_SCHEME_DEFAULTS,
+  FIGMA_COLOR_SCHEME_GROUPS,
+  FIGMA_COLOR_SCHEME_PALETTE,
+  FIGMA_COLOR_SCHEME_TOKENS,
+  ColorSwatch,
+  formatColorTokenValue,
+  getColorSchemeToken,
+  type ColorSchemeConfig,
+  type ColorSchemeMode,
+} from './design-system/color-scheme';
+import { ColorSchemeStage } from './components/ColorSchemeStage';
+import { ColorSchemeInspector } from './components/ColorSchemeInspector';
+import { ColorSchemeDocumentationView } from './components/ColorSchemeDocumentationView';
+import { ColorSchemeTokensSpecView } from './components/ColorSchemeTokensSpecView';
+import {
+  FIGMA_TEXT_FIELD_ARCHETYPES,
+  FIGMA_TEXT_FIELD_DEFAULTS,
+  TEXT_FIELD_VARIANT_METRICS,
+  TextField,
+  clampTextFieldWidth,
+  resolveTextFieldContainerHeight,
+  type TextFieldConfig,
+  type TextFieldVariant,
+} from './design-system/text-field';
+import { TextFieldStage } from './components/TextFieldStage';
+import { TextFieldInspector } from './components/TextFieldInspector';
+import { TextFieldDocumentationView } from './components/TextFieldDocumentationView';
+import { TextFieldTokensSpecView } from './components/TextFieldTokensSpecView';
 import { StageBackdropLayer, type StageBackdropId } from './components/StageBackdrops';
 
 type WorkspaceView = 'playground' | 'documentation' | 'tokens';
@@ -332,7 +365,9 @@ type ComponentId =
   | 'tooltip'
   | 'popover'
   | 'sheet'
-  | 'alert';
+  | 'alert'
+  | 'color-scheme'
+  | 'text-field';
 
 function createInitialActionSheetConfig(): ActionSheetConfig {
   return {
@@ -392,6 +427,7 @@ function createInitialSegmentedControlConfig(): SegmentedControlConfig {
 function createInitialWindowConfig(): WindowConfig {
   return {
     ...FIGMA_WINDOW_DEFAULTS,
+    sizeBounds: { ...DEFAULT_CUSTOM_WINDOW_BOUNDS },
     glass: { ...FIGMA_GLASS_DEFAULTS },
   };
 }
@@ -478,6 +514,18 @@ function createInitialAlertConfig(): AlertConfig {
     fields: FIGMA_ALERT_DEFAULTS.fields.map((f) => ({ ...f })),
     actions: FIGMA_ALERT_DEFAULTS.actions.map((a) => ({ ...a })),
     glass: { ...FIGMA_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialColorSchemeConfig(): ColorSchemeConfig {
+  return {
+    ...FIGMA_COLOR_SCHEME_DEFAULTS,
+  };
+}
+
+function createInitialTextFieldConfig(): TextFieldConfig {
+  return {
+    ...FIGMA_TEXT_FIELD_DEFAULTS,
   };
 }
 
@@ -614,6 +662,23 @@ export default function App() {
   const [feedbackPopoverOpen, setFeedbackPopoverOpen] = useState(true);
   const feedbackPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
 
+  // Component 23: Color Scheme
+  const [colorSchemeConfig, setColorSchemeConfig] = useState<ColorSchemeConfig>(
+    createInitialColorSchemeConfig
+  );
+  const [colorSchemePreviewOpen, setColorSchemePreviewOpen] = useState(false);
+  const colorSchemePreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
+  // Component 24: Text Field
+  const [textFieldConfig, setTextFieldConfig] = useState<TextFieldConfig>(
+    createInitialTextFieldConfig
+  );
+  const [textFieldActionNote, setTextFieldActionNote] = useState(
+    'Edit grouped, list-row, or compact fields'
+  );
+  const [textFieldPreviewOpen, setTextFieldPreviewOpen] = useState(false);
+  const textFieldPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
   // Interactive Controls Sheet Preview Overlay (for Slider & Toggle Switch)
   const [controlsPreviewOpen, setControlsPreviewOpen] = useState(false);
 
@@ -629,7 +694,9 @@ export default function App() {
       !comboBoxPreviewOpen &&
       !searchBarPreviewOpen &&
       !formPreviewOpen &&
-      !feedbackPreviewOpen
+      !feedbackPreviewOpen &&
+      !colorSchemePreviewOpen &&
+      !textFieldPreviewOpen
     ) {
       return;
     }
@@ -646,6 +713,8 @@ export default function App() {
         setSearchBarPreviewOpen(false);
         setFormPreviewOpen(false);
         setFeedbackPreviewOpen(false);
+        setColorSchemePreviewOpen(false);
+        setTextFieldPreviewOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -662,6 +731,8 @@ export default function App() {
     searchBarPreviewOpen,
     formPreviewOpen,
     feedbackPreviewOpen,
+    colorSchemePreviewOpen,
+    textFieldPreviewOpen,
   ]);
 
   // Action Sheet handlers
@@ -1059,7 +1130,16 @@ export default function App() {
     }));
   };
 
-  const handleOpenPreview = () => {
+  const handleApplyTextFieldArchetype = (variant: TextFieldVariant) => {
+    const preset = FIGMA_TEXT_FIELD_ARCHETYPES[variant];
+    setTextFieldConfig((prev) => ({
+      ...prev,
+      ...preset.patch,
+    }));
+    setTextFieldActionNote(`Applied ${preset.label} (${preset.figmaNodeId})`);
+  };
+
+    const handleOpenPreview = () => {
     if (activeComponent === 'action-sheet') {
       setActionSheetModalOpen(true);
     } else if (activeComponent === 'context-menu') {
@@ -1103,6 +1183,10 @@ export default function App() {
       activeComponent === 'selection-controls'
     ) {
       setFormPreviewOpen(true);
+    } else if (activeComponent === 'color-scheme') {
+      setColorSchemePreviewOpen(true);
+    } else if (activeComponent === 'text-field') {
+      setTextFieldPreviewOpen(true);
     } else {
       setControlsPreviewOpen(true);
     }
@@ -1138,6 +1222,10 @@ export default function App() {
             ? popoverConfig.mode
             : notificationConfig.mode;
   const activeTypographySpec = getTypographyStyle(typographyConfig.scale, typographyConfig.variant);
+  const activeColorSchemeToken = getColorSchemeToken(colorSchemeConfig.selectedTokenId);
+  const colorSchemePreviewMode: ColorSchemeMode =
+    colorSchemeConfig.surface === 'dark' ? 'dark' : 'light';
+  const textFieldMetrics = TEXT_FIELD_VARIANT_METRICS[textFieldConfig.variant];
 
   const catalogItems: { id: ComponentId; label: string; num: string; icon: typeof Layers }[] = [
     { id: 'action-sheet', label: 'Action Sheet', num: '01', icon: Layers },
@@ -1162,6 +1250,8 @@ export default function App() {
     { id: 'popover', label: 'Popover', num: '20', icon: MessageSquareMore },
     { id: 'sheet', label: 'Sheet', num: '21', icon: PanelBottomOpen },
     { id: 'alert', label: 'Alert', num: '22', icon: AlertCircle },
+    { id: 'color-scheme', label: 'Color Scheme', num: '23', icon: Palette },
+    { id: 'text-field', label: 'Text Field', num: '24', icon: TextCursorInput },
   ];
 
   return (
@@ -1245,7 +1335,7 @@ export default function App() {
         >
           <div className="flex items-center justify-between md:block">
             <div className="text-xs font-semibold text-[#5B6170]">Components</div>
-            <div className="text-xs text-[#7D8494] md:mt-1">22 built · step by step</div>
+            <div className="text-xs text-[#7D8494] md:mt-1">24 built · step by step</div>
           </div>
 
           <nav
@@ -1679,8 +1769,15 @@ export default function App() {
                       </p>
                     </div>
                     <div className="font-mono text-xs text-[#5B6170] tabular-nums">
-                      {windowConfig.width}×{windowConfig.height} · r:{windowConfig.cornerRadius}px ·{' '}
-                      {windowConfig.windowType}
+                      {(() => {
+                        const resolved = resolveWindowSize(
+                          windowConfig.width,
+                          windowConfig.height,
+                          windowConfig.clampEnabled ? windowConfig.sizeBounds : undefined
+                        );
+                        return `${resolved.width}×${resolved.height}`;
+                      })()}{' '}
+                      · r:{windowConfig.cornerRadius}px · {windowConfig.windowType}
                     </div>
                   </div>
 
@@ -2449,6 +2546,126 @@ export default function App() {
               {activeView === 'tokens' && <AlertTokensSpecView config={alertConfig} />}
             </>
           )}
+
+          {/* 23: Color Scheme */}
+          {activeComponent === 'color-scheme' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Color Scheme
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3754 · {FIGMA_COLOR_SCHEME_GROUPS.length} Variable
+                        Groups · {FIGMA_COLOR_SCHEME_TOKENS.length} Semantic Tokens
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {activeColorSchemeToken.figmaVariable} ·{' '}
+                      {formatColorTokenValue(
+                        activeColorSchemeToken,
+                        colorSchemePreviewMode,
+                        colorSchemeConfig.format
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <ColorSchemeStage
+                      config={colorSchemeConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onSelectToken={(selectedTokenId) =>
+                        setColorSchemeConfig((prev) => ({ ...prev, selectedTokenId }))
+                      }
+                      onChange={(patch) =>
+                        setColorSchemeConfig((prev) => ({ ...prev, ...patch }))
+                      }
+                    />
+                    <ColorSchemeInspector
+                      config={colorSchemeConfig}
+                      onChange={(patch) =>
+                        setColorSchemeConfig((prev) => ({ ...prev, ...patch }))
+                      }
+                      onReset={() => setColorSchemeConfig(createInitialColorSchemeConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <ColorSchemeDocumentationView
+                  onOpenPreview={() => setColorSchemePreviewOpen(true)}
+                />
+              )}
+
+              {activeView === 'tokens' && <ColorSchemeTokensSpecView />}
+            </>
+          )}
+
+          {/* 24: Text Field */}
+          {activeComponent === 'text-field' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Text Field
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3997 · 63:4009 · 63:4014 — Grouped Stack, List Row
+                        &amp; Compact Desktop
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {clampTextFieldWidth(textFieldConfig.width, textFieldConfig.variant)}×
+                      {textFieldConfig.variant === 'grouped'
+                        ? resolveTextFieldContainerHeight(
+                            'grouped',
+                            textFieldConfig.secondField ? 2 : 1
+                          )
+                        : textFieldMetrics.rowHeight}
+                      px · r:{textFieldMetrics.cornerRadius}px · {textFieldConfig.variant}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <TextFieldStage
+                      config={textFieldConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setTextFieldConfig((prev) => ({ ...prev, mode }))}
+                      onApplyArchetype={handleApplyTextFieldArchetype}
+                      onValueChange={(value) => setTextFieldConfig((prev) => ({ ...prev, value }))}
+                      onSecondaryValueChange={(secondaryValue) =>
+                        setTextFieldConfig((prev) => ({ ...prev, secondaryValue }))
+                      }
+                      lastActionNote={textFieldActionNote}
+                      onActionNote={setTextFieldActionNote}
+                    />
+                    <TextFieldInspector
+                      config={textFieldConfig}
+                      onChange={setTextFieldConfig}
+                      onApplyArchetype={handleApplyTextFieldArchetype}
+                      onResetDefaults={() => {
+                        setTextFieldConfig(createInitialTextFieldConfig());
+                        setTextFieldActionNote('Reset to Figma 63:3997 defaults');
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <TextFieldDocumentationView onOpenPreview={() => setTextFieldPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <TextFieldTokensSpecView config={textFieldConfig} />}
+            </>
+          )}
         </main>
       </div>
 
@@ -2943,8 +3160,9 @@ export default function App() {
                 active={windowConfig.active}
                 windowType={windowConfig.windowType}
                 surface={windowConfig.surface}
-                width={Math.min(windowConfig.width, 840)}
-                height={windowPreviewZoomed ? 470 : Math.min(windowConfig.height, 420)}
+                width={windowConfig.width}
+                height={windowPreviewZoomed ? windowConfig.height + 90 : windowConfig.height}
+                sizeBounds={windowConfig.clampEnabled ? windowConfig.sizeBounds : undefined}
                 cornerRadius={windowConfig.cornerRadius}
                 showScrollbar={windowConfig.showScrollbar}
                 electronDragRegion={windowConfig.electronDragRegion}
@@ -3198,6 +3416,12 @@ export default function App() {
                       <Button
                         label={buttonConfig.label}
                         symbol={buttonConfig.symbol}
+                        customIcon={
+                          buttonConfig.iconSource === 'custom' &&
+                          buttonConfig.customIcon?.trim()
+                            ? buttonConfig.customIcon
+                            : undefined
+                        }
                         buttonStyle={buttonConfig.buttonStyle}
                         size={buttonConfig.size}
                         labelStyle={buttonConfig.labelStyle}
@@ -3570,7 +3794,7 @@ export default function App() {
                     value={searchBarPreviewQuery}
                     onChange={setSearchBarPreviewQuery}
                     onDoneClick={() => setSearchBarPreviewOpen(false)}
-                    placeholder="Filter 22 components..."
+                    placeholder="Filter 24 components..."
                     mode={searchBarConfig.mode}
                     width={330}
                     showMic={searchBarConfig.showMic}
@@ -3972,6 +4196,307 @@ export default function App() {
                       mode={feedbackPreviewMode}
                       width="100%"
                     />
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Color Scheme Theme Preview Sheet (Component 23) */}
+      {colorSchemePreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="color-scheme-preview-overlay"
+        >
+          <div
+            onClick={() => setColorSchemePreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[520px] animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] border border-white/25 shadow-2xl">
+              <div ref={colorSchemePreviewBackdropRef} className="absolute inset-0">
+                <StageBackdropLayer backdrop={backdrop} />
+              </div>
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={colorSchemePreviewMode}
+                backdropRef={colorSchemePreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={colorSchemePreviewMode}
+                      >
+                        COLOR SCHEME · 63:3754
+                      </Typography>
+                      <Typography
+                        scale="title-3"
+                        variant="emphasized"
+                        mode={colorSchemePreviewMode}
+                      >
+                        Semantic Theme Preview
+                      </Typography>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setColorSchemeConfig((prev) => ({
+                            ...prev,
+                            surface: prev.surface === 'dark' ? 'light' : 'dark',
+                          }))
+                        }
+                        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                          colorSchemePreviewMode === 'dark'
+                            ? 'bg-white/14 text-white hover:bg-white/22'
+                            : 'bg-black/8 text-[#111318] hover:bg-black/14'
+                        }`}
+                      >
+                        {colorSchemePreviewMode === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                      </button>
+                      <Button
+                        ariaLabel="Close color scheme preview"
+                        symbol="check"
+                        labelStyle="icon-only"
+                        buttonStyle="glass"
+                        size="medium"
+                        mode={colorSchemePreviewMode}
+                        backdropRef={colorSchemePreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        onClick={() => setColorSchemePreviewOpen(false)}
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    className="rounded-2xl border p-4"
+                    style={{
+                      backgroundColor:
+                        FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].backgroundsGrouped
+                          .primary,
+                      borderColor:
+                        FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].separators.nonOpaque,
+                    }}
+                  >
+                    <div
+                      className="text-xs font-semibold"
+                      style={{
+                        color: FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].labels.primary,
+                      }}
+                    >
+                      12 System Accents
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-6 gap-2">
+                      {FIGMA_COLOR_SCHEME_TOKENS.filter((t) => t.group === 'accents').map(
+                        (token) => (
+                          <ColorSwatch
+                            key={token.id}
+                            tokenId={token.id}
+                            mode={colorSchemePreviewMode}
+                            size={48}
+                            showLabel={false}
+                            showValue={false}
+                            showAlphaCheckerboard={false}
+                            showContrastBadge={false}
+                            style={{ width: '100%' }}
+                            selected={colorSchemeConfig.selectedTokenId === token.id}
+                            onSelect={(t) =>
+                              setColorSchemeConfig((prev) => ({ ...prev, selectedTokenId: t.id }))
+                            }
+                          />
+                        )
+                      )}
+                    </div>
+
+                    <div
+                      className="mt-4 rounded-xl p-3"
+                      style={{
+                        backgroundColor:
+                          FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].backgroundsGrouped
+                            .secondary,
+                        border: `1px solid ${FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].separators.nonOpaque}`,
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="text-xs font-semibold"
+                          style={{
+                            color:
+                              FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].labels.primary,
+                          }}
+                        >
+                          {activeColorSchemeToken.figmaVariable}
+                        </span>
+                        <span
+                          className="font-mono text-[11px]"
+                          style={{
+                            color:
+                              FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].labels.secondary,
+                          }}
+                        >
+                          {formatColorTokenValue(
+                            activeColorSchemeToken,
+                            colorSchemePreviewMode,
+                            colorSchemeConfig.format
+                          )}
+                        </span>
+                      </div>
+                      <p
+                        className="mt-1 text-[11px]"
+                        style={{
+                          color:
+                            FIGMA_COLOR_SCHEME_PALETTE[colorSchemePreviewMode].labels.tertiary,
+                        }}
+                      >
+                        CSS var({activeColorSchemeToken.cssVar}) · {activeColorSchemeToken.usage}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Text Field All-Archetypes Preview Modal (Component 24) */}
+      {textFieldPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="text-field-preview-overlay"
+        >
+          <div
+            onClick={() => setTextFieldPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[490px] animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] border border-white/25 shadow-2xl">
+              <div ref={textFieldPreviewBackdropRef} className="absolute inset-0">
+                <StageBackdropLayer backdrop={backdrop} />
+              </div>
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={textFieldConfig.mode}
+                backdropRef={textFieldPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={textFieldConfig.mode}
+                      >
+                        TEXT FIELDS · 63:3997 · 63:4009 · 63:4014
+                      </Typography>
+                      <Typography
+                        scale="title-3"
+                        variant="emphasized"
+                        mode={textFieldConfig.mode}
+                      >
+                        Input Form Archetypes
+                      </Typography>
+                    </div>
+                    <Button
+                      ariaLabel="Close text field preview"
+                      symbol="check"
+                      labelStyle="icon-only"
+                      buttonStyle="glass"
+                      size="medium"
+                      mode={textFieldConfig.mode}
+                      backdropRef={textFieldPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setTextFieldPreviewOpen(false)}
+                    />
+                  </div>
+
+                  <div
+                    className={`flex flex-col gap-4 rounded-2xl border p-4 ${
+                      textFieldConfig.mode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/85'
+                    }`}
+                  >
+                    <div className="flex flex-col gap-1.5">
+                      <span
+                        className={`text-[11px] font-semibold uppercase tracking-wide ${
+                          textFieldConfig.mode === 'dark' ? 'text-white/60' : 'text-[#5B6170]'
+                        }`}
+                      >
+                        Grouped Stack (63:3997 · 272×104px)
+                      </span>
+                      <TextField
+                        variant="grouped"
+                        mode={textFieldConfig.mode}
+                        secondField
+                        value={textFieldConfig.value}
+                        onChange={(value) => setTextFieldConfig((prev) => ({ ...prev, value }))}
+                        placeholder={textFieldConfig.placeholder}
+                        secondaryValue={textFieldConfig.secondaryValue}
+                        onSecondaryChange={(secondaryValue) =>
+                          setTextFieldConfig((prev) => ({ ...prev, secondaryValue }))
+                        }
+                        secondaryPlaceholder={textFieldConfig.secondaryPlaceholder}
+                        width="100%"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span
+                        className={`text-[11px] font-semibold uppercase tracking-wide ${
+                          textFieldConfig.mode === 'dark' ? 'text-white/60' : 'text-[#5B6170]'
+                        }`}
+                      >
+                        List Row (63:4009 · 402×52px)
+                      </span>
+                      <TextField
+                        variant="list-row"
+                        mode={textFieldConfig.mode}
+                        value={textFieldConfig.value}
+                        onChange={(value) => setTextFieldConfig((prev) => ({ ...prev, value }))}
+                        placeholder="List row value"
+                        width="100%"
+                      />
+                    </div>
+
+                    <div
+                      className={`flex items-center justify-between gap-4 border-t pt-3 ${
+                        textFieldConfig.mode === 'dark' ? 'border-white/12' : 'border-black/8'
+                      }`}
+                    >
+                      <span
+                        className={`text-xs font-medium ${
+                          textFieldConfig.mode === 'dark' ? 'text-white/80' : 'text-[#111318]'
+                        }`}
+                      >
+                        Compact Desktop (63:4014 · 120×24px)
+                      </span>
+                      <TextField
+                        variant="compact"
+                        mode={textFieldConfig.mode}
+                        value={textFieldConfig.value}
+                        onChange={(value) => setTextFieldConfig((prev) => ({ ...prev, value }))}
+                        placeholder="Value"
+                        width={140}
+                      />
+                    </div>
                   </div>
                 </div>
               </LiquidGlassSurface>

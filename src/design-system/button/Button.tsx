@@ -1,6 +1,7 @@
 import {
   type ButtonHTMLAttributes,
   type CSSProperties,
+  type ReactNode,
   type RefObject,
 } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { LiquidGlassSurface } from '../action-sheet/LiquidGlassSurface';
+import { CustomIconGlyph } from '../shared/CustomIconGlyph';
 import { type FigmaGlassTokens } from '../shared/glassTokens';
 import {
   BUTTON_SIZE_METRICS,
@@ -46,6 +48,7 @@ export interface ButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'style' | 'children'> {
   label?: string;
   symbol?: ButtonSymbolName;
+  customIcon?: ReactNode;
   buttonStyle?: ButtonStyle;
   size?: ButtonSize;
   labelStyle?: ButtonLabelStyle;
@@ -71,6 +74,7 @@ export interface ButtonProps
 export function Button({
   label = 'Label',
   symbol = 'check',
+  customIcon,
   buttonStyle = 'glass-prominent',
   size = 'large',
   labelStyle = 'title-only',
@@ -141,21 +145,32 @@ export function Button({
   };
 
   const iconPx = isIconOnly ? metrics.iconOnlyFontSize : metrics.symbolSize;
+  const hasCustomIcon =
+    customIcon !== undefined &&
+    customIcon !== null &&
+    (typeof customIcon !== 'string' || customIcon.trim().length > 0);
 
   const innerContent = (
     <>
-      {showIcon && (
-        <Icon
-          aria-hidden="true"
-          style={{
-            width: `${iconPx}px`,
-            height: `${iconPx}px`,
-            strokeWidth: isIconOnly ? 2.25 : 2.1,
-            fill: symbol === 'play' && !isIconOnly ? 'currentColor' : 'none',
-          }}
-          className="shrink-0"
-        />
-      )}
+      {showIcon &&
+        (hasCustomIcon ? (
+          <CustomIconGlyph
+            value={customIcon}
+            size={iconPx}
+            strokeWidth={isIconOnly ? 2.25 : 2.1}
+          />
+        ) : (
+          <Icon
+            aria-hidden="true"
+            style={{
+              width: `${iconPx}px`,
+              height: `${iconPx}px`,
+              strokeWidth: isIconOnly ? 2.25 : 2.1,
+              fill: symbol === 'play' && !isIconOnly ? 'currentColor' : 'none',
+            }}
+            className="shrink-0"
+          />
+        ))}
       {showLabel && (
         <span className="truncate whitespace-nowrap leading-none" style={{ lineHeight: `${metrics.lineHeight}px` }}>
           {displayLabel}

@@ -8,6 +8,8 @@ import {
   AlertModal,
   Button,
   Checkbox,
+  ColorScheme,
+  ColorSwatch,
   ComboBox,
   ContextMenu,
   Notification,
@@ -25,12 +27,14 @@ import {
   Spinner,
   Stepper,
   TabBar,
+  TextField,
   ToggleSwitch,
   Tooltip,
   Typography,
   Window,
   FIGMA_ALERT_DEFAULTS,
   FIGMA_BUTTON_DEFAULTS,
+  FIGMA_COLOR_SCHEME_DEFAULTS,
   FIGMA_COMBO_BOX_DEFAULTS,
   FIGMA_NOTIFICATION_DEFAULTS,
   FIGMA_POPOVER_DEFAULTS,
@@ -42,8 +46,11 @@ import {
   FIGMA_SHEET_DEFAULTS,
   FIGMA_SPINNER_DEFAULTS,
   FIGMA_STEPPER_DEFAULTS,
+  FIGMA_TEXT_FIELD_DEFAULTS,
   FIGMA_TOOLTIP_DEFAULTS,
   FIGMA_WINDOW_DEFAULTS,
+  generateColorSchemeCssVariables,
+  generateTextFieldCssTokens,
   generateWindowCssTokens,
 } from '../index';
 import * as tokensOnly from '../tokens';
@@ -56,8 +63,8 @@ import {
   registerSlightlyWindowIpc,
 } from './index';
 
-test('Node.js tokens-only entry exports all 22 component token modules without DOM', () => {
-  assert.equal(tokensOnly.SLIGHTLY_IOS_COMPONENTS.length, 22);
+test('Node.js tokens-only entry exports all 24 component token modules without DOM', () => {
+  assert.equal(tokensOnly.SLIGHTLY_IOS_COMPONENTS.length, 24);
   assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('button'));
   assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('scrollbar'));
   assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('combo-box'));
@@ -72,6 +79,8 @@ test('Node.js tokens-only entry exports all 22 component token modules without D
   assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('popover'));
   assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('sheet'));
   assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('alert'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('color-scheme'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('text-field'));
   assert.equal(tokensOnly.FIGMA_ACTION_SHEET_DEFAULTS.width, 300);
   assert.equal(tokensOnly.FIGMA_WINDOW_DEFAULTS.width, 840);
   assert.equal(FIGMA_BUTTON_DEFAULTS.buttonStyle, 'glass-prominent');
@@ -88,8 +97,15 @@ test('Node.js tokens-only entry exports all 22 component token modules without D
   assert.equal(FIGMA_POPOVER_DEFAULTS.cornerRadius, 38);
   assert.equal(FIGMA_SHEET_DEFAULTS.width, 460);
   assert.equal(FIGMA_ALERT_DEFAULTS.width, 300);
+  assert.equal(FIGMA_COLOR_SCHEME_DEFAULTS.selectedTokenId, 'accents-blue');
+  assert.equal(FIGMA_TEXT_FIELD_DEFAULTS.width, 272);
+  assert.equal(tokensOnly.FIGMA_COLOR_SCHEME_TOKENS.length, 59);
   const css = generateWindowCssTokens(FIGMA_WINDOW_DEFAULTS);
   assert.ok(css.includes('--si-window-radius: 16px;'));
+  const colorCss = generateColorSchemeCssVariables();
+  assert.ok(colorCss.includes('--si-color-accents-blue: rgb(0, 136, 255);'));
+  const tfCss = generateTextFieldCssTokens(FIGMA_TEXT_FIELD_DEFAULTS);
+  assert.ok(tfCss.includes('--si-text-field-radius: 26px;'));
 });
 
 test('Node.js React SSR renders all Slightly iOS components cleanly via renderToString', () => {
@@ -136,7 +152,10 @@ test('Node.js React SSR renders all Slightly iOS components cleanly via renderTo
       React.createElement(Sheet, { title: 'SSR Sheet Modal', subtitle: 'Sub' }, 'Sheet Body'),
       React.createElement(SheetModal, { open: true, onClose: () => {}, title: 'SSR Sheet Overlay' }),
       React.createElement(Alert, { title: 'SSR Alert Box', message: 'Confirm' }),
-      React.createElement(AlertModal, { open: true, onClose: () => {}, title: 'SSR Alert Overlay' })
+      React.createElement(AlertModal, { open: true, onClose: () => {}, title: 'SSR Alert Overlay' }),
+      React.createElement(ColorSwatch, { tokenId: 'accents-blue' }),
+      React.createElement(ColorScheme, { group: 'accents' }),
+      React.createElement(TextField, { value: 'SSR Field', onChange: () => {} })
     )
   );
 
@@ -166,6 +185,9 @@ test('Node.js React SSR renders all Slightly iOS components cleanly via renderTo
   assert.ok(html.includes('data-testid="sheet-modal-overlay"'));
   assert.ok(html.includes('data-testid="slightly-ios-alert"'));
   assert.ok(html.includes('data-testid="alert-modal-overlay"'));
+  assert.ok(html.includes('data-testid="color-swatch-accents-blue"'));
+  assert.ok(html.includes('data-testid="slightly-ios-color-scheme"'));
+  assert.ok(html.includes('data-testid="slightly-ios-text-field"'));
 });
 
 test('Electron createSlightlyWindowOptions configures solid and glass BrowserWindow presets', () => {
@@ -193,6 +215,49 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.equal(glassMac.transparent, true);
   assert.equal(glassMac.backgroundColor, '#00000000');
   assert.equal(glassMac.vibrancy, 'under-window');
+
+  const unclampedSmall = createSlightlyWindowOptions({
+    width: 180,
+    height: 140,
+  });
+  assert.equal(unclampedSmall.width, 180);
+  assert.equal(unclampedSmall.height, 140);
+  assert.equal(unclampedSmall.minWidth, undefined);
+
+  const bounded = createSlightlyWindowOptions({
+    width: 1500,
+    height: 900,
+    minWidth: 300,
+    maxWidth: 1000,
+    minHeight: 200,
+    maxHeight: 700,
+  });
+  assert.equal(bounded.width, 1000);
+  assert.equal(bounded.height, 700);
+  assert.equal(bounded.minWidth, 300);
+  assert.equal(bounded.maxWidth, 1000);
+
+  const customIconSsr = renderToString(
+    React.createElement(
+      'div',
+      null,
+      React.createElement(Button, {
+        label: 'Custom Action',
+        labelStyle: 'title-and-icon',
+        customIcon: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+      }),
+      React.createElement(TabBar, {
+        activeId: 'a',
+        items: [
+          { id: 'a', label: 'Home', icon: 'home' },
+          { id: 'b', label: 'Star', customIcon: '★' },
+        ],
+      })
+    )
+  );
+  assert.ok(customIconSsr.includes('Custom Action'));
+  assert.ok(customIconSsr.includes('<path d="M5 12h14"'));
+  assert.ok(customIconSsr.includes('★'));
 });
 
 test('Electron IPC registration and preload bridge dispatch close, minimize, and maximize', async () => {

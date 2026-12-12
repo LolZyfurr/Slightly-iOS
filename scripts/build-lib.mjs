@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Scanner } from '@tailwindcss/oxide';
 import esbuild from 'esbuild';
 import { compile as compileTailwind } from 'tailwindcss';
@@ -53,6 +53,10 @@ async function buildCss() {
 
   const utilitiesCss = compiled.build(candidates);
 
+  const tokensModuleUrl = pathToFileURL(path.join(libDir, 'tokens.js')).href;
+  const { generateColorSchemeCssVariables } = await import(tokensModuleUrl);
+  const colorSchemeCss = generateColorSchemeCssVariables({ includeDarkBlock: true });
+
   const scopedBaseCss = `/*! Slightly iOS Design System v${version} | MIT/Apache-2.0 */
 :root {
   --si-sf-pro: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
@@ -64,6 +68,8 @@ async function buildCss() {
   --si-action-height: 48px;
   --si-action-gap: 8px;
 }
+
+${colorSchemeCss}
 
 /* Scoped preflight reset in @layer base so Slightly iOS works cleanly in standalone HTML, Node SSR, and Electron apps without clobbering host styles */
 @layer theme, base, components, utilities;
@@ -457,6 +463,9 @@ function writeManifest(cssBytes) {
       'SheetModal',
       'Alert',
       'AlertModal',
+      'ColorScheme',
+      'ColorSwatch',
+      'TextField',
     ],
     exports: {
       '.': './lib/slightly-ios.js',
@@ -471,8 +480,8 @@ function writeManifest(cssBytes) {
 }
 
 async function main() {
-  const cssBytes = await buildCss();
   await buildJs();
+  const cssBytes = await buildCss();
   buildTypes();
   writeManifest(cssBytes);
   console.log(`Built Slightly iOS v${version} into lib/ (CSS: ${(cssBytes / 1024).toFixed(1)} kB)`);

@@ -1,3 +1,4 @@
+import { formatCustomIconJsxExpression } from '../shared/customIconSpec';
 import {
   type FigmaGlassTokens,
   type SlightlySurfaceMode,
@@ -6,6 +7,7 @@ import {
 export type TabBarMode = SlightlySurfaceMode;
 export type TabBarOrientation = 'horizontal' | 'vertical';
 export type TabBarType = 'default' | 'search';
+export type TabBarIconSource = 'preset' | 'custom';
 export type TabBarIconName =
   | 'sparkles'
   | 'home'
@@ -18,10 +20,12 @@ export type TabBarIconName =
   | 'settings'
   | 'star';
 
-export interface TabBarItem {
+export interface TabBarItem<TCustomIcon = string> {
   id: string;
   label: string;
-  icon: TabBarIconName;
+  icon?: TabBarIconName;
+  iconSource?: TabBarIconSource;
+  customIcon?: TCustomIcon;
   badge?: string;
 }
 
@@ -277,10 +281,17 @@ export function generateTabBarJsx(config: TabBarConfig): string {
   lines.push(`      onSelect={setActiveId}`);
   lines.push(`      items={[`);
   for (const item of config.items) {
+    const customIcon = typeof item.customIcon === 'string' ? item.customIcon.trim() : '';
+    const useCustomIcon =
+      item.iconSource === 'custom'
+        ? customIcon.length > 0
+        : item.iconSource !== 'preset' && customIcon.length > 0;
     const parts = [
       `id: "${escapeStr(item.id)}"`,
       `label: "${escapeStr(item.label)}"`,
-      `icon: "${item.icon}"`,
+      useCustomIcon
+        ? `customIcon: ${formatCustomIconJsxExpression(customIcon)}`
+        : `icon: "${item.icon ?? 'sparkles'}"`,
     ];
     if (item.badge) parts.push(`badge: "${escapeStr(item.badge)}"`);
     lines.push(`        { ${parts.join(', ')} },`);

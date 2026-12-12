@@ -84,3 +84,34 @@ test('generateButtonJsx and generateButtonCssTokens emit accurate code for custo
   assert.match(cssSmall, /--si-button-gap: 3px;/);
   assert.match(cssSmall, /--si-button-glass-frost: 6px;/);
 });
+
+test('Button generateButtonJsx supports customIcon SVG/text alongside preset symbol mode', () => {
+  const jsxSvg = generateButtonJsx({
+    ...FIGMA_BUTTON_DEFAULTS,
+    label: 'Boost',
+    labelStyle: 'title-and-icon',
+    iconSource: 'custom',
+    customIcon: '<svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  });
+  assert.match(jsxSvg, /customIcon=\{<svg viewBox="0 0 24 24"/);
+  assert.doesNotMatch(jsxSvg, /symbol=/);
+
+  const jsxEmoji = generateButtonJsx({
+    ...FIGMA_BUTTON_DEFAULTS,
+    label: 'Launch',
+    labelStyle: 'icon-only',
+    iconSource: 'custom',
+    customIcon: '🚀',
+  });
+  assert.match(jsxEmoji, /customIcon="🚀"/);
+
+  const jsxPresetFallback = generateButtonJsx({
+    ...FIGMA_BUTTON_DEFAULTS,
+    symbol: 'sparkles',
+    labelStyle: 'title-and-icon',
+    iconSource: 'preset',
+    customIcon: '🚀',
+  });
+  assert.match(jsxPresetFallback, /symbol="sparkles"/);
+  assert.doesNotMatch(jsxPresetFallback, /customIcon=/);
+});

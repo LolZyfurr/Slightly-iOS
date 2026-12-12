@@ -1,6 +1,7 @@
 import { type FigmaGlassTokens, type SlightlySurfaceMode } from '../shared/glassTokens';
 export type ButtonMode = SlightlySurfaceMode;
 export type ButtonSize = 'large' | 'medium' | 'small';
+export type ButtonIconSource = 'preset' | 'custom';
 export type ButtonStyle = 'glass-prominent' | 'glass' | 'bordered-prominent' | 'bordered' | 'plain';
 export type ButtonLabelStyle = 'title-only' | 'icon-only' | 'title-and-icon';
 export type ButtonAccentPreset = 'blue' | 'green' | 'indigo' | 'orange' | 'pink';
@@ -8,6 +9,8 @@ export type ButtonSymbolName = 'check' | 'play' | 'plus' | 'sparkles' | 'share' 
 export interface ButtonConfig {
     label: string;
     symbol: ButtonSymbolName;
+    iconSource?: ButtonIconSource;
+    customIcon?: string;
     buttonStyle: ButtonStyle;
     size: ButtonSize;
     labelStyle: ButtonLabelStyle;

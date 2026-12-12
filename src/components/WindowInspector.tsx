@@ -1,8 +1,11 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { RotateCcw } from 'lucide-react';
 import {
+  DEFAULT_CUSTOM_WINDOW_BOUNDS,
   FIGMA_WINDOW_DIMENSIONS,
+  resolveWindowSize,
   type WindowConfig,
+  type WindowSizeBounds,
   type WindowSymbolName,
   type WindowType,
 } from '../design-system/window';
@@ -35,15 +38,25 @@ export function WindowInspector({
   onResetDefaults,
 }: WindowInspectorProps) {
   const [activeTab, setActiveTab] = useState<'title' | 'shell'>('title');
+  const activeBounds = config.clampEnabled ? config.sizeBounds : undefined;
+  const resolvedSize = resolveWindowSize(config.width, config.height, activeBounds);
   const mappedGlass = mapFigmaGlassToLiquidGlass(
     config.glass,
-    config.width,
-    config.height,
+    resolvedSize.width,
+    resolvedSize.height,
     config.cornerRadius
   );
 
   const patch = (partial: Partial<WindowConfig>) =>
     onChange((prev) => ({ ...prev, ...partial }));
+  const patchBounds = (partial: Partial<WindowSizeBounds>) =>
+    onChange((prev) => ({
+      ...prev,
+      sizeBounds: {
+        ...(prev.sizeBounds ?? DEFAULT_CUSTOM_WINDOW_BOUNDS),
+        ...partial,
+      },
+    }));
   const patchGlass = (partial: Partial<WindowConfig['glass']>) =>
     onChange((prev) => ({ ...prev, glass: { ...prev.glass, ...partial } }));
 
@@ -249,36 +262,139 @@ export function WindowInspector({
           {/* Dimensions */}
           {(
             [
-              { key: 'width', label: 'Window Width', min: 360, max: 960, step: 20, unit: 'px' },
-              { key: 'height', label: 'Window Height', min: 260, max: 540, step: 20, unit: 'px' },
-              { key: 'cornerRadius', label: 'Corner Radius', min: 0, max: 28, step: 1, unit: 'px' },
+              { key: 'width', label: 'Window Width', min: 120, max: 1600, step: 10, unit: 'px' },
+              { key: 'height', label: 'Window Height', min: 100, max: 1000, step: 10, unit: 'px' },
             ] as const
-          ).map((slider) => (
-            <div key={slider.key} className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor={`nb-win-${slider.key}`}
-                  className="text-xs font-medium text-[#344054]"
-                >
-                  {slider.label}
-                </label>
-                <span className="font-mono text-xs tabular-nums text-[#111318]">
-                  {config[slider.key]}
-                  {slider.unit}
-                </span>
+          ).map((slider) => {
+            const sliderValue = Math.min(slider.max, Math.max(slider.min, config[slider.key]));
+            return (
+              <div key={slider.key} className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor={`nb-win-${slider.key}`}
+                    className="text-xs font-medium text-[#344054]"
+                  >
+                    {slider.label}
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <input
+                      id={`nb-win-${slider.key}-input`}
+                      aria-label={`${slider.label} pixels`}
+                      type="number"
+                      min={1}
+                      step={10}
+                      value={config[slider.key]}
+                      onChange={(e) => {
+                        const parsed = Number(e.target.value);
+                        if (Number.isFinite(parsed) && parsed > 0) {
+                          patch({ [slider.key]: Math.round(parsed) });
+                        }
+                      }}
+                      className="w-20 rounded-md border border-[#D9DDE6] bg-white px-2 py-0.5 text-right font-mono text-xs tabular-nums text-[#111318] outline-none focus:border-[#111318]"
+                    />
+                    <span className="font-mono text-[11px] text-[#667085]">{slider.unit}</span>
+                  </div>
+                </div>
+                <input
+                  id={`nb-win-${slider.key}`}
+                  type="range"
+                  min={slider.min}
+                  max={slider.max}
+                  step={slider.step}
+                  value={sliderValue}
+                  onChange={(e) => patch({ [slider.key]: Number(e.target.value) })}
+                  className="si-slider"
+                />
               </div>
+            );
+          })}
+
+          {/* Optional Custom Size Clamp Bounds */}
+          <div className="flex flex-col gap-2.5 rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-3">
+            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#111318]">
+              <span>Custom Size Clamp Bounds</span>
               <input
-                id={`nb-win-${slider.key}`}
-                type="range"
-                min={slider.min}
-                max={slider.max}
-                step={slider.step}
-                value={config[slider.key]}
-                onChange={(e) => patch({ [slider.key]: Number(e.target.value) })}
-                className="si-slider"
+                type="checkbox"
+                checked={Boolean(config.clampEnabled)}
+                onChange={(e) =>
+                  patch({
+                    clampEnabled: e.target.checked,
+                    sizeBounds: config.sizeBounds ?? { ...DEFAULT_CUSTOM_WINDOW_BOUNDS },
+                  })
+                }
+                className="h-4 w-4 accent-[#111318]"
               />
+            </label>
+            <p className="text-[11px] leading-relaxed text-[#5B6170]">
+              {config.clampEnabled
+                ? `Clamped output: ${resolvedSize.width} × ${resolvedSize.height}px`
+                : 'Unclamped by default — type or slide any custom window size.'}
+            </p>
+            {config.clampEnabled && (
+              <div className="grid grid-cols-2 gap-2 pt-0.5">
+                {(
+                  [
+                    { key: 'minWidth', label: 'Min W' },
+                    { key: 'maxWidth', label: 'Max W' },
+                    { key: 'minHeight', label: 'Min H' },
+                    { key: 'maxHeight', label: 'Max H' },
+                  ] as const
+                ).map((field) => {
+                  const rawVal = config.sizeBounds?.[field.key];
+                  return (
+                    <label key={field.key} className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-[#4B5565]">{field.label}</span>
+                      <input
+                        aria-label={field.label}
+                        type="number"
+                        min={1}
+                        step={10}
+                        placeholder="None"
+                        value={rawVal ?? ''}
+                        onChange={(e) => {
+                          const text = e.target.value.trim();
+                          if (text === '') {
+                            patchBounds({ [field.key]: undefined });
+                            return;
+                          }
+                          const parsed = Number(text);
+                          if (Number.isFinite(parsed) && parsed > 0) {
+                            patchBounds({ [field.key]: Math.round(parsed) });
+                          }
+                        }}
+                        className="rounded-lg border border-[#D9DDE6] bg-white px-2 py-1 font-mono text-xs tabular-nums text-[#111318] outline-none focus:border-[#111318]"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Corner Radius */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="nb-win-cornerRadius"
+                className="text-xs font-medium text-[#344054]"
+              >
+                Corner Radius
+              </label>
+              <span className="font-mono text-xs tabular-nums text-[#111318]">
+                {config.cornerRadius}px
+              </span>
             </div>
-          ))}
+            <input
+              id="nb-win-cornerRadius"
+              type="range"
+              min={0}
+              max={28}
+              step={1}
+              value={config.cornerRadius}
+              onChange={(e) => patch({ cornerRadius: Number(e.target.value) })}
+              className="si-slider"
+            />
+          </div>
 
           {/* Behavior Toggles */}
           <div className="flex flex-col gap-2 border-t border-[#EEF0F5] pt-3">

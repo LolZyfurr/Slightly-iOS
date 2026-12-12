@@ -26,7 +26,9 @@ export interface SlightlyElectronWindowOptions {
   width?: number;
   height?: number;
   minWidth?: number;
+  maxWidth?: number;
   minHeight?: number;
+  maxHeight?: number;
   mode?: WindowMode;
   surface?: WindowSurface;
   preload?: string;
@@ -90,8 +92,10 @@ export function createSlightlyWindowOptions(
   const {
     width = FIGMA_WINDOW_DIMENSIONS.width,
     height = FIGMA_WINDOW_DIMENSIONS.height,
-    minWidth = 320,
-    minHeight = 220,
+    minWidth,
+    maxWidth,
+    minHeight,
+    maxHeight,
     mode = 'light',
     surface = 'solid',
     preload,
@@ -105,10 +109,12 @@ export function createSlightlyWindowOptions(
   const palette = FIGMA_WINDOW_COLORS[mode];
 
   const base: Record<string, unknown> = {
-    width: clampWindowWidth(width),
-    height: clampWindowHeight(height),
-    minWidth,
-    minHeight,
+    width: clampWindowWidth(width, { min: minWidth, max: maxWidth }),
+    height: clampWindowHeight(height, { min: minHeight, max: maxHeight }),
+    ...(minWidth !== undefined ? { minWidth } : {}),
+    ...(maxWidth !== undefined ? { maxWidth } : {}),
+    ...(minHeight !== undefined ? { minHeight } : {}),
+    ...(maxHeight !== undefined ? { maxHeight } : {}),
     frame: false,
     resizable,
     transparent: isGlass,

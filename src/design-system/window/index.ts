@@ -1,5 +1,6 @@
 export { Window, type WindowProps } from './Window';
 export {
+  DEFAULT_CUSTOM_WINDOW_BOUNDS,
   FIGMA_WINDOW_COLORS,
   FIGMA_WINDOW_DEFAULTS,
   FIGMA_WINDOW_DIMENSIONS,
@@ -10,8 +11,11 @@ export {
   computeScrollbarThumbMetrics,
   generateWindowCssTokens,
   generateWindowJsx,
+  resolveWindowSize,
   type WindowConfig,
+  type WindowDimensionRange,
   type WindowMode,
+  type WindowSizeBounds,
   type WindowSurface,
   type WindowSymbolName,
   type WindowTokenSpecItem,

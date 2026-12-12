@@ -16,7 +16,9 @@ export interface SlightlyElectronWindowOptions {
     width?: number;
     height?: number;
     minWidth?: number;
+    maxWidth?: number;
     minHeight?: number;
+    maxHeight?: number;
     mode?: WindowMode;
     surface?: WindowSurface;
     preload?: string;
