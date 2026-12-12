@@ -297,7 +297,7 @@ export const LiquidGlassSurface: React.FC<LiquidGlassSurfaceProps> = ({
       />
 
       {/* Foreground interactive content */}
-      <div className="relative" style={{ zIndex: 3 }}>
+      <div className="relative h-full w-full" style={{ zIndex: 3 }}>
         {children}
       </div>
     </div>

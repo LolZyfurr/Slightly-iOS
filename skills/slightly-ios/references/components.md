@@ -4,7 +4,7 @@
 
 ## Exports Overview
 
-- **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 8 React components + `LiquidGlassSurface` + optical glass engine + all token helpers.
+- **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 22 React components + `LiquidGlassSurface` + optical glass engine + all token helpers.
 - **`slightly-ios/tokens`** (`lib/tokens.js` / `.cjs`): Zero-React, Node-safe tokens, defaults, state helpers, and JSX/CSS code generators.
 - **`slightly-ios/electron`** (`lib/electron.js` / `.cjs`): `createSlightlyWindowOptions`, `registerSlightlyWindowIpc`, `createSlightlyPreloadBridge`, `exposeSlightlyWindowBridge`, `getSlightlyWindowHandlers`, `SLIGHTLY_IPC_CHANNELS`.
 - **`slightly-ios/standalone`** (`lib/slightly-ios.standalone.js`): Self-contained browser ESM with bundled React 19, ReactDOM, Lucide icons, `renderSlightlyIOS()`, and `injectSlightlyIOSStyles()`.
@@ -79,3 +79,120 @@ import { Window } from 'slightly-ios';
 ```
 
 - **Props**: `title?`, `subtitle?`, `showSubtitle?`, `edited?`, `showSymbol?`, `symbol?: 'document' | 'folder' | 'terminal' | 'layers' | 'sparkles'`, `mode?: 'light' | 'dark'`, `active?: boolean`, `windowType?: 'default-title' | 'sidebar' | 'toolbar' | 'frameless'`, `surface?: 'solid' | 'glass'`, `width?: number | string` (840), `height?: number` (400), `cornerRadius?: number` (16), `showScrollbar?: boolean`, `electronDragRegion?: boolean`, `glass?`, `backdropRef?`, `sidebarContent?`, `toolbarContent?`, `onClose?`, `onMinimize?`, `onZoom?`, `onTitleBarPointerDown?`, `children`.
+
+## 9. Button
+
+```tsx
+import { Button } from 'slightly-ios';
+```
+
+- **Props**: `label?` ('Label'), `ariaLabel?`, `symbol?: 'check' | 'play' | 'plus' | 'sparkles' | 'share' | 'heart' | 'download' | 'trash' | 'arrow-right'`, `buttonStyle?: 'glass-prominent' | 'glass' | 'bordered-prominent' | 'bordered' | 'plain'`, `size?: 'large' | 'medium' | 'small'`, `labelStyle?: 'title-only' | 'icon-only' | 'title-and-icon'`, `mode?: 'light' | 'dark'`, `accent?: 'blue' | 'green' | 'indigo' | 'orange' | 'pink'`, `destructive?: boolean`, `disabled?: boolean`, `fullWidth?: boolean`, `glass?`, `backdropRef?`, `onClick?`.
+
+## 10. Scrollbar
+
+```tsx
+import { Scrollbar } from 'slightly-ios';
+```
+
+- **Props**: `orientation?: 'vertical' | 'horizontal'` ('vertical'), `mode?: 'light' | 'dark'`, `length?: number` (64), `pageScale?: number` (2), `progress?: number` (0), `onProgressChange?: (next: number) => void`, `appearance?: 'overlay' | 'track'`, `expandOnHover?: boolean`, `interactive?: boolean`, `targetRef?: RefObject<HTMLElement | null>`, `ariaLabel?`.
+
+## 11. ComboBox
+
+```tsx
+import { ComboBox } from 'slightly-ios';
+```
+
+- **Props**: `value?: string`, `onChange?: (nextValue: string) => void`, `options?: { id: string; label: string; disabled?: boolean }[]`, `placeholder?: string` ('Select...'), `showText?: boolean` (true), `mode?: 'light' | 'dark'`, `width?: number` (100), `menuSurface?: 'glass' | 'solid'`, `filterable?: boolean`, `allowCustomValue?: boolean`, `disabled?: boolean`, `glass?`, `backdropRef?`, `backdropRevision?`, `ariaLabel?`.
+
+## 12. SearchBar
+
+```tsx
+import { SearchBar } from 'slightly-ios';
+```
+
+- **Props**: `variant?: 'accessory' | 'sidebar' | 'toolbar-glass' | 'compact'` ('accessory'), `value?: string`, `defaultValue?: string`, `onChange?: (next: string) => void`, `onSubmit?: (query: string) => void`, `onClear?: () => void`, `onMicClick?: () => void`, `onDoneClick?: () => void`, `placeholder?: string` ('Search'), `mode?: 'light' | 'dark'`, `width?: number | string`, `showMic?: boolean` (true), `showDoneButton?: boolean` (true), `disabled?: boolean`, `glass?`, `backdropRef?`, `backdropRevision?`, `ariaLabel?`.
+
+## 13. Stepper
+
+```tsx
+import { Stepper } from 'slightly-ios';
+```
+
+- **Props**: `variant?: 'pill' | 'inside-field' | 'outside-field' | 'no-field'` ('inside-field'), `value?: number`, `defaultValue?: number` (67), `onChange?: (next: number) => void`, `min?: number` (0), `max?: number` (100), `step?: number` (1), `wraps?: boolean` (false), `editable?: boolean` (true), `mode?: 'light' | 'dark'`, `surface?: 'standard' | 'glass'`, `width?: number`, `disabled?: boolean`, `glass?`, `backdropRef?`, `backdropRevision?`, `ariaLabel?`.
+
+## 14. PopupButton
+
+```tsx
+import { PopupButton } from 'slightly-ios';
+```
+
+- **Props**: `variant?: 'glass' | 'content-area' | 'inline'` ('glass'), `value?: string`, `defaultValue?: string`, `onChange?: (nextValue: string, option?: PopupButtonOption) => void`, `options?: { id: string; label: string; disabled?: boolean }[]`, `mode?: 'light' | 'dark'`, `width?: number | string`, `menuSurface?: 'glass' | 'solid'` ('glass'), `disabled?: boolean`, `glass?`, `backdropRef?`, `backdropRevision?`, `ariaLabel?`.
+
+## 15. Checkbox, RadioButton & RadioGroup
+
+```tsx
+import { Checkbox, RadioButton, RadioGroup } from 'slightly-ios';
+```
+
+- **`Checkbox` props**: `checked?: boolean`, `defaultChecked?: boolean`, `indeterminate?: boolean`, `onChange?: (next: boolean) => void`, `label?: string`, `mode?: 'light' | 'dark'`, `accent?: 'blue' | 'green' | 'indigo' | 'orange' | 'pink'`, `active?: boolean` (true), `spacing?: number` (3), `disabled?: boolean`, `ariaLabel?`.
+- **`RadioButton` props**: `checked?: boolean`, `onSelect?: () => void`, `label?: string`, `mode?: 'light' | 'dark'`, `accent?`, `active?: boolean`, `spacing?: number` (3), `disabled?: boolean`, `ariaLabel?`.
+- **`RadioGroup` props**: `value?: string`, `defaultValue?: string`, `onChange?: (nextId: string, option?) => void`, `options?: { id: string; label: string; disabled?: boolean }[]`, `orientation?: 'vertical' | 'horizontal'`, `mode?: 'light' | 'dark'`, `accent?`, `active?: boolean`, `spacing?: number` (3), `disabled?: boolean`, `ariaLabel?`.
+
+
+## 16. Notification
+
+```tsx
+import { Notification } from 'slightly-ios';
+```
+
+- **Props**: `title?` ('Messages'), `message?`, `time?` ('9:41 AM'), `iconPreset?: 'bell' | 'message' | 'calendar' | 'mail' | 'sparkles'`, `customIcon?`, `showImage?`, `imageSrc?`, `imageAlt?`, `stack?: 1 | 2 | 3`, `mode?: 'light' | 'dark'`, `width?: number` (386), `cornerRadius?: number` (24), `dismissible?: boolean`, `glass?`, `backdropRef?`, `onClick?`, `onDismiss?`.
+
+## 17. Spinner
+
+```tsx
+import { Spinner } from 'slightly-ios';
+```
+
+- **Props**: `size?: 'small' | 'medium' | 'large'` ('large'), `showLabel?: boolean`, `label?: string` ('Status...'), `mode?: 'light' | 'dark'`, `paused?: boolean`, `color?: string`, `ariaLabel?`.
+
+## 18. ProgressBar
+
+```tsx
+import { ProgressBar } from 'slightly-ios';
+```
+
+- **Props**: `value?: number` (58), `max?: number` (100), `indeterminate?: boolean`, `showLabel?: boolean`, `label?: string` ('Loading...'), `showPercent?: boolean`, `accent?: 'blue' | 'green' | 'indigo' | 'orange' | 'pink'`, `mode?: 'light' | 'dark'`, `width?: number | string` (402), `ariaLabel?`.
+
+## 19. Tooltip
+
+```tsx
+import { Tooltip } from 'slightly-ios';
+```
+
+- **Props**: `label: string`, `shortcut?: string`, `placement?: 'top' | 'bottom' | 'left' | 'right'`, `mode?: 'light' | 'dark'`, `delayMs?: number` (250), `open?: boolean`, `children?: ReactNode`.
+
+## 20. Popover
+
+```tsx
+import { Popover } from 'slightly-ios';
+```
+
+- **Props**: `open?: boolean`, `onOpenChange?: (nextOpen: boolean) => void`, `edge?: 'leading' | 'trailing' | 'top' | 'bottom'`, `arrowPosition?: 'start' | 'center' | 'end'`, `showArrow?: boolean` (true), `mode?: 'light' | 'dark'`, `width?: number` (200), `height?: number` (200), `cornerRadius?: number` (38), `anchor?: ReactNode`, `children?: ReactNode`.
+
+## 21. Sheet & SheetModal
+
+```tsx
+import { Sheet, SheetModal } from 'slightly-ios';
+```
+
+- **`Sheet` props**: `title?`, `subtitle?`, `showSubtitle?`, `showGrabber?`, `showSearch?`, `searchQuery?`, `onSearchChange?`, `searchPlaceholder?`, `dockedBottom?`, `mode?: 'light' | 'dark'`, `width?: number` (460), `height?: number` (350), `cornerRadius?: number` (32), `onClose?`, `onConfirm?`, `confirmIcon?`, `children?`.
+- **`SheetModal` props**: All `SheetProps` + `open: boolean`, `onClose: () => void`.
+
+## 22. Alert & AlertModal
+
+```tsx
+import { Alert, AlertModal } from 'slightly-ios';
+```
+
+- **`Alert` props**: `title?`, `message?`, `showMessage?`, `showTextField?`, `secondField?`, `fields?: AlertTextFieldSpec[]`, `onFieldChange?: (fieldId: string, nextValue: string) => void`, `buttonLayout?: 'stacked' | 'side-by-side'`, `actions?: AlertAction[]`, `onAction?: (action, fieldValues) => void`, `mode?: 'light' | 'dark'`, `width?: number` (300), `cornerRadius?: number` (34), `glass?`, `backdropRef?`.
+- **`AlertModal` props**: All `AlertProps` + `open: boolean`, `onClose: () => void`, `closeOnAction?: boolean`.

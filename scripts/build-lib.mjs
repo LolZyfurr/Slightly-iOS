@@ -77,7 +77,9 @@ async function buildCss() {
   [data-slightly-ios] *::before,
   [data-slightly-ios] *::after,
   [data-testid="action-sheet-modal-overlay"] *,
-  [data-testid="context-menu-modal-overlay"] * {
+  [data-testid="context-menu-modal-overlay"] *,
+  [data-testid="sheet-modal-overlay"] *,
+  [data-testid="alert-modal-overlay"] * {
     box-sizing: border-box;
     border: 0 solid;
     margin: 0;
@@ -90,7 +92,11 @@ async function buildCss() {
   [data-testid^="slightly-ios-"] textarea,
   [data-slightly-ios] button,
   [data-testid="action-sheet-modal-overlay"] button,
-  [data-testid="context-menu-modal-overlay"] button {
+  [data-testid="context-menu-modal-overlay"] button,
+  [data-testid="sheet-modal-overlay"] button,
+  [data-testid="sheet-modal-overlay"] input,
+  [data-testid="alert-modal-overlay"] button,
+  [data-testid="alert-modal-overlay"] input {
     font: inherit;
     font-feature-settings: inherit;
     font-variation-settings: inherit;
@@ -105,7 +111,9 @@ async function buildCss() {
   [data-testid^="slightly-ios-"] [role="button"],
   [data-slightly-ios] button,
   [data-testid="action-sheet-modal-overlay"] button,
-  [data-testid="context-menu-modal-overlay"] button {
+  [data-testid="context-menu-modal-overlay"] button,
+  [data-testid="sheet-modal-overlay"] button,
+  [data-testid="alert-modal-overlay"] button {
     cursor: pointer;
   }
 }
@@ -124,6 +132,24 @@ async function buildCss() {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes siSpinStep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes siProgressIndeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
   }
 }
 
@@ -413,6 +439,24 @@ function writeManifest(cssBytes) {
       'Typography',
       'SegmentedControl',
       'Window',
+      'Button',
+      'Scrollbar',
+      'ComboBox',
+      'SearchBar',
+      'Stepper',
+      'PopupButton',
+      'Checkbox',
+      'RadioButton',
+      'RadioGroup',
+      'Notification',
+      'Spinner',
+      'ProgressBar',
+      'Tooltip',
+      'Popover',
+      'Sheet',
+      'SheetModal',
+      'Alert',
+      'AlertModal',
     ],
     exports: {
       '.': './lib/slightly-ios.js',

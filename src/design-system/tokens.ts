@@ -186,6 +186,325 @@ export type {
   WindowType,
 } from './window/windowTokens';
 
+export {
+  BUTTON_ACCENT_COLORS,
+  BUTTON_DESTRUCTIVE_COLOR,
+  BUTTON_SIZE_METRICS,
+  BUTTON_TOKEN_CATALOG,
+  FIGMA_BUTTON_ARCHETYPES,
+  FIGMA_BUTTON_DEFAULTS,
+  FIGMA_BUTTON_GLASS_DEFAULTS,
+  clampButtonLabel,
+  generateButtonCssTokens,
+  generateButtonJsx,
+  hasCustomButtonGlass,
+  isGlassButtonStyle,
+  resolveButtonAccentColors,
+} from './button/buttonTokens';
+export type {
+  ButtonAccentPreset,
+  ButtonArchetypePresetId,
+  ButtonConfig,
+  ButtonLabelStyle,
+  ButtonMode,
+  ButtonSize,
+  ButtonSizeMetrics,
+  ButtonStyle,
+  ButtonSymbolName,
+  ButtonTokenSpecItem,
+} from './button/buttonTokens';
+
+export {
+  FIGMA_SCROLLBAR_ARCHETYPES,
+  FIGMA_SCROLLBAR_COLORS,
+  FIGMA_SCROLLBAR_DEFAULTS,
+  FIGMA_SCROLLBAR_DIMENSIONS,
+  SCROLLBAR_TOKEN_CATALOG,
+  clampScrollbarLength,
+  clampScrollbarPageScale,
+  clampScrollbarProgress,
+  computeScrollbarGeometry,
+  formatScrollbarPageLabel,
+  formatScrollbarPositionLabel,
+  generateScrollbarCssTokens,
+  generateScrollbarJsx,
+  resolveScrollbarProgressFromPointer,
+} from './scrollbar/scrollbarTokens';
+export type {
+  ScrollbarAppearance,
+  ScrollbarArchetypePreset,
+  ScrollbarArchetypePresetId,
+  ScrollbarConfig,
+  ScrollbarDimensions,
+  ScrollbarGeometry,
+  ScrollbarMode,
+  ScrollbarOrientation,
+  ScrollbarTokenSpecItem,
+} from './scrollbar/scrollbarTokens';
+
+export {
+  COMBO_BOX_TOKEN_CATALOG,
+  DEFAULT_COMBO_BOX_OPTIONS,
+  FIGMA_COMBO_BOX_COLORS,
+  FIGMA_COMBO_BOX_DEFAULTS,
+  FIGMA_COMBO_BOX_DIMENSIONS,
+  FIGMA_COMBO_BOX_GLASS_DEFAULTS,
+  addComboBoxOption,
+  clampComboBoxWidth,
+  filterComboBoxOptions,
+  generateComboBoxCssTokens,
+  generateComboBoxJsx,
+  moveComboBoxOption,
+  removeComboBoxOption,
+  resolveNextHighlightIndex,
+  updateComboBoxOption,
+} from './combo-box/comboBoxTokens';
+export type {
+  ComboBoxConfig,
+  ComboBoxDimensions,
+  ComboBoxMenuSurface,
+  ComboBoxMode,
+  ComboBoxOption,
+  ComboBoxStatePreview,
+  ComboBoxTokenSpecItem,
+} from './combo-box/comboBoxTokens';
+
+export {
+  FIGMA_SEARCH_BAR_ARCHETYPES,
+  FIGMA_SEARCH_BAR_COLORS,
+  FIGMA_SEARCH_BAR_DEFAULTS,
+  FIGMA_SEARCH_BAR_GLASS_DEFAULTS,
+  SEARCH_BAR_TOKEN_CATALOG,
+  SEARCH_BAR_VARIANT_METRICS,
+  clampSearchBarWidth,
+  generateSearchBarCssTokens,
+  generateSearchBarJsx,
+  resolveSearchBarTotalWidth,
+} from './search-bar/searchBarTokens';
+export type {
+  SearchBarArchetypePreset,
+  SearchBarArchetypePresetId,
+  SearchBarConfig,
+  SearchBarMode,
+  SearchBarTokenSpecItem,
+  SearchBarVariant,
+  SearchBarVariantMetrics,
+} from './search-bar/searchBarTokens';
+
+export {
+  FIGMA_STEPPER_ARCHETYPES,
+  FIGMA_STEPPER_COLORS,
+  FIGMA_STEPPER_DEFAULTS,
+  FIGMA_STEPPER_GLASS_DEFAULTS,
+  STEPPER_TOKEN_CATALOG,
+  STEPPER_VARIANT_METRICS,
+  clampStepperValue,
+  clampStepperWidth,
+  generateStepperCssTokens,
+  generateStepperJsx,
+  getStepPrecision,
+  roundToStepPrecision,
+  stepStepperValue,
+} from './stepper/stepperTokens';
+export type {
+  StepperArchetypePreset,
+  StepperArchetypePresetId,
+  StepperConfig,
+  StepperMode,
+  StepperTokenSpecItem,
+  StepperVariant,
+  StepperVariantMetrics,
+} from './stepper/stepperTokens';
+
+export {
+  DEFAULT_POPUP_BUTTON_OPTIONS,
+  FIGMA_POPUP_BUTTON_ARCHETYPES,
+  FIGMA_POPUP_BUTTON_COLORS,
+  FIGMA_POPUP_BUTTON_DEFAULTS,
+  FIGMA_POPUP_BUTTON_GLASS_DEFAULTS,
+  POPUP_BUTTON_TOKEN_CATALOG,
+  POPUP_BUTTON_VARIANT_METRICS,
+  addPopupOption,
+  clampPopupButtonWidth,
+  generatePopupButtonCssTokens,
+  generatePopupButtonJsx,
+  movePopupOption,
+  removePopupOption,
+  resolveNextPopupOptionIndex,
+  updatePopupOption,
+} from './popup-button/popupButtonTokens';
+export type {
+  PopupButtonArchetypePreset,
+  PopupButtonArchetypePresetId,
+  PopupButtonConfig,
+  PopupButtonMenuSurface,
+  PopupButtonMode,
+  PopupButtonOption,
+  PopupButtonTokenSpecItem,
+  PopupButtonVariant,
+  PopupButtonVariantMetrics,
+} from './popup-button/popupButtonTokens';
+
+export {
+  DEFAULT_CHECKBOX_ITEMS,
+  DEFAULT_RADIO_OPTIONS,
+  FIGMA_SELECTION_CONTROLS_COLORS,
+  FIGMA_SELECTION_CONTROLS_DEFAULTS,
+  FIGMA_SELECTION_CONTROLS_DIMENSIONS,
+  SELECTION_ACCENT_COLORS,
+  SELECTION_CONTROLS_TOKEN_CATALOG,
+  addCheckboxItem,
+  addRadioOption,
+  clampSelectionSpacing,
+  generateSelectionControlsCssTokens,
+  generateSelectionControlsJsx,
+  removeCheckboxItem,
+  removeRadioOption,
+  resolveCheckboxNextState,
+  resolveNextRadioOptionId,
+  toggleCheckboxItem,
+} from './selection-controls/selectionControlsTokens';
+export type {
+  SelectionControlAccent,
+  SelectionControlMode,
+  SelectionControlsConfig,
+  SelectionControlsTokenSpecItem,
+  SelectionOption,
+} from './selection-controls/selectionControlsTokens';
+
+export {
+  FIGMA_NOTIFICATION_COLORS,
+  FIGMA_NOTIFICATION_DEFAULTS,
+  FIGMA_NOTIFICATION_DIMENSIONS,
+  FIGMA_NOTIFICATION_GLASS_DEFAULTS,
+  NOTIFICATION_TOKEN_CATALOG,
+  clampNotificationRadius,
+  clampNotificationStack,
+  clampNotificationWidth,
+  generateNotificationCssTokens,
+  generateNotificationJsx,
+} from './notification/notificationTokens';
+export type {
+  NotificationConfig,
+  NotificationIconPreset,
+  NotificationMode,
+  NotificationStackCount,
+  NotificationTokenSpecItem,
+} from './notification/notificationTokens';
+
+export {
+  FIGMA_SPINNER_COLORS,
+  FIGMA_SPINNER_DEFAULTS,
+  SPINNER_BLADE_OPACITIES,
+  SPINNER_SIZE_METRICS,
+  SPINNER_TOKEN_CATALOG,
+  generateSpinnerCssTokens,
+  generateSpinnerJsx,
+  getSpinnerBladeGeometries,
+} from './spinner/spinnerTokens';
+export type {
+  SpinnerConfig,
+  SpinnerMode,
+  SpinnerSize,
+  SpinnerSizeMetrics,
+  SpinnerTokenSpecItem,
+} from './spinner/spinnerTokens';
+
+export {
+  FIGMA_PROGRESS_BAR_COLORS,
+  FIGMA_PROGRESS_BAR_DEFAULTS,
+  FIGMA_PROGRESS_BAR_DIMENSIONS,
+  PROGRESS_BAR_ACCENTS,
+  PROGRESS_BAR_TOKEN_CATALOG,
+  clampProgressValue,
+  clampProgressWidth,
+  generateProgressBarCssTokens,
+  generateProgressBarJsx,
+  progressToPercent,
+} from './progress-bar/progressBarTokens';
+export type {
+  ProgressBarAccent,
+  ProgressBarConfig,
+  ProgressBarMode,
+  ProgressBarTokenSpecItem,
+} from './progress-bar/progressBarTokens';
+
+export {
+  FIGMA_TOOLTIP_COLORS,
+  FIGMA_TOOLTIP_DEFAULTS,
+  FIGMA_TOOLTIP_DIMENSIONS,
+  TOOLTIP_TOKEN_CATALOG,
+  clampTooltipDelay,
+  generateTooltipCssTokens,
+  generateTooltipJsx,
+} from './tooltip/tooltipTokens';
+export type {
+  TooltipConfig,
+  TooltipMode,
+  TooltipPlacement,
+  TooltipTokenSpecItem,
+} from './tooltip/tooltipTokens';
+
+export {
+  FIGMA_POPOVER_COLORS,
+  FIGMA_POPOVER_DEFAULTS,
+  FIGMA_POPOVER_DIMENSIONS,
+  POPOVER_TOKEN_CATALOG,
+  clampPopoverDimension,
+  clampPopoverRadius,
+  generatePopoverCssTokens,
+  generatePopoverJsx,
+} from './popover/popoverTokens';
+export type {
+  PopoverArrowPosition,
+  PopoverConfig,
+  PopoverEdge,
+  PopoverMode,
+  PopoverTokenSpecItem,
+} from './popover/popoverTokens';
+
+export {
+  FIGMA_SHEET_COLORS,
+  FIGMA_SHEET_DEFAULTS,
+  FIGMA_SHEET_DIMENSIONS,
+  SHEET_TOKEN_CATALOG,
+  clampSheetHeight,
+  clampSheetRadius,
+  clampSheetWidth,
+  generateSheetCssTokens,
+  generateSheetJsx,
+} from './sheet/sheetTokens';
+export type {
+  SheetConfig,
+  SheetMode,
+  SheetSizePreset,
+  SheetTokenSpecItem,
+} from './sheet/sheetTokens';
+
+export {
+  ALERT_TOKEN_CATALOG,
+  FIGMA_ALERT_COLORS,
+  FIGMA_ALERT_DEFAULTS,
+  FIGMA_ALERT_DIMENSIONS,
+  addAlertAction,
+  clampAlertRadius,
+  clampAlertWidth,
+  generateAlertCssTokens,
+  generateAlertJsx,
+  moveAlertAction,
+  removeAlertAction,
+  updateAlertAction,
+} from './alert/alertTokens';
+export type {
+  AlertAction,
+  AlertActionRole,
+  AlertButtonLayout,
+  AlertConfig,
+  AlertMode,
+  AlertTextFieldSpec,
+  AlertTokenSpecItem,
+} from './alert/alertTokens';
+
 export const SLIGHTLY_IOS_COMPONENTS = Object.freeze([
   'action-sheet',
   'context-menu',
@@ -195,4 +514,18 @@ export const SLIGHTLY_IOS_COMPONENTS = Object.freeze([
   'typography',
   'segmented-control',
   'window',
+  'button',
+  'scrollbar',
+  'combo-box',
+  'search-bar',
+  'stepper',
+  'popup-button',
+  'selection-controls',
+  'notification',
+  'spinner',
+  'progress-bar',
+  'tooltip',
+  'popover',
+  'sheet',
+  'alert',
 ] as const);

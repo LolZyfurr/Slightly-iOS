@@ -1,11 +1,25 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
+  AlertCircle,
   AppWindow,
+  ArrowUpDown,
+  Bell,
+  CheckSquare,
+  ChevronsUpDown,
   Columns3,
   Layers,
+  ListFilter,
+  Loader2,
   Menu,
+  MessageSquare,
+  MessageSquareMore,
+  Minus,
+  MousePointerClick,
   PanelBottom,
+  PanelBottomOpen,
+  PanelTop,
   Play,
+  Search,
   SlidersHorizontal,
   ToggleRight,
   Type,
@@ -82,6 +96,83 @@ import {
   Window as SlightlyWindow,
   type WindowConfig,
 } from './design-system/window';
+import {
+  Button,
+  FIGMA_BUTTON_ARCHETYPES,
+  FIGMA_BUTTON_DEFAULTS,
+  FIGMA_BUTTON_GLASS_DEFAULTS,
+  type ButtonArchetypePresetId,
+  type ButtonConfig,
+} from './design-system/button';
+import {
+  FIGMA_SCROLLBAR_ARCHETYPES,
+  FIGMA_SCROLLBAR_DEFAULTS,
+  Scrollbar,
+  computeScrollbarGeometry,
+  formatScrollbarPageLabel,
+  formatScrollbarPositionLabel,
+  type ScrollbarArchetypePresetId,
+  type ScrollbarConfig,
+} from './design-system/scrollbar';
+import {
+  ComboBox,
+  FIGMA_COMBO_BOX_DEFAULTS,
+  FIGMA_COMBO_BOX_GLASS_DEFAULTS,
+  addComboBoxOption,
+  clampComboBoxWidth,
+  moveComboBoxOption,
+  removeComboBoxOption,
+  updateComboBoxOption,
+  type ComboBoxConfig,
+  type ComboBoxOption,
+} from './design-system/combo-box';
+import {
+  FIGMA_SEARCH_BAR_ARCHETYPES,
+  FIGMA_SEARCH_BAR_DEFAULTS,
+  FIGMA_SEARCH_BAR_GLASS_DEFAULTS,
+  SEARCH_BAR_VARIANT_METRICS,
+  SearchBar,
+  clampSearchBarWidth,
+  type SearchBarArchetypePresetId,
+  type SearchBarConfig,
+} from './design-system/search-bar';
+import {
+  FIGMA_STEPPER_ARCHETYPES,
+  FIGMA_STEPPER_DEFAULTS,
+  FIGMA_STEPPER_GLASS_DEFAULTS,
+  STEPPER_VARIANT_METRICS,
+  Stepper,
+  clampStepperWidth,
+  type StepperArchetypePresetId,
+  type StepperConfig,
+} from './design-system/stepper';
+import {
+  FIGMA_POPUP_BUTTON_ARCHETYPES,
+  FIGMA_POPUP_BUTTON_DEFAULTS,
+  FIGMA_POPUP_BUTTON_GLASS_DEFAULTS,
+  POPUP_BUTTON_VARIANT_METRICS,
+  PopupButton,
+  addPopupOption,
+  movePopupOption,
+  removePopupOption,
+  updatePopupOption,
+  type PopupButtonArchetypePresetId,
+  type PopupButtonConfig,
+  type PopupButtonOption,
+} from './design-system/popup-button';
+import {
+  Checkbox,
+  FIGMA_SELECTION_CONTROLS_DEFAULTS,
+  RadioGroup,
+  addCheckboxItem,
+  addRadioOption,
+  clampSelectionSpacing,
+  removeCheckboxItem,
+  removeRadioOption,
+  toggleCheckboxItem,
+  type SelectionControlsConfig,
+  type SelectionOption,
+} from './design-system/selection-controls';
 import { PlaygroundStage } from './components/PlaygroundStage';
 import { InspectorPanel } from './components/InspectorPanel';
 import { DocumentationView } from './components/DocumentationView';
@@ -114,6 +205,108 @@ import { WindowStage } from './components/WindowStage';
 import { WindowInspector } from './components/WindowInspector';
 import { WindowDocumentationView } from './components/WindowDocumentationView';
 import { WindowTokensSpecView } from './components/WindowTokensSpecView';
+import { ButtonStage } from './components/ButtonStage';
+import { ButtonInspector } from './components/ButtonInspector';
+import { ButtonDocumentationView } from './components/ButtonDocumentationView';
+import { ButtonTokensSpecView } from './components/ButtonTokensSpecView';
+import { ScrollbarStage } from './components/ScrollbarStage';
+import { ScrollbarInspector } from './components/ScrollbarInspector';
+import { ScrollbarDocumentationView } from './components/ScrollbarDocumentationView';
+import { ScrollbarTokensSpecView } from './components/ScrollbarTokensSpecView';
+import { ComboBoxStage } from './components/ComboBoxStage';
+import { ComboBoxInspector } from './components/ComboBoxInspector';
+import { ComboBoxDocumentationView } from './components/ComboBoxDocumentationView';
+import { ComboBoxTokensSpecView } from './components/ComboBoxTokensSpecView';
+import { SearchBarStage } from './components/SearchBarStage';
+import { SearchBarInspector } from './components/SearchBarInspector';
+import { SearchBarDocumentationView } from './components/SearchBarDocumentationView';
+import { SearchBarTokensSpecView } from './components/SearchBarTokensSpecView';
+import { StepperStage } from './components/StepperStage';
+import { StepperInspector } from './components/StepperInspector';
+import { StepperDocumentationView } from './components/StepperDocumentationView';
+import { StepperTokensSpecView } from './components/StepperTokensSpecView';
+import { PopupButtonStage } from './components/PopupButtonStage';
+import { PopupButtonInspector } from './components/PopupButtonInspector';
+import { PopupButtonDocumentationView } from './components/PopupButtonDocumentationView';
+import { PopupButtonTokensSpecView } from './components/PopupButtonTokensSpecView';
+import { SelectionControlsStage } from './components/SelectionControlsStage';
+import { SelectionControlsInspector } from './components/SelectionControlsInspector';
+import { SelectionControlsDocumentationView } from './components/SelectionControlsDocumentationView';
+import { SelectionControlsTokensSpecView } from './components/SelectionControlsTokensSpecView';
+import {
+  FIGMA_NOTIFICATION_DEFAULTS,
+  FIGMA_NOTIFICATION_GLASS_DEFAULTS,
+  Notification,
+  clampNotificationWidth,
+  type NotificationConfig,
+} from './design-system/notification';
+import {
+  FIGMA_SPINNER_DEFAULTS,
+  Spinner,
+  type SpinnerConfig,
+} from './design-system/spinner';
+import {
+  FIGMA_PROGRESS_BAR_DEFAULTS,
+  ProgressBar,
+  clampProgressWidth,
+  type ProgressBarConfig,
+} from './design-system/progress-bar';
+import {
+  FIGMA_TOOLTIP_DEFAULTS,
+  Tooltip,
+  type TooltipConfig,
+} from './design-system/tooltip';
+import {
+  FIGMA_POPOVER_DEFAULTS,
+  Popover,
+  type PopoverConfig,
+} from './design-system/popover';
+import {
+  FIGMA_SHEET_DEFAULTS,
+  SheetModal,
+  clampSheetHeight,
+  clampSheetWidth,
+  type SheetConfig,
+} from './design-system/sheet';
+import {
+  AlertModal,
+  FIGMA_ALERT_DEFAULTS,
+  addAlertAction,
+  clampAlertWidth,
+  moveAlertAction,
+  removeAlertAction,
+  updateAlertAction,
+  type AlertAction,
+  type AlertConfig,
+} from './design-system/alert';
+import { NotificationStage } from './components/NotificationStage';
+import { NotificationInspector } from './components/NotificationInspector';
+import { NotificationDocumentationView } from './components/NotificationDocumentationView';
+import { NotificationTokensSpecView } from './components/NotificationTokensSpecView';
+import { SpinnerStage } from './components/SpinnerStage';
+import { SpinnerInspector } from './components/SpinnerInspector';
+import { SpinnerDocumentationView } from './components/SpinnerDocumentationView';
+import { SpinnerTokensSpecView } from './components/SpinnerTokensSpecView';
+import { ProgressBarStage } from './components/ProgressBarStage';
+import { ProgressBarInspector } from './components/ProgressBarInspector';
+import { ProgressBarDocumentationView } from './components/ProgressBarDocumentationView';
+import { ProgressBarTokensSpecView } from './components/ProgressBarTokensSpecView';
+import { TooltipStage } from './components/TooltipStage';
+import { TooltipInspector } from './components/TooltipInspector';
+import { TooltipDocumentationView } from './components/TooltipDocumentationView';
+import { TooltipTokensSpecView } from './components/TooltipTokensSpecView';
+import { PopoverStage } from './components/PopoverStage';
+import { PopoverInspector } from './components/PopoverInspector';
+import { PopoverDocumentationView } from './components/PopoverDocumentationView';
+import { PopoverTokensSpecView } from './components/PopoverTokensSpecView';
+import { SheetStage } from './components/SheetStage';
+import { SheetInspector } from './components/SheetInspector';
+import { SheetDocumentationView } from './components/SheetDocumentationView';
+import { SheetTokensSpecView } from './components/SheetTokensSpecView';
+import { AlertStage } from './components/AlertStage';
+import { AlertInspector } from './components/AlertInspector';
+import { AlertDocumentationView } from './components/AlertDocumentationView';
+import { AlertTokensSpecView } from './components/AlertTokensSpecView';
 import { StageBackdropLayer, type StageBackdropId } from './components/StageBackdrops';
 
 type WorkspaceView = 'playground' | 'documentation' | 'tokens';
@@ -125,7 +318,21 @@ type ComponentId =
   | 'tab-bar'
   | 'typography'
   | 'segmented-control'
-  | 'window';
+  | 'window'
+  | 'button'
+  | 'scrollbar'
+  | 'combo-box'
+  | 'search-bar'
+  | 'stepper'
+  | 'popup-button'
+  | 'selection-controls'
+  | 'notification'
+  | 'spinner'
+  | 'progress-bar'
+  | 'tooltip'
+  | 'popover'
+  | 'sheet'
+  | 'alert';
 
 function createInitialActionSheetConfig(): ActionSheetConfig {
   return {
@@ -189,8 +396,93 @@ function createInitialWindowConfig(): WindowConfig {
   };
 }
 
+function createInitialButtonConfig(): ButtonConfig {
+  return {
+    ...FIGMA_BUTTON_DEFAULTS,
+    glass: { ...FIGMA_BUTTON_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialScrollbarConfig(): ScrollbarConfig {
+  return { ...FIGMA_SCROLLBAR_DEFAULTS };
+}
+
+function createInitialComboBoxConfig(): ComboBoxConfig {
+  return {
+    ...FIGMA_COMBO_BOX_DEFAULTS,
+    options: FIGMA_COMBO_BOX_DEFAULTS.options.map((o) => ({ ...o })),
+    glass: { ...FIGMA_COMBO_BOX_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialSearchBarConfig(): SearchBarConfig {
+  return {
+    ...FIGMA_SEARCH_BAR_DEFAULTS,
+    glass: { ...FIGMA_SEARCH_BAR_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialStepperConfig(): StepperConfig {
+  return {
+    ...FIGMA_STEPPER_DEFAULTS,
+    glass: { ...FIGMA_STEPPER_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialPopupButtonConfig(): PopupButtonConfig {
+  return {
+    ...FIGMA_POPUP_BUTTON_DEFAULTS,
+    options: FIGMA_POPUP_BUTTON_DEFAULTS.options.map((o) => ({ ...o })),
+    glass: { ...FIGMA_POPUP_BUTTON_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialSelectionControlsConfig(): SelectionControlsConfig {
+  return {
+    ...FIGMA_SELECTION_CONTROLS_DEFAULTS,
+    checkboxItems: FIGMA_SELECTION_CONTROLS_DEFAULTS.checkboxItems.map((o) => ({ ...o })),
+    radioOptions: FIGMA_SELECTION_CONTROLS_DEFAULTS.radioOptions.map((o) => ({ ...o })),
+  };
+}
+
+function createInitialNotificationConfig(): NotificationConfig {
+  return {
+    ...FIGMA_NOTIFICATION_DEFAULTS,
+    glass: { ...FIGMA_NOTIFICATION_GLASS_DEFAULTS },
+  };
+}
+
+function createInitialSpinnerConfig(): SpinnerConfig {
+  return { ...FIGMA_SPINNER_DEFAULTS };
+}
+
+function createInitialProgressBarConfig(): ProgressBarConfig {
+  return { ...FIGMA_PROGRESS_BAR_DEFAULTS };
+}
+
+function createInitialTooltipConfig(): TooltipConfig {
+  return { ...FIGMA_TOOLTIP_DEFAULTS };
+}
+
+function createInitialPopoverConfig(): PopoverConfig {
+  return { ...FIGMA_POPOVER_DEFAULTS };
+}
+
+function createInitialSheetConfig(): SheetConfig {
+  return { ...FIGMA_SHEET_DEFAULTS };
+}
+
+function createInitialAlertConfig(): AlertConfig {
+  return {
+    ...FIGMA_ALERT_DEFAULTS,
+    fields: FIGMA_ALERT_DEFAULTS.fields.map((f) => ({ ...f })),
+    actions: FIGMA_ALERT_DEFAULTS.actions.map((a) => ({ ...a })),
+    glass: { ...FIGMA_GLASS_DEFAULTS },
+  };
+}
+
 export default function App() {
-  const [activeComponent, setActiveComponent] = useState<ComponentId>('window');
+  const [activeComponent, setActiveComponent] = useState<ComponentId>('notification');
   const [activeView, setActiveView] = useState<WorkspaceView>('playground');
   const [backdrop, setBackdrop] = useState<StageBackdropId>('studio-mesh');
 
@@ -250,6 +542,78 @@ export default function App() {
   const [windowPreviewTab, setWindowPreviewTab] = useState('overview');
   const windowPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
 
+  // Component 09: Button
+  const [buttonConfig, setButtonConfig] = useState<ButtonConfig>(createInitialButtonConfig);
+  const [buttonPreviewOpen, setButtonPreviewOpen] = useState(false);
+  const [buttonPreviewActionNote, setButtonPreviewActionNote] = useState('Ready');
+  const buttonPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
+  // Component 10: Scrollbar
+  const [scrollbarConfig, setScrollbarConfig] = useState<ScrollbarConfig>(
+    createInitialScrollbarConfig
+  );
+  const [scrollbarPreviewOpen, setScrollbarPreviewOpen] = useState(false);
+  const scrollbarPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+  const scrollbarPreviewVertRef = useRef<HTMLDivElement | null>(null);
+  const scrollbarPreviewHorizRef = useRef<HTMLDivElement | null>(null);
+
+  // Component 11: Combo Box
+  const [comboBoxConfig, setComboBoxConfig] = useState<ComboBoxConfig>(
+    createInitialComboBoxConfig
+  );
+  const [comboBoxPreviewOpen, setComboBoxPreviewOpen] = useState(false);
+  const [comboPreviewFormat, setComboPreviewFormat] = useState('PNG (Lossless)');
+  const [comboPreviewScale, setComboPreviewScale] = useState('2x Retina');
+  const comboBoxPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
+  // Component 12: Search Bar
+  const [searchBarConfig, setSearchBarConfig] = useState<SearchBarConfig>(
+    createInitialSearchBarConfig
+  );
+  const [searchBarActionNote, setSearchBarActionNote] = useState(
+    'Type to search, click mic, or press Done'
+  );
+  const [searchBarPreviewOpen, setSearchBarPreviewOpen] = useState(false);
+  const [searchBarPreviewQuery, setSearchBarPreviewQuery] = useState('');
+  const searchBarPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
+  // Component 13: Stepper
+  const [stepperConfig, setStepperConfig] = useState<StepperConfig>(createInitialStepperConfig);
+
+  // Component 14: Pop-Up Button
+  const [popupButtonConfig, setPopupButtonConfig] = useState<PopupButtonConfig>(
+    createInitialPopupButtonConfig
+  );
+
+  // Component 15: Checkboxes & Radio Buttons
+  const [selectionConfig, setSelectionConfig] = useState<SelectionControlsConfig>(
+    createInitialSelectionControlsConfig
+  );
+
+  // Interactive Form & Input Controls Preview Modal (Components 13-15)
+  const [formPreviewOpen, setFormPreviewOpen] = useState(false);
+  const formPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
+  // Components 16-22: Overlays, Dialogs & Feedback
+  const [notificationConfig, setNotificationConfig] = useState<NotificationConfig>(
+    createInitialNotificationConfig
+  );
+  const [spinnerConfig, setSpinnerConfig] = useState<SpinnerConfig>(createInitialSpinnerConfig);
+  const [progressBarConfig, setProgressBarConfig] = useState<ProgressBarConfig>(
+    createInitialProgressBarConfig
+  );
+  const [tooltipConfig, setTooltipConfig] = useState<TooltipConfig>(createInitialTooltipConfig);
+  const [popoverConfig, setPopoverConfig] = useState<PopoverConfig>(createInitialPopoverConfig);
+  const [sheetConfig, setSheetConfig] = useState<SheetConfig>(createInitialSheetConfig);
+  const [sheetModalOpen, setSheetModalOpen] = useState(false);
+  const [alertConfig, setAlertConfig] = useState<AlertConfig>(createInitialAlertConfig);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
+
+  // Interactive Feedback & Overlay Preview Card (Components 16-20)
+  const [feedbackPreviewOpen, setFeedbackPreviewOpen] = useState(false);
+  const [feedbackPopoverOpen, setFeedbackPopoverOpen] = useState(true);
+  const feedbackPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
+
   // Interactive Controls Sheet Preview Overlay (for Slider & Toggle Switch)
   const [controlsPreviewOpen, setControlsPreviewOpen] = useState(false);
 
@@ -259,7 +623,13 @@ export default function App() {
       !tabBarPreviewOpen &&
       !typographyPreviewOpen &&
       !segmentedPreviewOpen &&
-      !windowPreviewOpen
+      !windowPreviewOpen &&
+      !buttonPreviewOpen &&
+      !scrollbarPreviewOpen &&
+      !comboBoxPreviewOpen &&
+      !searchBarPreviewOpen &&
+      !formPreviewOpen &&
+      !feedbackPreviewOpen
     ) {
       return;
     }
@@ -270,6 +640,12 @@ export default function App() {
         setTypographyPreviewOpen(false);
         setSegmentedPreviewOpen(false);
         setWindowPreviewOpen(false);
+        setButtonPreviewOpen(false);
+        setScrollbarPreviewOpen(false);
+        setComboBoxPreviewOpen(false);
+        setSearchBarPreviewOpen(false);
+        setFormPreviewOpen(false);
+        setFeedbackPreviewOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -280,6 +656,12 @@ export default function App() {
     typographyPreviewOpen,
     segmentedPreviewOpen,
     windowPreviewOpen,
+    buttonPreviewOpen,
+    scrollbarPreviewOpen,
+    comboBoxPreviewOpen,
+    searchBarPreviewOpen,
+    formPreviewOpen,
+    feedbackPreviewOpen,
   ]);
 
   // Action Sheet handlers
@@ -498,11 +880,203 @@ export default function App() {
     window.addEventListener('pointerup', handleUp);
   };
 
+  const handleApplyButtonArchetype = (presetId: ButtonArchetypePresetId) => {
+    const preset = FIGMA_BUTTON_ARCHETYPES[presetId];
+    setButtonConfig((prev) => ({
+      ...prev,
+      ...preset.patch,
+      glass: { ...FIGMA_BUTTON_GLASS_DEFAULTS },
+    }));
+  };
+
+  const handleApplyScrollbarArchetype = (presetId: ScrollbarArchetypePresetId) => {
+    const preset = FIGMA_SCROLLBAR_ARCHETYPES[presetId];
+    setScrollbarConfig((prev) => ({
+      ...prev,
+      ...preset.patch,
+    }));
+  };
+
+  const handleAddComboBoxOption = () => {
+    setComboBoxConfig((prev) => ({
+      ...prev,
+      options: addComboBoxOption(prev.options),
+    }));
+  };
+
+  const handleUpdateComboBoxOption = (id: string, patch: Partial<Omit<ComboBoxOption, 'id'>>) => {
+    setComboBoxConfig((prev) => ({
+      ...prev,
+      options: updateComboBoxOption(prev.options, id, patch),
+    }));
+  };
+
+  const handleRemoveComboBoxOption = (id: string) => {
+    setComboBoxConfig((prev) => ({
+      ...prev,
+      options: removeComboBoxOption(prev.options, id),
+    }));
+  };
+
+  const handleMoveComboBoxOption = (id: string, direction: 'up' | 'down') => {
+    setComboBoxConfig((prev) => ({
+      ...prev,
+      options: moveComboBoxOption(prev.options, id, direction),
+    }));
+  };
+
+  const handleApplySearchBarArchetype = (presetId: SearchBarArchetypePresetId) => {
+    const preset = FIGMA_SEARCH_BAR_ARCHETYPES[presetId];
+    setSearchBarConfig((prev) => ({
+      ...prev,
+      ...preset.patch,
+      glass: { ...FIGMA_SEARCH_BAR_GLASS_DEFAULTS },
+    }));
+    setSearchBarActionNote(`Switched to ${preset.label} (Figma ${preset.figmaNodeId})`);
+  };
+
+  // Component 13: Stepper handler
+  const handleApplyStepperArchetype = (presetId: StepperArchetypePresetId) => {
+    const preset = FIGMA_STEPPER_ARCHETYPES[presetId];
+    setStepperConfig((prev) => ({
+      ...prev,
+      ...preset.patch,
+      glass: { ...FIGMA_STEPPER_GLASS_DEFAULTS },
+    }));
+  };
+
+  // Component 14: Pop-Up Button handlers
+  const handleApplyPopupButtonArchetype = (presetId: PopupButtonArchetypePresetId) => {
+    const preset = FIGMA_POPUP_BUTTON_ARCHETYPES[presetId];
+    setPopupButtonConfig((prev) => ({
+      ...prev,
+      ...preset.patch,
+      glass: { ...FIGMA_POPUP_BUTTON_GLASS_DEFAULTS },
+    }));
+  };
+
+  const handleAddPopupOption = () => {
+    setPopupButtonConfig((prev) => ({
+      ...prev,
+      options: addPopupOption(prev.options),
+    }));
+  };
+
+  const handleUpdatePopupOption = (id: string, patch: Partial<Omit<PopupButtonOption, 'id'>>) => {
+    setPopupButtonConfig((prev) => ({
+      ...prev,
+      options: updatePopupOption(prev.options, id, patch),
+    }));
+  };
+
+  const handleRemovePopupOption = (id: string) => {
+    setPopupButtonConfig((prev) => {
+      const next = removePopupOption(prev.options, id, prev.value);
+      return { ...prev, options: next.options, value: next.value };
+    });
+  };
+
+  const handleMovePopupOption = (id: string, direction: 'up' | 'down') => {
+    setPopupButtonConfig((prev) => ({
+      ...prev,
+      options: movePopupOption(prev.options, id, direction),
+    }));
+  };
+
+  // Component 15: Selection Controls handlers
+  const handleToggleCheckbox = (id: string) => {
+    setSelectionConfig((prev) => ({
+      ...prev,
+      checkboxItems: toggleCheckboxItem(prev.checkboxItems, id),
+    }));
+  };
+
+  const handleAddCheckbox = () => {
+    setSelectionConfig((prev) => ({
+      ...prev,
+      checkboxItems: addCheckboxItem(prev.checkboxItems),
+    }));
+  };
+
+  const handleUpdateCheckbox = (id: string, patch: Partial<Omit<SelectionOption, 'id'>>) => {
+    setSelectionConfig((prev) => ({
+      ...prev,
+      checkboxItems: prev.checkboxItems.map((item) =>
+        item.id === id ? { ...item, ...patch } : item
+      ),
+    }));
+  };
+
+  const handleRemoveCheckbox = (id: string) => {
+    setSelectionConfig((prev) => ({
+      ...prev,
+      checkboxItems: removeCheckboxItem(prev.checkboxItems, id),
+    }));
+  };
+
+  const handleAddRadio = () => {
+    setSelectionConfig((prev) => ({
+      ...prev,
+      radioOptions: addRadioOption(prev.radioOptions),
+    }));
+  };
+
+  const handleUpdateRadio = (id: string, patch: Partial<Omit<SelectionOption, 'id'>>) => {
+    setSelectionConfig((prev) => ({
+      ...prev,
+      radioOptions: prev.radioOptions.map((opt) => (opt.id === id ? { ...opt, ...patch } : opt)),
+    }));
+  };
+
+  const handleRemoveRadio = (id: string) => {
+    setSelectionConfig((prev) => {
+      const next = removeRadioOption(prev.radioOptions, id, prev.radioValue);
+      return { ...prev, radioOptions: next.options, radioValue: next.radioValue };
+    });
+  };
+
+  // Alert handlers
+  const handleAddAlertAction = () => {
+    setAlertConfig((prev) => ({ ...prev, actions: addAlertAction(prev.actions) }));
+  };
+
+  const handleUpdateAlertAction = (id: string, patch: Partial<Omit<AlertAction, 'id'>>) => {
+    setAlertConfig((prev) => ({ ...prev, actions: updateAlertAction(prev.actions, id, patch) }));
+  };
+
+  const handleRemoveAlertAction = (id: string) => {
+    setAlertConfig((prev) => ({ ...prev, actions: removeAlertAction(prev.actions, id) }));
+  };
+
+  const handleMoveAlertAction = (id: string, direction: 'up' | 'down') => {
+    setAlertConfig((prev) => ({ ...prev, actions: moveAlertAction(prev.actions, id, direction) }));
+  };
+
+  const handleAlertFieldChange = (fieldId: string, nextValue: string) => {
+    setAlertConfig((prev) => ({
+      ...prev,
+      fields: prev.fields.map((f) => (f.id === fieldId ? { ...f, value: nextValue } : f)),
+    }));
+  };
+
   const handleOpenPreview = () => {
     if (activeComponent === 'action-sheet') {
       setActionSheetModalOpen(true);
     } else if (activeComponent === 'context-menu') {
       setContextMenuOverlayOpen(true);
+    } else if (activeComponent === 'sheet') {
+      setSheetModalOpen(true);
+    } else if (activeComponent === 'alert') {
+      setAlertModalOpen(true);
+    } else if (
+      activeComponent === 'notification' ||
+      activeComponent === 'spinner' ||
+      activeComponent === 'progress-bar' ||
+      activeComponent === 'tooltip' ||
+      activeComponent === 'popover'
+    ) {
+      setFeedbackPopoverOpen(true);
+      setFeedbackPreviewOpen(true);
     } else if (activeComponent === 'tab-bar') {
       setTabBarPreviewOpen(true);
     } else if (activeComponent === 'typography') {
@@ -513,13 +1087,31 @@ export default function App() {
       setWindowPreviewOffset({ x: 0, y: 0 });
       setWindowPreviewZoomed(false);
       setWindowPreviewOpen(true);
+    } else if (activeComponent === 'button') {
+      setButtonPreviewActionNote('Ready');
+      setButtonPreviewOpen(true);
+    } else if (activeComponent === 'scrollbar') {
+      setScrollbarPreviewOpen(true);
+    } else if (activeComponent === 'combo-box') {
+      setComboBoxPreviewOpen(true);
+    } else if (activeComponent === 'search-bar') {
+      setSearchBarPreviewQuery(searchBarConfig.value);
+      setSearchBarPreviewOpen(true);
+    } else if (
+      activeComponent === 'stepper' ||
+      activeComponent === 'popup-button' ||
+      activeComponent === 'selection-controls'
+    ) {
+      setFormPreviewOpen(true);
     } else {
       setControlsPreviewOpen(true);
     }
   };
 
   const previewButtonLabel =
-    activeComponent === 'action-sheet'
+    activeComponent === 'action-sheet' ||
+    activeComponent === 'sheet' ||
+    activeComponent === 'alert'
       ? 'Preview Modal'
       : activeComponent === 'context-menu'
         ? 'Preview Overlay'
@@ -529,6 +1121,22 @@ export default function App() {
   const controlsOverlayMode =
     activeComponent === 'toggle-switch' ? toggleConfig.mode : sliderConfig.mode;
   const controlsOverlayIsDark = controlsOverlayMode === 'dark';
+  const formPreviewMode =
+    activeComponent === 'popup-button'
+      ? popupButtonConfig.mode
+      : activeComponent === 'selection-controls'
+        ? selectionConfig.mode
+        : stepperConfig.mode;
+  const feedbackPreviewMode =
+    activeComponent === 'spinner'
+      ? spinnerConfig.mode
+      : activeComponent === 'progress-bar'
+        ? progressBarConfig.mode
+        : activeComponent === 'tooltip'
+          ? tooltipConfig.mode
+          : activeComponent === 'popover'
+            ? popoverConfig.mode
+            : notificationConfig.mode;
   const activeTypographySpec = getTypographyStyle(typographyConfig.scale, typographyConfig.variant);
 
   const catalogItems: { id: ComponentId; label: string; num: string; icon: typeof Layers }[] = [
@@ -540,6 +1148,20 @@ export default function App() {
     { id: 'typography', label: 'Typography', num: '06', icon: Type },
     { id: 'segmented-control', label: 'Segmented Control', num: '07', icon: Columns3 },
     { id: 'window', label: 'Window', num: '08', icon: AppWindow },
+    { id: 'button', label: 'Button', num: '09', icon: MousePointerClick },
+    { id: 'scrollbar', label: 'Scrollbar', num: '10', icon: ChevronsUpDown },
+    { id: 'combo-box', label: 'Combo Box', num: '11', icon: ListFilter },
+    { id: 'search-bar', label: 'Search Bar', num: '12', icon: Search },
+    { id: 'stepper', label: 'Stepper', num: '13', icon: ArrowUpDown },
+    { id: 'popup-button', label: 'Pop-Up Button', num: '14', icon: PanelTop },
+    { id: 'selection-controls', label: 'Check & Radio', num: '15', icon: CheckSquare },
+    { id: 'notification', label: 'Notification', num: '16', icon: Bell },
+    { id: 'spinner', label: 'Spinner', num: '17', icon: Loader2 },
+    { id: 'progress-bar', label: 'Progress Bar', num: '18', icon: Minus },
+    { id: 'tooltip', label: 'Tooltip', num: '19', icon: MessageSquare },
+    { id: 'popover', label: 'Popover', num: '20', icon: MessageSquareMore },
+    { id: 'sheet', label: 'Sheet', num: '21', icon: PanelBottomOpen },
+    { id: 'alert', label: 'Alert', num: '22', icon: AlertCircle },
   ];
 
   return (
@@ -623,7 +1245,7 @@ export default function App() {
         >
           <div className="flex items-center justify-between md:block">
             <div className="text-xs font-semibold text-[#5B6170]">Components</div>
-            <div className="text-xs text-[#7D8494] md:mt-1">8 built · step by step</div>
+            <div className="text-xs text-[#7D8494] md:mt-1">22 built · step by step</div>
           </div>
 
           <nav
@@ -1093,6 +1715,738 @@ export default function App() {
               )}
 
               {activeView === 'tokens' && <WindowTokensSpecView config={windowConfig} />}
+            </>
+          )}
+
+          {/* 09: Button */}
+          {activeComponent === 'button' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Button</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 61:964 · 61:955 · 61:951 · Liquid Glass Text, Symbol Orb
+                        &amp; Content Area Pills
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {buttonConfig.buttonStyle} · {buttonConfig.size} · {buttonConfig.labelStyle}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <ButtonStage
+                      config={buttonConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setButtonConfig((prev) => ({ ...prev, mode }))}
+                      onApplyArchetype={handleApplyButtonArchetype}
+                    />
+
+                    <ButtonInspector
+                      config={buttonConfig}
+                      onChange={setButtonConfig}
+                      onApplyArchetype={handleApplyButtonArchetype}
+                      onResetDefaults={() => setButtonConfig(createInitialButtonConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <ButtonDocumentationView
+                  onOpenPreview={() => {
+                    setButtonPreviewActionNote('Ready');
+                    setButtonPreviewOpen(true);
+                  }}
+                />
+              )}
+
+              {activeView === 'tokens' && <ButtonTokensSpecView config={buttonConfig} />}
+            </>
+          )}
+
+          {/* 10: Scrollbar */}
+          {activeComponent === 'scrollbar' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Scrollbar
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:476 &amp; 63:472 · 12px Overlay Lane, 3px Inset &amp;
+                        6px Capsule Thumb
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {scrollbarConfig.orientation} ·{' '}
+                      {computeScrollbarGeometry(
+                        scrollbarConfig.length,
+                        scrollbarConfig.pageScale,
+                        scrollbarConfig.progress
+                      ).outerLength}
+                      px ·{' '}
+                      {formatScrollbarPageLabel(
+                        scrollbarConfig.orientation,
+                        scrollbarConfig.pageScale
+                      )}{' '}
+                      ·{' '}
+                      {formatScrollbarPositionLabel(
+                        scrollbarConfig.orientation,
+                        scrollbarConfig.progress
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <ScrollbarStage
+                      config={scrollbarConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setScrollbarConfig((prev) => ({ ...prev, mode }))}
+                      onProgressChange={(progress) =>
+                        setScrollbarConfig((prev) => ({ ...prev, progress }))
+                      }
+                      onApplyArchetype={handleApplyScrollbarArchetype}
+                    />
+
+                    <ScrollbarInspector
+                      config={scrollbarConfig}
+                      onChange={setScrollbarConfig}
+                      onApplyArchetype={handleApplyScrollbarArchetype}
+                      onResetDefaults={() => setScrollbarConfig(createInitialScrollbarConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <ScrollbarDocumentationView onOpenPreview={() => setScrollbarPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <ScrollbarTokensSpecView config={scrollbarConfig} />}
+            </>
+          )}
+
+          {/* 11: Combo Box */}
+          {activeComponent === 'combo-box' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Combo Box
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:1669 · 100×24px Editable Field, Nested 24×20px Chevron
+                        Button &amp; Liquid Glass Popover
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {clampComboBoxWidth(comboBoxConfig.width)}×24px · {comboBoxConfig.options.length}{' '}
+                      options · {comboBoxConfig.menuSurface}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <ComboBoxStage
+                      config={comboBoxConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setComboBoxConfig((prev) => ({ ...prev, mode }))}
+                      onValueChange={(value) => setComboBoxConfig((prev) => ({ ...prev, value }))}
+                      onWidthChange={(width) =>
+                        setComboBoxConfig((prev) => ({ ...prev, width: clampComboBoxWidth(width) }))
+                      }
+                    />
+
+                    <ComboBoxInspector
+                      config={comboBoxConfig}
+                      onChange={setComboBoxConfig}
+                      onAddOption={handleAddComboBoxOption}
+                      onUpdateOption={handleUpdateComboBoxOption}
+                      onRemoveOption={handleRemoveComboBoxOption}
+                      onMoveOption={handleMoveComboBoxOption}
+                      onResetDefaults={() => setComboBoxConfig(createInitialComboBoxConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <ComboBoxDocumentationView onOpenPreview={() => setComboBoxPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <ComboBoxTokensSpecView config={comboBoxConfig} />}
+            </>
+          )}
+
+          {/* 12: Search Bar */}
+          {activeComponent === 'search-bar' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Search Bar
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:2162 · 63:2122 · 63:2184 · 63:2191 · Accessory,
+                        Sidebar, Toolbar Glass &amp; Compact Fields
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {searchBarConfig.variant} ·{' '}
+                      {clampSearchBarWidth(searchBarConfig.width, searchBarConfig.variant)}×
+                      {SEARCH_BAR_VARIANT_METRICS[searchBarConfig.variant].height}px ·{' '}
+                      {searchBarConfig.mode}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <SearchBarStage
+                      config={searchBarConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setSearchBarConfig((prev) => ({ ...prev, mode }))}
+                      onValueChange={(value) => setSearchBarConfig((prev) => ({ ...prev, value }))}
+                      onApplyArchetype={handleApplySearchBarArchetype}
+                      lastActionNote={searchBarActionNote}
+                      onSearchActionNote={setSearchBarActionNote}
+                    />
+
+                    <SearchBarInspector
+                      config={searchBarConfig}
+                      onChange={setSearchBarConfig}
+                      onApplyArchetype={handleApplySearchBarArchetype}
+                      onResetDefaults={() => {
+                        setSearchBarConfig(createInitialSearchBarConfig());
+                        setSearchBarActionNote('Reset to Figma defaults');
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <SearchBarDocumentationView
+                  onOpenPreview={() => {
+                    setSearchBarPreviewQuery(searchBarConfig.value);
+                    setSearchBarPreviewOpen(true);
+                  }}
+                />
+              )}
+
+              {activeView === 'tokens' && <SearchBarTokensSpecView config={searchBarConfig} />}
+            </>
+          )}
+
+          {/* 13: Stepper */}
+          {activeComponent === 'stepper' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Stepper</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:2365 · 63:2374 · 63:2486 · 63:2431 · Pill, Field &amp;
+                        Chevron Steppers
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {stepperConfig.variant} ·{' '}
+                      {clampStepperWidth(stepperConfig.width, stepperConfig.variant)}×
+                      {STEPPER_VARIANT_METRICS[stepperConfig.variant].height}px · val=
+                      {stepperConfig.value}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <StepperStage
+                      config={stepperConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setStepperConfig((prev) => ({ ...prev, mode }))}
+                      onValueChange={(value) => setStepperConfig((prev) => ({ ...prev, value }))}
+                      onApplyArchetype={handleApplyStepperArchetype}
+                    />
+
+                    <StepperInspector
+                      config={stepperConfig}
+                      onChange={setStepperConfig}
+                      onApplyArchetype={handleApplyStepperArchetype}
+                      onResetDefaults={() => setStepperConfig(createInitialStepperConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <StepperDocumentationView onOpenPreview={() => setFormPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <StepperTokensSpecView config={stepperConfig} />}
+            </>
+          )}
+
+          {/* 14: Pop-Up Button */}
+          {activeComponent === 'popup-button' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Pop-Up Button
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:2297 · 63:2306 · 63:2321 · Liquid Glass XL, Content
+                        Area &amp; Inline Tinted Selectors
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {popupButtonConfig.variant} ·{' '}
+                      {POPUP_BUTTON_VARIANT_METRICS[popupButtonConfig.variant].height}px ·{' '}
+                      {popupButtonConfig.options.length} choices
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <PopupButtonStage
+                      config={popupButtonConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) =>
+                        setPopupButtonConfig((prev) => ({ ...prev, mode }))
+                      }
+                      onValueChange={(value) =>
+                        setPopupButtonConfig((prev) => ({ ...prev, value }))
+                      }
+                      onApplyArchetype={handleApplyPopupButtonArchetype}
+                    />
+
+                    <PopupButtonInspector
+                      config={popupButtonConfig}
+                      onChange={setPopupButtonConfig}
+                      onApplyArchetype={handleApplyPopupButtonArchetype}
+                      onAddOption={handleAddPopupOption}
+                      onUpdateOption={handleUpdatePopupOption}
+                      onRemoveOption={handleRemovePopupOption}
+                      onMoveOption={handleMovePopupOption}
+                      onResetDefaults={() =>
+                        setPopupButtonConfig(createInitialPopupButtonConfig())
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <PopupButtonDocumentationView onOpenPreview={() => setFormPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <PopupButtonTokensSpecView config={popupButtonConfig} />}
+            </>
+          )}
+
+          {/* 15: Check & Radio */}
+          {activeComponent === 'selection-controls' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Check &amp; Radio
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:2207 &amp; 63:2217 · 16×16px Checkboxes (Off/On/Mixed)
+                        &amp; Radio Buttons
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      accent:{selectionConfig.accent} · spacing:
+                      {clampSelectionSpacing(selectionConfig.spacing)}px ·{' '}
+                      {selectionConfig.radioOrientation}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <SelectionControlsStage
+                      config={selectionConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setSelectionConfig((prev) => ({ ...prev, mode }))}
+                      onKindChange={(kind) => setSelectionConfig((prev) => ({ ...prev, kind }))}
+                      onToggleCheckbox={handleToggleCheckbox}
+                      onRadioChange={(radioValue) =>
+                        setSelectionConfig((prev) => ({ ...prev, radioValue }))
+                      }
+                    />
+
+                    <SelectionControlsInspector
+                      config={selectionConfig}
+                      onChange={setSelectionConfig}
+                      onAddCheckbox={handleAddCheckbox}
+                      onUpdateCheckbox={handleUpdateCheckbox}
+                      onRemoveCheckbox={handleRemoveCheckbox}
+                      onAddRadio={handleAddRadio}
+                      onUpdateRadio={handleUpdateRadio}
+                      onRemoveRadio={handleRemoveRadio}
+                      onResetDefaults={() =>
+                        setSelectionConfig(createInitialSelectionControlsConfig())
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <SelectionControlsDocumentationView
+                  onOpenPreview={() => setFormPreviewOpen(true)}
+                />
+              )}
+
+              {activeView === 'tokens' && (
+                <SelectionControlsTokensSpecView config={selectionConfig} />
+              )}
+            </>
+          )}
+
+          {/* 16: Notification */}
+          {activeComponent === 'notification' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Notification
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3645 · Clear Liquid Glass Notification Banner (Stack
+                        1–3 &amp; Attachment)
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {clampNotificationWidth(notificationConfig.width)}px · r:
+                      {notificationConfig.cornerRadius}px · stack {notificationConfig.stack}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <NotificationStage
+                      config={notificationConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setNotificationConfig((prev) => ({ ...prev, mode }))}
+                      onStackChange={(stack) =>
+                        setNotificationConfig((prev) => ({ ...prev, stack }))
+                      }
+                    />
+                    <NotificationInspector
+                      config={notificationConfig}
+                      onChange={setNotificationConfig}
+                      onResetDefaults={() =>
+                        setNotificationConfig(createInitialNotificationConfig())
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <NotificationDocumentationView onOpenPreview={() => setFeedbackPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && (
+                <NotificationTokensSpecView config={notificationConfig} />
+              )}
+            </>
+          )}
+
+          {/* 17: Spinner */}
+          {activeComponent === 'spinner' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Spinner</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3583 · 8-Blade Stepped Activity Indicator (16 / 24 /
+                        35px)
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      size:{spinnerConfig.size} · {spinnerConfig.paused ? 'paused' : '0.8s steps(8)'}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <SpinnerStage
+                      config={spinnerConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setSpinnerConfig((prev) => ({ ...prev, mode }))}
+                      onSizeChange={(size) => setSpinnerConfig((prev) => ({ ...prev, size }))}
+                    />
+                    <SpinnerInspector
+                      config={spinnerConfig}
+                      onChange={setSpinnerConfig}
+                      onResetDefaults={() => setSpinnerConfig(createInitialSpinnerConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <SpinnerDocumentationView onOpenPreview={() => setFeedbackPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <SpinnerTokensSpecView config={spinnerConfig} />}
+            </>
+          )}
+
+          {/* 18: Progress Bar */}
+          {activeComponent === 'progress-bar' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Progress Bar
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3544 · Determinate &amp; Indeterminate 4px Capsule Track
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {progressBarConfig.indeterminate
+                        ? 'indeterminate'
+                        : `${progressBarConfig.value}/${progressBarConfig.max}`}{' '}
+                      · {clampProgressWidth(progressBarConfig.width)}px
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <ProgressBarStage
+                      config={progressBarConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setProgressBarConfig((prev) => ({ ...prev, mode }))}
+                      onValueChange={(value) =>
+                        setProgressBarConfig((prev) => ({ ...prev, value }))
+                      }
+                    />
+                    <ProgressBarInspector
+                      config={progressBarConfig}
+                      onChange={setProgressBarConfig}
+                      onResetDefaults={() => setProgressBarConfig(createInitialProgressBarConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <ProgressBarDocumentationView onOpenPreview={() => setFeedbackPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <ProgressBarTokensSpecView config={progressBarConfig} />}
+            </>
+          )}
+
+          {/* 19: Tooltip */}
+          {activeComponent === 'tooltip' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Tooltip</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3470 · Materials/Ultrathick Hover &amp; Keyboard
+                        Caption
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      placement:{tooltipConfig.placement} · delay:{tooltipConfig.delayMs}ms
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <TooltipStage
+                      config={tooltipConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setTooltipConfig((prev) => ({ ...prev, mode }))}
+                      onPlacementChange={(placement) =>
+                        setTooltipConfig((prev) => ({ ...prev, placement }))
+                      }
+                    />
+                    <TooltipInspector
+                      config={tooltipConfig}
+                      onChange={setTooltipConfig}
+                      onResetDefaults={() => setTooltipConfig(createInitialTooltipConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <TooltipDocumentationView onOpenPreview={() => setFeedbackPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <TooltipTokensSpecView config={tooltipConfig} />}
+            </>
+          )}
+
+          {/* 20: Popover */}
+          {activeComponent === 'popover' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Popover</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3429 · iPad Materials/Thick Panel with 13×56px Curved
+                        Pointer
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {popoverConfig.width}×{popoverConfig.height}px · {popoverConfig.edge}/
+                      {popoverConfig.arrowPosition}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <PopoverStage
+                      config={popoverConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setPopoverConfig((prev) => ({ ...prev, mode }))}
+                      onEdgeChange={(edge) => setPopoverConfig((prev) => ({ ...prev, edge }))}
+                    />
+                    <PopoverInspector
+                      config={popoverConfig}
+                      onChange={setPopoverConfig}
+                      onResetDefaults={() => setPopoverConfig(createInitialPopoverConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <PopoverDocumentationView onOpenPreview={() => setFeedbackPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <PopoverTokensSpecView config={popoverConfig} />}
+            </>
+          )}
+
+          {/* 21: Sheet */}
+          {activeComponent === 'sheet' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Sheet</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:3266 · Elevated iPad Modal Sheet with Grabber &amp;
+                        Toolbar
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {clampSheetWidth(sheetConfig.width)}×{clampSheetHeight(sheetConfig.height)}px ·
+                      r:{sheetConfig.cornerRadius}px
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <SheetStage
+                      config={sheetConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setSheetConfig((prev) => ({ ...prev, mode }))}
+                      onSearchQueryChange={(searchQuery) =>
+                        setSheetConfig((prev) => ({ ...prev, searchQuery }))
+                      }
+                      onOpenModal={() => setSheetModalOpen(true)}
+                    />
+                    <SheetInspector
+                      config={sheetConfig}
+                      onChange={setSheetConfig}
+                      onResetDefaults={() => setSheetConfig(createInitialSheetConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <SheetDocumentationView onOpenPreview={() => setSheetModalOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <SheetTokensSpecView config={sheetConfig} />}
+            </>
+          )}
+
+          {/* 22: Alert */}
+          {activeComponent === 'alert' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Alert</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 63:2771 · Liquid Glass Dialog with Grouped Text Inputs
+                        &amp; Role Pills
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {clampAlertWidth(alertConfig.width)}px · {alertConfig.actions.length} actions ·{' '}
+                      {alertConfig.buttonLayout}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <AlertStage
+                      config={alertConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setAlertConfig((prev) => ({ ...prev, mode }))}
+                      onFieldChange={handleAlertFieldChange}
+                      onOpenModal={() => setAlertModalOpen(true)}
+                    />
+                    <AlertInspector
+                      config={alertConfig}
+                      onChange={setAlertConfig}
+                      onAddAction={handleAddAlertAction}
+                      onUpdateAction={handleUpdateAlertAction}
+                      onRemoveAction={handleRemoveAlertAction}
+                      onMoveAction={handleMoveAlertAction}
+                      onResetDefaults={() => setAlertConfig(createInitialAlertConfig())}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <AlertDocumentationView onOpenPreview={() => setAlertModalOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <AlertTokensSpecView config={alertConfig} />}
             </>
           )}
         </main>
@@ -1725,6 +3079,902 @@ export default function App() {
                   </div>
                 </div>
               </SlightlyWindow>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Button Bar & Action Sheet Card Preview */}
+      {buttonPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="button-preview-overlay"
+        >
+          <div
+            onClick={() => setButtonPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[480px] overflow-hidden rounded-[34px] border border-white/25 shadow-2xl animate-[nbSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div ref={buttonPreviewBackdropRef} className="absolute inset-0">
+              <StageBackdropLayer backdrop={backdrop} />
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={buttonConfig.mode}
+                backdropRef={buttonPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={buttonConfig.mode}
+                      >
+                        BUTTON ARCHETYPES IN CONTEXT
+                      </Typography>
+                      <Typography
+                        scale="title-3"
+                        variant="emphasized"
+                        mode={buttonConfig.mode}
+                      >
+                        Action Bar &amp; Media Controls
+                      </Typography>
+                    </div>
+                    <Button
+                      ariaLabel="Close button preview"
+                      symbol="check"
+                      labelStyle="icon-only"
+                      buttonStyle="glass"
+                      size="medium"
+                      mode={buttonConfig.mode}
+                      backdropRef={buttonPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setButtonPreviewOpen(false)}
+                    />
+                  </div>
+
+                  {/* Content Area Small Row */}
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 ${
+                      buttonConfig.mode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/75'
+                    }`}
+                  >
+                    <div>
+                      <Typography
+                        scale="subheadline"
+                        variant="emphasized"
+                        mode={buttonConfig.mode}
+                      >
+                        Spatial Audio Preview
+                      </Typography>
+                      <Typography scale="footnote" color="secondary" mode={buttonConfig.mode}>
+                        Status: {buttonPreviewActionNote}
+                      </Typography>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        label="Play"
+                        symbol="play"
+                        size="small"
+                        buttonStyle="bordered-prominent"
+                        labelStyle="title-and-icon"
+                        mode={buttonConfig.mode}
+                        accent={buttonConfig.accent}
+                        onClick={() => setButtonPreviewActionNote('Playing track')}
+                      />
+                      <Button
+                        label="Share"
+                        symbol="share"
+                        size="small"
+                        buttonStyle="bordered"
+                        labelStyle="title-and-icon"
+                        mode={buttonConfig.mode}
+                        accent={buttonConfig.accent}
+                        onClick={() => setButtonPreviewActionNote('Share sheet ready')}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Liquid Glass 50px Action Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    <Button
+                      label="Cancel"
+                      buttonStyle="glass"
+                      size="large"
+                      mode={buttonConfig.mode}
+                      backdropRef={buttonPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setButtonPreviewOpen(false)}
+                    />
+                    <div className="flex items-center gap-2.5">
+                      <Button
+                        label={buttonConfig.label}
+                        symbol={buttonConfig.symbol}
+                        buttonStyle={buttonConfig.buttonStyle}
+                        size={buttonConfig.size}
+                        labelStyle={buttonConfig.labelStyle}
+                        mode={buttonConfig.mode}
+                        accent={buttonConfig.accent}
+                        destructive={buttonConfig.destructive}
+                        disabled={!buttonConfig.enabled}
+                        glass={buttonConfig.glass}
+                        backdropRef={buttonPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        onClick={() =>
+                          setButtonPreviewActionNote(
+                            `Triggered "${buttonConfig.label}" (${buttonConfig.buttonStyle})`
+                          )
+                        }
+                      />
+                      <Button
+                        ariaLabel="Confirm action"
+                        symbol="check"
+                        labelStyle="icon-only"
+                        buttonStyle="glass-prominent"
+                        size="large"
+                        mode={buttonConfig.mode}
+                        accent={buttonConfig.accent}
+                        backdropRef={buttonPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        onClick={() => setButtonPreviewActionNote('Confirmed with symbol orb')}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Dual-Axis Scrollbar Preview */}
+      {scrollbarPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="scrollbar-preview-overlay"
+        >
+          <div
+            onClick={() => setScrollbarPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[500px] overflow-hidden rounded-[34px] border border-white/25 shadow-2xl animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div ref={scrollbarPreviewBackdropRef} className="absolute inset-0">
+              <StageBackdropLayer backdrop={backdrop} />
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={scrollbarConfig.mode}
+                backdropRef={scrollbarPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={scrollbarConfig.mode}
+                      >
+                        DUAL-AXIS SCROLLABLE PANE
+                      </Typography>
+                      <Typography
+                        scale="title-3"
+                        variant="emphasized"
+                        mode={scrollbarConfig.mode}
+                      >
+                        Synced Overlay Scrollbars
+                      </Typography>
+                    </div>
+                    <Button
+                      ariaLabel="Close scrollbar preview"
+                      symbol="check"
+                      labelStyle="icon-only"
+                      buttonStyle="glass"
+                      size="medium"
+                      mode={scrollbarConfig.mode}
+                      backdropRef={scrollbarPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setScrollbarPreviewOpen(false)}
+                    />
+                  </div>
+
+                  {/* Vertical Synced List */}
+                  <div
+                    className={`flex h-44 overflow-hidden rounded-2xl border ${
+                      scrollbarConfig.mode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/80'
+                    }`}
+                  >
+                    <div
+                      ref={scrollbarPreviewVertRef}
+                      className="flex-1 overflow-y-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      <div className="flex flex-col gap-2">
+                        {[
+                          '01 · Action Sheet',
+                          '02 · Context Menu',
+                          '03 · Slider',
+                          '04 · Toggle Switch',
+                          '05 · Tab Bar',
+                          '06 · Typography',
+                          '07 · Segmented Control',
+                          '08 · Window',
+                          '09 · Button',
+                          '10 · Scrollbar',
+                        ].map((item) => (
+                          <div
+                            key={item}
+                            className={`rounded-xl border px-3 py-2 text-xs font-medium ${
+                              scrollbarConfig.mode === 'dark'
+                                ? 'border-white/10 bg-white/[0.05] text-white'
+                                : 'border-black/6 bg-white text-[#111318]'
+                            }`}
+                          >
+                            {item}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex items-center pr-0.5">
+                      <Scrollbar
+                        orientation="vertical"
+                        mode={scrollbarConfig.mode}
+                        appearance={scrollbarConfig.appearance}
+                        expandOnHover={scrollbarConfig.expandOnHover}
+                        targetRef={scrollbarPreviewVertRef}
+                        ariaLabel="Preview vertical scrollbar"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Horizontal Synced Strip */}
+                  <div
+                    className={`flex flex-col overflow-hidden rounded-2xl border ${
+                      scrollbarConfig.mode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/80'
+                    }`}
+                  >
+                    <div
+                      ref={scrollbarPreviewHorizRef}
+                      className="flex gap-2.5 overflow-x-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {['12px Lane', '3px Inset', '6px Thumb', 'r:1000 Capsule', '0.50 Alpha'].map(
+                        (chip) => (
+                          <div
+                            key={chip}
+                            className={`shrink-0 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                              scrollbarConfig.mode === 'dark'
+                                ? 'border-white/10 bg-white/[0.05] text-white'
+                                : 'border-black/6 bg-white text-[#111318]'
+                            }`}
+                          >
+                            {chip}
+                          </div>
+                        )
+                      )}
+                    </div>
+                    <div className="flex justify-center pb-0.5">
+                      <Scrollbar
+                        orientation="horizontal"
+                        mode={scrollbarConfig.mode}
+                        appearance={scrollbarConfig.appearance}
+                        expandOnHover={scrollbarConfig.expandOnHover}
+                        targetRef={scrollbarPreviewHorizRef}
+                        ariaLabel="Preview horizontal scrollbar"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Combo Box Export Inspector Preview */}
+      {comboBoxPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="combo-box-preview-overlay"
+        >
+          <div
+            onClick={() => setComboBoxPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[460px] animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] border border-white/25 shadow-2xl">
+              <div ref={comboBoxPreviewBackdropRef} className="absolute inset-0">
+                <StageBackdropLayer backdrop={backdrop} />
+              </div>
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={comboBoxConfig.mode}
+                backdropRef={comboBoxPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5 pb-8">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={comboBoxConfig.mode}
+                      >
+                        INSPECTOR EXPORT PANEL
+                      </Typography>
+                      <Typography
+                        scale="title-3"
+                        variant="emphasized"
+                        mode={comboBoxConfig.mode}
+                      >
+                        Live Combo Box Controls
+                      </Typography>
+                    </div>
+                    <Button
+                      ariaLabel="Close combo box preview"
+                      symbol="check"
+                      labelStyle="icon-only"
+                      buttonStyle="glass"
+                      size="medium"
+                      mode={comboBoxConfig.mode}
+                      backdropRef={comboBoxPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setComboBoxPreviewOpen(false)}
+                    />
+                  </div>
+
+                  <div
+                    className={`flex flex-col gap-3.5 rounded-2xl border p-4 ${
+                      comboBoxConfig.mode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/80'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <Typography scale="subheadline" mode={comboBoxConfig.mode}>
+                        Preset
+                      </Typography>
+                      <ComboBox
+                        value={comboBoxConfig.value}
+                        onChange={(value) => setComboBoxConfig((prev) => ({ ...prev, value }))}
+                        options={comboBoxConfig.options}
+                        placeholder={comboBoxConfig.placeholder}
+                        showText={comboBoxConfig.showText}
+                        mode={comboBoxConfig.mode}
+                        width={Math.max(160, clampComboBoxWidth(comboBoxConfig.width))}
+                        menuSurface={comboBoxConfig.menuSurface}
+                        filterable={comboBoxConfig.filterable}
+                        allowCustomValue={comboBoxConfig.allowCustomValue}
+                        glass={comboBoxConfig.glass}
+                        backdropRef={comboBoxPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        ariaLabel="Preset selector"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4">
+                      <Typography scale="subheadline" mode={comboBoxConfig.mode}>
+                        Format
+                      </Typography>
+                      <ComboBox
+                        value={comboPreviewFormat}
+                        onChange={setComboPreviewFormat}
+                        options={[
+                          { id: 'png', label: 'PNG (Lossless)' },
+                          { id: 'svg', label: 'SVG Vector' },
+                          { id: 'webp', label: 'WebP (90%)' },
+                          { id: 'pdf', label: 'PDF Print' },
+                        ]}
+                        mode={comboBoxConfig.mode}
+                        width={160}
+                        menuSurface={comboBoxConfig.menuSurface}
+                        glass={comboBoxConfig.glass}
+                        backdropRef={comboBoxPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        ariaLabel="Export format selector"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-4">
+                      <Typography scale="subheadline" mode={comboBoxConfig.mode}>
+                        Scale
+                      </Typography>
+                      <ComboBox
+                        value={comboPreviewScale}
+                        onChange={setComboPreviewScale}
+                        options={[
+                          { id: '1x', label: '1x Standard' },
+                          { id: '2x', label: '2x Retina' },
+                          { id: '3x', label: '3x Super Retina' },
+                        ]}
+                        mode={comboBoxConfig.mode}
+                        width={160}
+                        menuSurface={comboBoxConfig.menuSurface}
+                        glass={comboBoxConfig.glass}
+                        backdropRef={comboBoxPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        ariaLabel="Export scale selector"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Search Bar Spotlight & Component Filter Preview */}
+      {searchBarPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="search-bar-preview-overlay"
+        >
+          <div
+            onClick={() => setSearchBarPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[460px] overflow-hidden rounded-[34px] border border-white/25 shadow-2xl animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div ref={searchBarPreviewBackdropRef} className="absolute inset-0">
+              <StageBackdropLayer backdrop={backdrop} />
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={searchBarConfig.mode}
+                backdropRef={searchBarPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5">
+                  <div>
+                    <Typography
+                      scale="caption-1"
+                      variant="emphasized"
+                      color="accent"
+                      mode={searchBarConfig.mode}
+                    >
+                      LIVE COMMAND FILTER
+                    </Typography>
+                    <Typography
+                      scale="title-3"
+                      variant="emphasized"
+                      mode={searchBarConfig.mode}
+                    >
+                      Search Slightly iOS
+                    </Typography>
+                  </div>
+
+                  <SearchBar
+                    variant="accessory"
+                    value={searchBarPreviewQuery}
+                    onChange={setSearchBarPreviewQuery}
+                    onDoneClick={() => setSearchBarPreviewOpen(false)}
+                    placeholder="Filter 22 components..."
+                    mode={searchBarConfig.mode}
+                    width={330}
+                    showMic={searchBarConfig.showMic}
+                    showDoneButton={true}
+                    glass={searchBarConfig.glass}
+                    backdropRef={searchBarPreviewBackdropRef}
+                    backdropRevision={backdrop}
+                    ariaLabel="Live component filter"
+                  />
+
+                  <div
+                    className={`flex max-h-48 flex-col gap-1.5 overflow-y-auto rounded-2xl border p-2.5 ${
+                      searchBarConfig.mode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/80'
+                    }`}
+                  >
+                    {catalogItems
+                      .filter((item) =>
+                        item.label.toLowerCase().includes(searchBarPreviewQuery.trim().toLowerCase())
+                      )
+                      .map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            handleComponentChange(item.id);
+                            setSearchBarPreviewOpen(false);
+                          }}
+                          className={`flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors ${
+                            searchBarConfig.mode === 'dark'
+                              ? 'text-white hover:bg-white/10'
+                              : 'text-[#111318] hover:bg-black/5'
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          <span className="font-mono text-[11px] opacity-60 tabular-nums">
+                            {item.num}
+                          </span>
+                        </button>
+                      ))}
+                    {catalogItems.filter((item) =>
+                      item.label.toLowerCase().includes(searchBarPreviewQuery.trim().toLowerCase())
+                    ).length === 0 && (
+                      <div
+                        className={`py-4 text-center text-xs ${
+                          searchBarConfig.mode === 'dark' ? 'text-white/55' : 'text-[#667085]'
+                        }`}
+                      >
+                        No matching components
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive Form & Input Controls Sheet Preview (Components 13-15) */}
+      {formPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="form-controls-preview-overlay"
+        >
+          <div
+            onClick={() => setFormPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[460px] animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] border border-white/25 shadow-2xl">
+              <div ref={formPreviewBackdropRef} className="absolute inset-0">
+                <StageBackdropLayer backdrop={backdrop} />
+              </div>
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={formPreviewMode}
+                backdropRef={formPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5 pb-7">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={formPreviewMode}
+                      >
+                        FORM &amp; INPUT CONTROLS
+                      </Typography>
+                      <Typography scale="title-3" variant="emphasized" mode={formPreviewMode}>
+                        Appearance Preferences
+                      </Typography>
+                    </div>
+                    <Button
+                      ariaLabel="Close form controls preview"
+                      symbol="check"
+                      labelStyle="icon-only"
+                      buttonStyle="glass"
+                      size="medium"
+                      mode={formPreviewMode}
+                      backdropRef={formPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setFormPreviewOpen(false)}
+                    />
+                  </div>
+
+                  <div
+                    className={`flex flex-col gap-4 rounded-2xl border p-4 ${
+                      formPreviewMode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/84'
+                    }`}
+                  >
+                    {/* Stepper Row */}
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <Typography scale="subheadline" variant="emphasized" mode={formPreviewMode}>
+                          Corner Radius
+                        </Typography>
+                        <Typography scale="footnote" color="secondary" mode={formPreviewMode}>
+                          Value: {stepperConfig.value}px
+                        </Typography>
+                      </div>
+                      <Stepper
+                        variant={stepperConfig.variant}
+                        value={stepperConfig.value}
+                        onChange={(value) => setStepperConfig((prev) => ({ ...prev, value }))}
+                        min={stepperConfig.min}
+                        max={stepperConfig.max}
+                        step={stepperConfig.step}
+                        wraps={stepperConfig.wraps}
+                        editable={stepperConfig.editable}
+                        mode={formPreviewMode}
+                        surface={stepperConfig.surface}
+                        glass={stepperConfig.glass}
+                        backdropRef={formPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        ariaLabel="Preview corner radius stepper"
+                      />
+                    </div>
+
+                    {/* Pop-Up Button Row */}
+                    <div
+                      className={`flex items-center justify-between gap-4 border-t pt-3.5 ${
+                        formPreviewMode === 'dark' ? 'border-white/10' : 'border-black/6'
+                      }`}
+                    >
+                      <Typography scale="subheadline" variant="emphasized" mode={formPreviewMode}>
+                        Preset Profile
+                      </Typography>
+                      <PopupButton
+                        variant={popupButtonConfig.variant}
+                        value={popupButtonConfig.value}
+                        onChange={(value) =>
+                          setPopupButtonConfig((prev) => ({ ...prev, value }))
+                        }
+                        options={popupButtonConfig.options}
+                        mode={formPreviewMode}
+                        menuSurface={popupButtonConfig.menuSurface}
+                        glass={popupButtonConfig.glass}
+                        backdropRef={formPreviewBackdropRef}
+                        backdropRevision={backdrop}
+                        ariaLabel="Preview profile pop-up"
+                      />
+                    </div>
+
+                    {/* Checkboxes & RadioGroup */}
+                    <div
+                      className={`grid gap-4 border-t pt-3.5 sm:grid-cols-2 ${
+                        formPreviewMode === 'dark' ? 'border-white/10' : 'border-black/6'
+                      }`}
+                    >
+                      <div className="flex flex-col items-start gap-2.5">
+                        {selectionConfig.checkboxItems.slice(0, 3).map((item) => (
+                          <Checkbox
+                            key={item.id}
+                            label={item.label}
+                            checked={Boolean(item.checked)}
+                            indeterminate={Boolean(item.indeterminate)}
+                            mode={formPreviewMode}
+                            accent={selectionConfig.accent}
+                            active={selectionConfig.active}
+                            spacing={selectionConfig.spacing}
+                            onChange={() => handleToggleCheckbox(item.id)}
+                          />
+                        ))}
+                      </div>
+                      <RadioGroup
+                        value={selectionConfig.radioValue}
+                        onChange={(radioValue) =>
+                          setSelectionConfig((prev) => ({ ...prev, radioValue }))
+                        }
+                        options={selectionConfig.radioOptions}
+                        mode={formPreviewMode}
+                        accent={selectionConfig.accent}
+                        active={selectionConfig.active}
+                        spacing={selectionConfig.spacing}
+                        ariaLabel="Preview surface radio options"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </LiquidGlassSurface>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Interactive SheetModal Preview (Component 21) */}
+      <SheetModal
+        open={sheetModalOpen}
+        onClose={() => setSheetModalOpen(false)}
+        onConfirm={() => setSheetModalOpen(false)}
+        title={sheetConfig.title}
+        subtitle={sheetConfig.subtitle}
+        showSubtitle={sheetConfig.showSubtitle}
+        showGrabber={sheetConfig.showGrabber}
+        showSearch={sheetConfig.showSearch}
+        searchQuery={sheetConfig.searchQuery}
+        onSearchChange={(searchQuery) => setSheetConfig((prev) => ({ ...prev, searchQuery }))}
+        dockedBottom={sheetConfig.dockedBottom}
+        mode={sheetConfig.mode}
+        width={sheetConfig.width}
+        height={sheetConfig.height}
+        cornerRadius={sheetConfig.cornerRadius}
+      >
+        <div className="flex flex-col gap-3 p-5 text-sm">
+          <p className="opacity-75">
+            Live SheetModal dialog with Escape key, backdrop dismissal, and interactive toolbar
+            actions.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {['Export Design Tokens', 'Download Library Bundle', 'Inspect Specs', 'Copy Code'].map(
+              (item) => (
+                <div
+                  key={item}
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                    sheetConfig.mode === 'dark'
+                      ? 'border-white/10 bg-white/[0.05]'
+                      : 'border-black/8 bg-[#FAFBFD]'
+                  }`}
+                >
+                  {item}
+                </div>
+              )
+            )}
+          </div>
+        </div>
+      </SheetModal>
+
+      {/* Live Interactive AlertModal Preview (Component 22) */}
+      <AlertModal
+        open={alertModalOpen}
+        onClose={() => setAlertModalOpen(false)}
+        title={alertConfig.title}
+        message={alertConfig.message}
+        showMessage={alertConfig.showMessage}
+        showTextField={alertConfig.showTextField}
+        secondField={alertConfig.secondField}
+        fields={alertConfig.fields}
+        onFieldChange={handleAlertFieldChange}
+        buttonLayout={alertConfig.buttonLayout}
+        actions={alertConfig.actions}
+        mode={alertConfig.mode}
+        width={alertConfig.width}
+        cornerRadius={alertConfig.cornerRadius}
+        glass={alertConfig.glass}
+      />
+
+      {/* Live Interactive Overlays & Feedback Preview Sheet (Components 16-20) */}
+      {feedbackPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="feedback-preview-overlay"
+        >
+          <div
+            onClick={() => setFeedbackPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[480px] animate-[siSheetIn_180ms_cubic-bezier(0.16,1,0.3,1)_both]">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[34px] border border-white/25 shadow-2xl">
+              <div ref={feedbackPreviewBackdropRef} className="absolute inset-0">
+                <StageBackdropLayer backdrop={backdrop} />
+              </div>
+            </div>
+
+            <div className="relative z-10 p-5">
+              <LiquidGlassSurface
+                cornerRadius={28}
+                mode={feedbackPreviewMode}
+                backdropRef={feedbackPreviewBackdropRef}
+                backdropRevision={backdrop}
+              >
+                <div className="flex flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <Typography
+                        scale="caption-1"
+                        variant="emphasized"
+                        color="accent"
+                        mode={feedbackPreviewMode}
+                      >
+                        OVERLAYS &amp; FEEDBACK
+                      </Typography>
+                      <Typography scale="title-3" variant="emphasized" mode={feedbackPreviewMode}>
+                        Sync Status Center
+                      </Typography>
+                    </div>
+                    <Button
+                      ariaLabel="Close overlays preview"
+                      symbol="check"
+                      labelStyle="icon-only"
+                      buttonStyle="glass"
+                      size="medium"
+                      mode={feedbackPreviewMode}
+                      backdropRef={feedbackPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                      onClick={() => setFeedbackPreviewOpen(false)}
+                    />
+                  </div>
+
+                  <div className="flex justify-center">
+                    <Notification
+                      title={notificationConfig.title}
+                      message={notificationConfig.message}
+                      time={notificationConfig.time}
+                      iconPreset={notificationConfig.iconPreset}
+                      showImage={notificationConfig.showImage}
+                      stack={notificationConfig.stack}
+                      mode={feedbackPreviewMode}
+                      width={380}
+                      backdropRef={feedbackPreviewBackdropRef}
+                      backdropRevision={backdrop}
+                    />
+                  </div>
+
+                  <div
+                    className={`flex flex-col gap-3 rounded-2xl border p-4 ${
+                      feedbackPreviewMode === 'dark'
+                        ? 'border-white/12 bg-white/[0.06]'
+                        : 'border-black/8 bg-white/86'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <Spinner
+                        size="medium"
+                        showLabel
+                        label={spinnerConfig.label}
+                        mode={feedbackPreviewMode}
+                      />
+                      <Tooltip
+                        label={tooltipConfig.label}
+                        shortcut={tooltipConfig.showShortcut ? tooltipConfig.shortcut : undefined}
+                        placement="top"
+                        mode={feedbackPreviewMode}
+                      >
+                        <Popover
+                          open={feedbackPopoverOpen}
+                          onOpenChange={setFeedbackPopoverOpen}
+                          edge="top"
+                          arrowPosition="center"
+                          width={200}
+                          height={150}
+                          mode={feedbackPreviewMode}
+                          anchor={
+                            <Button
+                              label={feedbackPopoverOpen ? 'Hide Popover' : 'Show Popover'}
+                              buttonStyle="bordered"
+                              size="small"
+                              mode={feedbackPreviewMode}
+                              onClick={() => setFeedbackPopoverOpen((o) => !o)}
+                            />
+                          }
+                        >
+                          <div className="p-4 text-xs">
+                            <div className="font-semibold">{popoverConfig.title}</div>
+                            <p className="mt-1 opacity-70">{popoverConfig.subtitle}</p>
+                          </div>
+                        </Popover>
+                      </Tooltip>
+                    </div>
+
+                    <ProgressBar
+                      value={progressBarConfig.value}
+                      max={progressBarConfig.max}
+                      indeterminate={progressBarConfig.indeterminate}
+                      showLabel
+                      label={progressBarConfig.label}
+                      showPercent
+                      accent={progressBarConfig.accent}
+                      mode={feedbackPreviewMode}
+                      width="100%"
+                    />
+                  </div>
+                </div>
+              </LiquidGlassSurface>
             </div>
           </div>
         </div>

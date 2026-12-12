@@ -4,13 +4,45 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import {
   ActionSheet,
+  Alert,
+  AlertModal,
+  Button,
+  Checkbox,
+  ComboBox,
   ContextMenu,
+  Notification,
+  Popover,
+  PopupButton,
+  ProgressBar,
+  RadioButton,
+  RadioGroup,
+  Scrollbar,
+  SearchBar,
   SegmentedControl,
+  Sheet,
+  SheetModal,
   Slider,
+  Spinner,
+  Stepper,
   TabBar,
   ToggleSwitch,
+  Tooltip,
   Typography,
   Window,
+  FIGMA_ALERT_DEFAULTS,
+  FIGMA_BUTTON_DEFAULTS,
+  FIGMA_COMBO_BOX_DEFAULTS,
+  FIGMA_NOTIFICATION_DEFAULTS,
+  FIGMA_POPOVER_DEFAULTS,
+  FIGMA_POPUP_BUTTON_DEFAULTS,
+  FIGMA_PROGRESS_BAR_DEFAULTS,
+  FIGMA_SCROLLBAR_DEFAULTS,
+  FIGMA_SEARCH_BAR_DEFAULTS,
+  FIGMA_SELECTION_CONTROLS_DEFAULTS,
+  FIGMA_SHEET_DEFAULTS,
+  FIGMA_SPINNER_DEFAULTS,
+  FIGMA_STEPPER_DEFAULTS,
+  FIGMA_TOOLTIP_DEFAULTS,
   FIGMA_WINDOW_DEFAULTS,
   generateWindowCssTokens,
 } from '../index';
@@ -24,15 +56,43 @@ import {
   registerSlightlyWindowIpc,
 } from './index';
 
-test('Node.js tokens-only entry exports all 8 component token modules without DOM', () => {
-  assert.equal(tokensOnly.SLIGHTLY_IOS_COMPONENTS.length, 8);
+test('Node.js tokens-only entry exports all 22 component token modules without DOM', () => {
+  assert.equal(tokensOnly.SLIGHTLY_IOS_COMPONENTS.length, 22);
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('button'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('scrollbar'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('combo-box'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('search-bar'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('stepper'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('popup-button'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('selection-controls'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('notification'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('spinner'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('progress-bar'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('tooltip'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('popover'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('sheet'));
+  assert.ok(tokensOnly.SLIGHTLY_IOS_COMPONENTS.includes('alert'));
   assert.equal(tokensOnly.FIGMA_ACTION_SHEET_DEFAULTS.width, 300);
   assert.equal(tokensOnly.FIGMA_WINDOW_DEFAULTS.width, 840);
+  assert.equal(FIGMA_BUTTON_DEFAULTS.buttonStyle, 'glass-prominent');
+  assert.equal(FIGMA_SCROLLBAR_DEFAULTS.length, 64);
+  assert.equal(FIGMA_COMBO_BOX_DEFAULTS.width, 100);
+  assert.equal(FIGMA_SEARCH_BAR_DEFAULTS.width, 330);
+  assert.equal(FIGMA_STEPPER_DEFAULTS.variant, 'inside-field');
+  assert.equal(FIGMA_POPUP_BUTTON_DEFAULTS.variant, 'glass');
+  assert.equal(FIGMA_SELECTION_CONTROLS_DEFAULTS.accent, 'blue');
+  assert.equal(FIGMA_NOTIFICATION_DEFAULTS.width, 386);
+  assert.equal(FIGMA_SPINNER_DEFAULTS.size, 'large');
+  assert.equal(FIGMA_PROGRESS_BAR_DEFAULTS.width, 402);
+  assert.equal(FIGMA_TOOLTIP_DEFAULTS.label, 'Tooltip');
+  assert.equal(FIGMA_POPOVER_DEFAULTS.cornerRadius, 38);
+  assert.equal(FIGMA_SHEET_DEFAULTS.width, 460);
+  assert.equal(FIGMA_ALERT_DEFAULTS.width, 300);
   const css = generateWindowCssTokens(FIGMA_WINDOW_DEFAULTS);
   assert.ok(css.includes('--si-window-radius: 16px;'));
 });
 
-test('Node.js React SSR renders all 8 Slightly iOS components cleanly via renderToString', () => {
+test('Node.js React SSR renders all Slightly iOS components cleanly via renderToString', () => {
   const html = renderToString(
     React.createElement(
       'div',
@@ -51,7 +111,32 @@ test('Node.js React SSR renders all 8 Slightly iOS components cleanly via render
         value: 'a',
         onChange: () => {},
       }),
-      React.createElement(Window, { title: 'SSR Window' }, 'Body')
+      React.createElement(Window, { title: 'SSR Window' }, 'Body'),
+      React.createElement(Button, { label: 'SSR Save' }),
+      React.createElement(Scrollbar, { orientation: 'vertical', length: 64, pageScale: 2 }),
+      React.createElement(ComboBox, { value: 'SSR Choice', onChange: () => {} }),
+      React.createElement(SearchBar, { variant: 'compact', value: 'SSR Query', onChange: () => {} }),
+      React.createElement(Stepper, { variant: 'pill', value: 12, onChange: () => {} }),
+      React.createElement(PopupButton, { variant: 'content-area', value: 'label', onChange: () => {} }),
+      React.createElement(Checkbox, { label: 'SSR Check', checked: true, onChange: () => {} }),
+      React.createElement(RadioButton, { label: 'SSR Single Radio', checked: true }),
+      React.createElement(RadioGroup, {
+        value: 'rad-regular',
+        options: [
+          { id: 'rad-regular', label: 'Regular Glass' },
+          { id: 'rad-clear', label: 'Clear Tinted' },
+        ],
+        onChange: () => {},
+      }),
+      React.createElement(Notification, { title: 'SSR Alert', message: 'Ping arrived', time: 'Now' }),
+      React.createElement(Spinner, { showLabel: true, label: 'SSR Spinning' }),
+      React.createElement(ProgressBar, { value: 64, showLabel: true, label: 'SSR Upload', showPercent: true }),
+      React.createElement(Tooltip, { label: 'SSR Tooltip', shortcut: '⌘K' }),
+      React.createElement(Popover, { edge: 'leading', arrowPosition: 'center' }, 'SSR Popover'),
+      React.createElement(Sheet, { title: 'SSR Sheet Modal', subtitle: 'Sub' }, 'Sheet Body'),
+      React.createElement(SheetModal, { open: true, onClose: () => {}, title: 'SSR Sheet Overlay' }),
+      React.createElement(Alert, { title: 'SSR Alert Box', message: 'Confirm' }),
+      React.createElement(AlertModal, { open: true, onClose: () => {}, title: 'SSR Alert Overlay' })
     )
   );
 
@@ -59,6 +144,28 @@ test('Node.js React SSR renders all 8 Slightly iOS components cleanly via render
   assert.ok(html.includes('Hello iOS'));
   assert.ok(html.includes('SSR Window'));
   assert.ok(html.includes('data-testid="slightly-ios-window"'));
+  assert.ok(html.includes('SSR Save'));
+  assert.ok(html.includes('data-testid="slightly-ios-button"'));
+  assert.ok(html.includes('data-testid="slightly-ios-scrollbar"'));
+  assert.ok(html.includes('SSR Choice'));
+  assert.ok(html.includes('data-testid="slightly-ios-combo-box"'));
+  assert.ok(html.includes('SSR Query'));
+  assert.ok(html.includes('data-testid="slightly-ios-search-bar"'));
+  assert.ok(html.includes('data-testid="slightly-ios-stepper"'));
+  assert.ok(html.includes('data-testid="slightly-ios-popup-button"'));
+  assert.ok(html.includes('SSR Check'));
+  assert.ok(html.includes('data-testid="slightly-ios-checkbox"'));
+  assert.ok(html.includes('data-testid="slightly-ios-radio-group"'));
+  assert.ok(html.includes('data-testid="slightly-ios-radio-button"'));
+  assert.ok(html.includes('data-testid="slightly-ios-notification"'));
+  assert.ok(html.includes('data-testid="slightly-ios-spinner"'));
+  assert.ok(html.includes('data-testid="slightly-ios-progress-bar"'));
+  assert.ok(html.includes('data-testid="slightly-ios-tooltip"'));
+  assert.ok(html.includes('data-testid="slightly-ios-popover"'));
+  assert.ok(html.includes('data-testid="slightly-ios-sheet"'));
+  assert.ok(html.includes('data-testid="sheet-modal-overlay"'));
+  assert.ok(html.includes('data-testid="slightly-ios-alert"'));
+  assert.ok(html.includes('data-testid="alert-modal-overlay"'));
 });
 
 test('Electron createSlightlyWindowOptions configures solid and glass BrowserWindow presets', () => {
