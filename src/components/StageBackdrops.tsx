@@ -19,8 +19,8 @@ interface StageBackdropLayerProps {
 }
 
 /**
- * Pure local SVG & CSS optical test scenes designed to make liquidglass.dev's
- * Snell's law rim refraction, curvature, and RGB chromatic dispersion unmistakably visible.
+ * Pure local SVG & CSS test scenes designed to showcase native CSS backdrop-filter
+ * blur, saturation vibrancy, and specular rim highlights cleanly.
  */
 export const StageBackdropLayer: React.FC<StageBackdropLayerProps> = ({ backdrop }) => {
   if (backdrop === 'editorial-grid') {

@@ -146,19 +146,24 @@ npm install github:LolZyfurr/Slightly-iOS#main
 ```ts
 import path from 'node:path';
 import { app, BrowserWindow, ipcMain } from 'electron';
-import { createSlightlyWindowOptions, registerSlightlyWindowIpc } from 'slightly-ios/electron';
+import {
+  attachSlightlyWindowEvents,
+  createSlightlyWindowOptions,
+  registerSlightlyWindowIpc,
+} from 'slightly-ios/electron';
 
 app.whenReady().then(() => {
   const win = new BrowserWindow(
     createSlightlyWindowOptions({
-      width: 840,
-      height: 400,
+      width: 1120,
+      height: 720,
       mode: 'light',
-      surface: 'glass', // enables transparent: true + macOS vibrancy
+      surface: 'solid', // native OS shadow (hasShadow: true) with zero CSS clipping
       preload: path.join(__dirname, 'preload.js'),
     })
   );
 
+  attachSlightlyWindowEvents(win);
   registerSlightlyWindowIpc(ipcMain, (event) =>
     BrowserWindow.fromWebContents(event.sender)
   );
@@ -188,7 +193,7 @@ export default function App() {
     <Window
       title="Slightly iOS Desktop"
       windowType="sidebar"
-      surface="glass"
+      surface="solid"
       {...getSlightlyWindowHandlers()}
       sidebarContent={<div>Navigation</div>}
     >
@@ -202,9 +207,9 @@ export default function App() {
 
 ---
 
-## 4. AI Coding Agents (Auto-Updating Skill)
+## 4. AI Coding Agents (Auto-Updating Skill & Apple HIG Guide)
 
-Slightly iOS ships with an AI agent skill at `skills/slightly-ios/SKILL.md` (and prop references in `skills/slightly-ios/references/components.md`).
+Slightly iOS ships with an AI agent skill at `skills/slightly-ios/SKILL.md`, component prop references in `skills/slightly-ios/references/components.md`, and Apple Human Interface Guidelines layout architecture in `skills/slightly-ios/references/hig-layouts.md`.
 
 If `slightly-ios` is installed in your project:
 

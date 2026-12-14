@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
 interface CodeBlockProps {
   title: string;
@@ -104,10 +104,10 @@ const TOGGLE_PROPS = [
   { name: 'onChange', type: '(next: boolean) => void', defaultVal: 'undefined', description: 'Called on click, horizontal swipe across the track, or Space/Enter/Arrow keys.' },
   { name: 'disabled', type: 'boolean', defaultVal: 'false', description: 'Maps Figma Is Enabled = False; dims control to 45% opacity and blocks input.' },
   { name: 'mode', type: "'light' | 'dark'", defaultVal: "'light'", description: 'Adapts Accents/Green, inactive track fill, AX label contrast, and active glass lens.' },
-  { name: 'state', type: "'idle' | 'active'", defaultVal: "'idle'", description: 'Idle displays solid white 38×24 capsule; Active lifts into a 46×30 liquidglass.dev lens.' },
+  { name: 'state', type: "'idle' | 'active'", defaultVal: "'idle'", description: 'Idle displays solid white 38×24 capsule; Active lifts into a 46×30 frosted native CSS blur lens.' },
   { name: 'showAxLabel', type: 'boolean', defaultVal: 'false', description: 'Renders On (|) and Off (○) accessibility indicators inside the 21px track gutter.' },
   { name: 'accent', type: "'green' | 'blue' | 'indigo' | 'orange' | 'red'", defaultVal: "'green'", description: 'Active track color (defaults to Figma Accents/Green #34C759).' },
-  { name: 'glass', type: 'Partial<FigmaGlassTokens>', defaultVal: 'FIGMA_GLASS_DEFAULTS', description: 'Optional liquidglass.dev optical overrides for the pressed glass knob.' },
+  { name: 'glass', type: 'Partial<FigmaGlassTokens>', defaultVal: 'FIGMA_GLASS_DEFAULTS', description: 'Optional native CSS blur & specular overrides for the pressed glass knob.' },
 ];
 
 interface ToggleSwitchDocumentationViewProps {
@@ -123,7 +123,7 @@ export const ToggleSwitchDocumentationView: React.FC<ToggleSwitchDocumentationVi
       <section className="space-y-5">
         <div className="space-y-2">
           <div className="text-xs font-medium text-[#5B6170]">
-            Component 04 · Figma Node 50:1442 · Powered by liquidglass.dev
+            Component 04 · Figma Node 50:1442 · Native CSS Blur
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-[#111318] [text-wrap:balance]">
             Toggle Switch
@@ -131,17 +131,8 @@ export const ToggleSwitchDocumentationView: React.FC<ToggleSwitchDocumentationVi
           <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
             A wide 64×28 binary capsule switch with Figma&apos;s{' '}
             <code className="text-xs">Accents/Green (#34C759)</code> track, optional On/Off
-            accessibility labels, and an elongated 38×24 knob that expands into a translucent{' '}
-            <a
-              href="https://liquidglass.dev/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#111318] underline decoration-[#CBD2DE] underline-offset-4 transition-colors hover:decoration-[#111318]"
-            >
-              liquidglass.dev
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>{' '}
-            lens when pressed or swiped.
+            accessibility labels, and an elongated 38×24 knob that expands into a translucent native
+            CSS <code className="text-xs">backdrop-filter</code> glass lens when pressed or swiped.
           </p>
         </div>
 
@@ -206,8 +197,8 @@ export const ToggleSwitchDocumentationView: React.FC<ToggleSwitchDocumentationVi
                 <span>
                   <strong className="font-semibold text-[#111318]">Active Glass Lens</strong> — On
                   press, drag, or <code className="text-xs">state=&quot;active&quot;</code>, morphs
-                  into a <code className="text-xs">46×30</code>{' '}
-                  <code className="text-xs">liquidglass.dev</code> refracting lens.
+                  into a <code className="text-xs">46×30</code> native CSS{' '}
+                  <code className="text-xs">backdrop-filter</code> frosted lens.
                 </span>
               </li>
             </ol>

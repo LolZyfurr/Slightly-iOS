@@ -61,7 +61,7 @@ export interface ContextMenuProps {
   glass?: Partial<FigmaGlassTokens>;
   /** Callback invoked whenever a control action, menu item, or submenu item is triggered */
   onSelect?: (event: ContextMenuSelectionEvent) => void;
-  /** Optional backdrop element ref for cross-browser liquidglass.dev optical copy refraction */
+  /** @deprecated No longer required; native CSS backdrop-filter blurs layers automatically. */
   backdropRef?: React.RefObject<HTMLElement | null>;
   backdropRevision?: string | number;
   positionKey?: string;
@@ -124,7 +124,7 @@ function MenuIcon({
  * Combines the elevated Content Area preview surface (351×160, r:30px) with the
  * 250px Liquid Glass Menu featuring a top Control Group, vibrant separators,
  * Default / Disabled / Destructive item states, optional subtitles & keyboard shortcuts,
- * and interactive submenus powered by liquidglass.dev.
+ * and interactive submenus powered by native CSS backdrop-filter blur.
  */
 export const ContextMenu: React.FC<ContextMenuProps> = ({
   mode = FIGMA_CONTEXT_MENU_DEFAULTS.mode,

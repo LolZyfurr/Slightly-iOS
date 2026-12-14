@@ -128,10 +128,10 @@ export const SLIDER_TOKEN_CATALOG: readonly SliderTokenReference[] = [
   },
   {
     figmaVariable: 'Knob (Active Liquid Glass)',
-    figmaValue: '52px × 32px · liquidglass.dev refraction',
+    figmaValue: '52px × 32px · native CSS backdrop-filter',
     propOrCss: 'state="active" / glass',
     category: 'Knob & Glass',
-    notes: 'On drag or Active state, the thumb lifts into an optical Liquid Glass capsule refracting the track.',
+    notes: 'On drag or Active state, the thumb lifts into a translucent native CSS blur capsule over the track.',
   },
 ];
 

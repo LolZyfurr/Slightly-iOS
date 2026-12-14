@@ -82,10 +82,10 @@ export const TOGGLE_SWITCH_TOKEN_CATALOG: readonly ToggleSwitchTokenReference[] 
   },
   {
     figmaVariable: 'Knob (Active Liquid Glass)',
-    figmaValue: '48px × 30px · liquidglass.dev refraction',
+    figmaValue: '48px × 30px · native CSS backdrop-filter',
     propOrCss: 'state="active" / glass',
     category: 'Knob & Glass',
-    notes: 'On pointer press, drag, or Active state, lifts into a translucent Liquid Glass optical pill.',
+    notes: 'On pointer press, drag, or Active state, lifts into a translucent native CSS blur pill.',
   },
   {
     figmaVariable: 'Show AX Label (I50:1442;6152:1755)',

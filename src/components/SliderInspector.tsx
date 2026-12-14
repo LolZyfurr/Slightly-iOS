@@ -321,7 +321,7 @@ export const SliderInspector: React.FC<SliderInspectorProps> = ({
               </div>
               <p className="text-xs leading-relaxed text-[#5B6170]">
                 Switch Knob State to <strong>Active (Glass)</strong> or drag the thumb on stage to
-                inspect real-time <code className="text-[11px]">liquidglass.dev</code> refraction.
+                inspect live native CSS <code className="text-[11px]">backdrop-filter</code> glass lens blur.
               </p>
 
               <RangeField
@@ -377,7 +377,7 @@ export const SliderInspector: React.FC<SliderInspectorProps> = ({
 
             <div className="space-y-2.5">
               <div className="text-xs font-semibold text-[#5B6170]">
-                Computed liquidglass.dev Parameters
+                Computed Native Blur Parameters
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-[#ECEEF2] bg-[#FAFBFD] p-3 text-xs">
                 <div className="flex justify-between">

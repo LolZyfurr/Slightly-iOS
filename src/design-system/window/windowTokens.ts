@@ -346,7 +346,7 @@ export const WINDOW_TOKEN_CATALOG: readonly WindowTokenSpecItem[] = Object.freez
     cssVar: '--si-window-bg',
     lightValue: '#FFFFFF',
     darkValue: '#1E1E22',
-    note: 'Primary window canvas fill; switchable to liquidglass.dev vibrancy',
+    note: 'Primary window canvas fill; switchable to native CSS backdrop-filter glass vibrancy',
   },
   {
     id: 'win-elevation',

@@ -243,7 +243,7 @@ export const ToggleSwitchInspector: React.FC<ToggleSwitchInspectorProps> = ({
               </div>
               <p className="text-xs leading-relaxed text-[#5B6170]">
                 Pin State to <strong>Active (Glass)</strong> or press and hold the switch to inspect{' '}
-                <code className="text-[11px]">liquidglass.dev</code> refraction over the green track.
+                native CSS <code className="text-[11px]">backdrop-filter</code> blur over the green track.
               </p>
 
               <RangeField
@@ -299,7 +299,7 @@ export const ToggleSwitchInspector: React.FC<ToggleSwitchInspectorProps> = ({
 
             <div className="space-y-2.5">
               <div className="text-xs font-semibold text-[#5B6170]">
-                Computed liquidglass.dev Parameters
+                Computed Native Blur Parameters
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-[#ECEEF2] bg-[#FAFBFD] p-3 text-xs">
                 <div className="flex justify-between">

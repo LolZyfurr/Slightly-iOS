@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, ChevronRight, Copy, ExternalLink, Sparkles, Star } from 'lucide-react';
+import { Check, ChevronRight, Copy, Sparkles, Star } from 'lucide-react';
 
 interface CodeBlockProps {
   title: string;
@@ -247,7 +247,7 @@ const CONTEXT_MENU_PROPS = [
     name: 'backdropRef',
     type: 'RefObject<HTMLElement | null>',
     defaultVal: 'undefined',
-    description: 'Optional background container ref enabling cross-browser optical copy refraction & RGB chroma.',
+    description: 'Deprecated optional prop kept for compatibility; native CSS backdrop-filter blurs live layers automatically.',
   },
 ];
 
@@ -282,7 +282,7 @@ export const ContextMenuDocumentationView: React.FC<ContextMenuDocumentationView
       <section className="space-y-5">
         <div className="space-y-2">
           <div className="text-xs font-medium text-[#5B6170]">
-            Component 02 · Figma Node 52:2319 · Powered by liquidglass.dev
+            Component 02 · Figma Node 52:2319 · Native CSS Blur
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-[#111318] [text-wrap:balance]">
             Context Menu
@@ -290,17 +290,8 @@ export const ContextMenuDocumentationView: React.FC<ContextMenuDocumentationView
           <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
             An elevated preview surface paired with a 250px Liquid Glass command menu featuring a
             quick-action Control Group, vibrant separators, Default/Disabled/Destructive items, and
-            expandable submenus. Built directly from Slightly iOS Figma node 52:2319 using{' '}
-            <a
-              href="https://liquidglass.dev/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#111318] underline decoration-[#CBD2DE] underline-offset-4 transition-colors hover:decoration-[#111318]"
-            >
-              liquidglass.dev
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            .
+            expandable submenus. Built directly from Slightly iOS Figma node 52:2319 with native
+            CSS <code className="text-xs">backdrop-filter</code> blur and specular highlights.
           </p>
         </div>
 
@@ -396,8 +387,8 @@ export const ContextMenuDocumentationView: React.FC<ContextMenuDocumentationView
                   <strong className="font-semibold text-[#111318]">Liquid Glass Menu Shell</strong> —
                   Fixed <code className="text-xs">250px</code> surface with{' '}
                   <code className="text-xs">34px</code> radius,{' '}
-                  <code className="text-xs">10px</code> vertical padding, and shared{' '}
-                  <code className="text-xs">liquidglass.dev</code> optical refraction.
+                  <code className="text-xs">10px</code> vertical padding, and shared native CSS{' '}
+                  <code className="text-xs">backdrop-filter</code> blur.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -457,9 +448,9 @@ export const ContextMenuDocumentationView: React.FC<ContextMenuDocumentationView
           <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 text-xs text-[#111318]">
             LiquidGlassSurface
           </code>{' '}
-          + <code className="text-xs">src/lib/liquid-glass.js</code> engine into any React project.
-          Both Action Sheet and Context Menu share the exact same Liquid Glass token contract so
-          optical tuning stays uniform across every surface.
+          into any React project. Both Action Sheet and Context Menu share the exact same Liquid
+          Glass token contract so native CSS <code className="text-xs">backdrop-filter</code> tuning
+          stays uniform across every surface.
         </p>
 
         <div className="space-y-4">

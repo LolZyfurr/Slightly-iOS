@@ -308,8 +308,8 @@ export function StepperInspector({
           {!(config.variant === 'pill' && config.surface === 'glass') && (
             <div className="rounded-xl border border-[#E5E7EE] bg-[#FAFBFD] p-3 text-xs text-[#4B5565]">
               Switch to the <strong className="text-[#111318]">iOS Pill</strong> archetype and enable{' '}
-              <strong className="text-[#111318]">Liquid Glass Pill Surface</strong> to tune live{' '}
-              <code className="font-mono text-[#111318]">liquidglass.dev</code> refraction.
+              <strong className="text-[#111318]">Liquid Glass Pill Surface</strong> to tune live
+              native CSS <code className="font-mono text-[#111318]">backdrop-filter</code> blur.
             </div>
           )}
 
@@ -351,7 +351,7 @@ export function StepperInspector({
 
           <div className="rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-3">
             <div className="text-[11px] font-semibold text-[#344054]">
-              liquidglass.dev Optical Output
+              Native CSS Blur Output
             </div>
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums">
               <div className="flex justify-between">
@@ -359,12 +359,12 @@ export function StepperInspector({
                 <dd className="text-[#111318]">{mappedGlass.blur}px</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#667085]">ior</dt>
-                <dd className="text-[#111318]">{mappedGlass.ior}</dd>
+                <dt className="text-[#667085]">saturate</dt>
+                <dd className="text-[#111318]">{mappedGlass.saturation}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#667085]">chroma</dt>
-                <dd className="text-[#111318]">{mappedGlass.chroma}</dd>
+                <dt className="text-[#667085]">specular</dt>
+                <dd className="text-[#111318]">{mappedGlass.specular}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-[#667085]">bezel</dt>

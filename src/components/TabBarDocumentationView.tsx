@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink, Home, Sparkles } from 'lucide-react';
+import { Check, Copy, Home, Sparkles } from 'lucide-react';
 
 interface CodeBlockProps {
   title: string;
@@ -115,8 +115,8 @@ const TAB_BAR_PROPS = [
   { name: 'items', type: 'TabBarItem[]', defaultVal: '2 Figma tabs', description: 'Ordered array of 2–5 tabs ({ id, label, icon?, customIcon?, badge? }) supporting preset SF symbols or any custom ReactNode/SVG/image/glyph.' },
   { name: 'onSelect', type: '(id, item) => void', defaultVal: 'undefined', description: 'Invoked when a tab is clicked or navigated via Arrow/Home/End keys.' },
   { name: 'onSearchClick', type: '() => void', defaultVal: 'undefined', description: 'Fires when the detached Search orb is pressed (type="search").' },
-  { name: 'glass', type: 'Partial<FigmaGlassTokens>', defaultVal: 'Frost 6 · Refract 0.7', description: 'Overrides for Figma Liquid Glass - Regular optical parameters.' },
-  { name: 'backdropRef', type: 'RefObject<HTMLElement | null>', defaultVal: 'undefined', description: 'Optional background container ref enabling cross-browser optical copy refraction.' },
+  { name: 'glass', type: 'Partial<FigmaGlassTokens>', defaultVal: 'Frost 6 · Sat 1.74', description: 'Overrides for Figma Liquid Glass - Regular blur and specular parameters.' },
+  { name: 'backdropRef', type: 'RefObject<HTMLElement | null>', defaultVal: 'undefined', description: 'Deprecated optional prop kept for compatibility; native CSS backdrop-filter blurs live layers automatically.' },
 ];
 
 interface TabBarDocumentationViewProps {
@@ -132,7 +132,7 @@ export const TabBarDocumentationView: React.FC<TabBarDocumentationViewProps> = (
       <section className="space-y-5">
         <div className="space-y-2">
           <div className="text-xs font-medium text-[#5B6170]">
-            Component 05 · Figma Nodes 50:1447 &amp; 50:1672 · Powered by liquidglass.dev
+            Component 05 · Figma Nodes 50:1447 &amp; 50:1672 · Native CSS Blur
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-[#111318] [text-wrap:balance]">
             Tab Bar
@@ -141,17 +141,8 @@ export const TabBarDocumentationView: React.FC<TabBarDocumentationViewProps> = (
             Floating full-capsule navigation bars available in both Horizontal (bottom pill with
             icons and 10px SF Pro labels) and Vertical Duo (48px icon-only rail) orientations. Built
             on Figma&apos;s crisper <code className="text-xs">Liquid Glass - Regular (Frost 6px)</code>{' '}
-            material powered by{' '}
-            <a
-              href="https://liquidglass.dev/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#111318] underline decoration-[#CBD2DE] underline-offset-4 transition-colors hover:decoration-[#111318]"
-            >
-              liquidglass.dev
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            .
+            material using native CSS <code className="text-xs">backdrop-filter</code> blur and
+            specular edge highlights.
           </p>
         </div>
 

@@ -100,8 +100,8 @@ export const ContextMenuTokensSpecView: React.FC<ContextMenuTokensSpecViewProps>
         </h1>
         <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
           Every Figma variable bound to the Context Menu component — including elevated Content
-          Area geometry, Control Group tiles, vibrant Menu Items, and{' '}
-          <code className="text-xs">liquidglass.dev</code> optics.
+          Area geometry, Control Group tiles, vibrant Menu Items, and native{' '}
+          <code className="text-xs">backdrop-filter</code> blur tokens.
         </p>
       </div>
 

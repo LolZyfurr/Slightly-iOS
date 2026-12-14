@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "repo": "LolZyfurr/Slightly-iOS",
   "branch": "main",
-  "contentHash": "53e51c1001fc8ff0",
-  "cssBytes": 49062,
+  "contentHash": "edb91feb211cebc1",
+  "cssBytes": 49023,
   "cdn": {
     "css": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css",
     "esm": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.cdn.js",
@@ -14,6 +14,7 @@
     "autoload": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/autoload.js",
     "skill": "https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md",
     "skillComponents": "https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/references/components.md",
+    "skillHigLayouts": "https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/references/hig-layouts.md",
     "manifest": "https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/lib/manifest.json"
   },
   "components": [

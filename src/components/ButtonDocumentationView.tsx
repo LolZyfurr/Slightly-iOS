@@ -268,8 +268,8 @@ export function ButtonDocumentationView({ onOpenPreview }: ButtonDocumentationVi
           </li>
           <li>
             <strong>Liquid Glass Legibility:</strong> Prominent glass buttons layer a{' '}
-            <code>0.94</code> tinted backing over <code>liquidglass.dev</code> refraction so white
-            labels preserve high contrast over bright or busy wallpapers.
+            <code>0.94</code> tinted backing over native CSS <code>backdrop-filter</code> blur so
+            white labels preserve high contrast over bright or busy wallpapers.
           </li>
         </ul>
       </section>

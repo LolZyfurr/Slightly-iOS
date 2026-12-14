@@ -51,7 +51,7 @@ export interface SliderProps {
   disabled?: boolean;
   /** Optional Liquid Glass optical overrides for the active lifted knob */
   glass?: Partial<FigmaGlassTokens>;
-  /** Optional backdrop element ref for cross-browser liquidglass.dev optical copy refraction */
+  /** @deprecated No longer required; native CSS backdrop-filter blurs layers automatically. */
   backdropRef?: React.RefObject<HTMLElement | null>;
   backdropRevision?: string | number;
   positionKey?: string;
@@ -79,7 +79,7 @@ function renderSymbolPair(preset: SliderSymbolPreset): { min: React.ReactNode; m
  *
  * 400×52 horizontal slider with optional top vibrant separator, 32px min/max symbols,
  * 6px rounded track, 5 quaternary 4px tick dots, and a 38×24 elongated pill knob that
- * morphs into an optical liquidglass.dev refraction lens while dragged or active.
+ * morphs into a native CSS backdrop-filter glass lens while dragged or active.
  */
 export const Slider: React.FC<SliderProps> = ({
   value = FIGMA_SLIDER_DEFAULTS.value,

@@ -451,6 +451,6 @@ export const BUTTON_TOKEN_CATALOG: readonly ButtonTokenSpecItem[] = Object.freez
     cssVar: '--si-button-glass-frost / depth',
     lightValue: 'Frost 6px · Depth 30 · Ref 0.7 · Disp 0.2',
     darkValue: 'Frost 6px · Depth 30 · Ref 0.7 · Disp 0.2',
-    note: 'Real-time liquidglass.dev refraction paired with 0 8px 15px (0.02) & ±1.25px lateral rim burn',
+    note: 'Native CSS backdrop-filter blur paired with 0 8px 15px (0.02) & specular rim highlight',
   },
 ]);

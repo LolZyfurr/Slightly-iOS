@@ -1,28 +1,41 @@
-import type { LiquidGlassParams } from '../../lib/liquid-glass';
-
 export type SlightlySurfaceMode = 'light' | 'dark';
 
 export interface FigmaGlassTokens {
-  /** Liquid Glass/Frost - Medium (Figma blur radius, default 16) */
+  /** Liquid Glass/Frost - Medium (native CSS backdrop blur radius in px, default 16) */
   frost: number;
-  /** Liquid Glass/Refraction (0..1, default 0.7) */
+  /** Liquid Glass/Refraction (0..1, scales backdrop saturation vibrancy, default 0.7) */
   refraction: number;
-  /** Liquid Glass/Depth - Medium and Large (px, default 30) */
+  /** Liquid Glass/Depth - Medium and Large (px, inner rim depth spread, default 30) */
   depth: number;
-  /** Liquid Glass/Dispersion (0..1 chromatic aberration, default 0.2) */
+  /** Liquid Glass/Dispersion (0..1 subtle edge tint factor, default 0.2) */
   dispersion: number;
-  /** Liquid Glass/Light Angle (degrees, default 0) */
+  /** Liquid Glass/Light Angle (degrees, directional specular rim angle, default 0) */
   lightAngle: number;
-  /** Glass lightIntensity (0..1 specular intensity, default 0.25) */
+  /** Glass lightIntensity (0..1 specular rim intensity, default 0.25) */
   lightIntensity: number;
-  /** Liquid Glass/Splay - Medium and Large (0..1 rim curvature spread, default 0.2) */
+  /** Liquid Glass/Splay - Medium and Large (0..1 soft highlight falloff, default 0.2) */
   splay: number;
   /** Fill + Shadow primary surface fill opacity (0..1, Figma Light default 0.7) */
   surfaceOpacity: number;
 }
 
+export interface NativeGlassBlurParams {
+  radius: number;
+  refraction: number;
+  bezel: number;
+  curvature: number;
+  ior: number;
+  chroma: number;
+  blur: number;
+  saturation: number;
+  specular: number;
+  specularWidth: number;
+  lightAngle: number;
+  backdropFilter: string;
+}
+
 /**
- * Exact Figma Liquid Glass - Regular - Medium default variables shared across Slightly iOS surfaces.
+ * Exact default glass variables shared across Slightly iOS surfaces (powered by native CSS blur).
  */
 export const FIGMA_GLASS_DEFAULTS: Readonly<FigmaGlassTokens> = Object.freeze({
   frost: 16,
@@ -46,28 +59,15 @@ function roundTo(value: number, decimals: number): number {
 }
 
 /**
- * Translates Figma's Liquid Glass effect variables into liquidglass.dev createGlass() optics.
+ * Translates Figma glass variables into native CSS `backdrop-filter` blur, saturation,
+ * and specular highlight metrics with zero external engines or SVG filters.
  */
-export function mapFigmaGlassToLiquidGlass(
+export function mapFigmaGlassToNativeBlur(
   tokens: FigmaGlassTokens,
   width: number,
   height: number,
   cornerRadius: number
-): Required<
-  Pick<
-    LiquidGlassParams,
-    | 'radius'
-    | 'refraction'
-    | 'bezel'
-    | 'curvature'
-    | 'ior'
-    | 'chroma'
-    | 'blur'
-    | 'specular'
-    | 'specularWidth'
-    | 'lightAngle'
-  >
-> {
+): NativeGlassBlurParams {
   const safeW = Math.max(40, width);
   const safeH = Math.max(40, height);
   const minHalf = Math.min(safeW, safeH) / 2;
@@ -76,15 +76,16 @@ export function mapFigmaGlassToLiquidGlass(
   const depthPx = clamp(tokens.depth, 0, 80);
   const splayNorm = clamp(tokens.splay, 0, 1);
   const dispersionNorm = clamp(tokens.dispersion, 0, 1);
-  const frostPx = clamp(tokens.frost, 0, 40);
+  const frostPx = clamp(tokens.frost, 0, 48);
   const lightIntensityNorm = clamp(tokens.lightIntensity, 0, 1);
 
+  const blur = roundTo(frostPx, 1);
+  const saturation = roundTo(1.35 + refractionNorm * 0.55, 2);
   const refractionPx = roundTo(clamp(refractionNorm * depthPx * 1.15, 0, 56), 2);
   const bezelFraction = roundTo(clamp((depthPx * (1 + splayNorm * 0.75)) / minHalf, 0.08, 0.92), 3);
   const curvature = roundTo(clamp(4.6 - splayNorm * 2.4, 2, 6), 2);
   const ior = roundTo(clamp(1.38 + refractionNorm * 0.24, 1.1, 2.0), 3);
   const chroma = roundTo(clamp(dispersionNorm * 0.85, 0, 0.85), 3);
-  const blur = roundTo(frostPx * 0.45, 2);
   const specular = roundTo(clamp(lightIntensityNorm * 2.4, 0, 1), 3);
   const rawAngle = (((tokens.lightAngle - 90 + 180) % 360) + 360) % 360 - 180;
 
@@ -96,11 +97,18 @@ export function mapFigmaGlassToLiquidGlass(
     ior,
     chroma,
     blur,
+    saturation,
     specular,
     specularWidth: 2.2,
     lightAngle: roundTo(rawAngle, 1),
+    backdropFilter: `blur(${blur}px) saturate(${saturation})`,
   };
 }
+
+/**
+ * Backward-compatible alias for `mapFigmaGlassToNativeBlur`.
+ */
+export const mapFigmaGlassToLiquidGlass = mapFigmaGlassToNativeBlur;
 
 export function hasCustomGlassTokens(glass: FigmaGlassTokens): boolean {
   return (

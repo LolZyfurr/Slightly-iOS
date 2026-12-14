@@ -92,8 +92,8 @@ export function SearchBarDocumentationView({ onOpenPreview }: SearchBarDocumenta
             <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 font-mono text-xs">63:2184</code>,
             and{' '}
             <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 font-mono text-xs">63:2191</code>,
-            pairing <code className="font-mono text-xs">liquidglass.dev</code> optical capsules
-            with recessed sidebar and compact desktop fields.
+            pairing native CSS <code className="font-mono text-xs">backdrop-filter</code> glass
+            capsules with recessed sidebar and compact desktop fields.
           </p>
         </div>
 

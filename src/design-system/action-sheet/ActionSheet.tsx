@@ -26,11 +26,11 @@ export interface ActionSheetProps {
   cornerRadius?: number;
   /** Optional Figma Liquid Glass optical overrides */
   glass?: Partial<FigmaGlassTokens>;
-  /** Optional backdrop container ref for cross-browser optical copy refraction via liquidglass.dev */
+  /** @deprecated No longer required; native CSS backdrop-filter blurs live layers automatically. */
   backdropRef?: React.RefObject<HTMLElement | null>;
-  /** Revision key to refresh optical backdrop clone when underlying scene changes */
+  /** @deprecated Kept for backward compatibility. */
   backdropRevision?: string | number;
-  /** Positional key to keep optical backdrop aligned during drag or movement */
+  /** @deprecated Kept for backward compatibility. */
   positionKey?: string;
   className?: string;
 }
@@ -39,7 +39,7 @@ export interface ActionSheetProps {
  * Slightly iOS Action Sheet (Figma Node 47:461)
  *
  * Implements Apple/Slightly iOS Liquid Glass Action Sheet geometry, SF Pro typography,
- * 48px capsule action rows, and real-time optical refraction powered by liquidglass.dev.
+ * 48px capsule action rows, and native CSS backdrop-filter blur with specular rim lighting.
  */
 export const ActionSheet: React.FC<ActionSheetProps> = ({
   title = FIGMA_ACTION_SHEET_DEFAULTS.title,

@@ -290,8 +290,8 @@ export function SegmentedControlInspector({
       ) : (
         <div className="flex flex-col gap-4">
           <div className="rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-3 text-xs leading-relaxed text-[#4B5565]">
-            Switch surface to <strong>Glass</strong> on the stage to apply real-time{' '}
-            <code>liquidglass.dev</code> refraction to the Segmented Control track.
+            Switch surface to <strong>Glass</strong> on the stage to apply native CSS{' '}
+            <code>backdrop-filter</code> blur to the Segmented Control track.
           </div>
 
           {(
@@ -333,11 +333,11 @@ export function SegmentedControlInspector({
 
           <div className="rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-3 font-mono text-[11px] tabular-nums text-[#4B5565]">
             <div className="mb-1 font-sans text-[11px] font-semibold text-[#111318]">
-              liquidglass.dev Parameters
+              Native CSS Blur Parameters
             </div>
             <div>
-              ior: {mappedGlass.ior.toFixed(2)} · bezel: {mappedGlass.bezel.toFixed(2)} · blur:{' '}
-              {mappedGlass.blur}px
+              blur: {mappedGlass.blur}px · saturate: {mappedGlass.saturation} · specular:{' '}
+              {mappedGlass.specular}
             </div>
           </div>
         </div>

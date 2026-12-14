@@ -609,7 +609,7 @@ export const ContextMenuInspector: React.FC<ContextMenuInspectorProps> = ({
 
             <div className="space-y-2.5">
               <div className="text-xs font-semibold text-[#5B6170]">
-                Computed liquidglass.dev Parameters
+                Computed Native Blur Parameters
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-[#ECEEF2] bg-[#FAFBFD] p-3 text-xs">
                 <div className="flex justify-between">

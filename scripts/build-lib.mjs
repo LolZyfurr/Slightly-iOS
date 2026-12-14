@@ -402,6 +402,7 @@ function computeContentHash() {
     'lib/tokens.js',
     'lib/electron.js',
     'skills/slightly-ios/SKILL.md',
+    'skills/slightly-ios/references/hig-layouts.md',
   ];
   for (const rel of inputs) {
     const p = path.join(rootDir, rel);
@@ -431,6 +432,7 @@ function writeManifest(cssBytes) {
       autoload: `https://cdn.jsdelivr.net/gh/${repo}@${branch}/lib/autoload.js`,
       skill: `https://raw.githubusercontent.com/${repo}/${branch}/skills/slightly-ios/SKILL.md`,
       skillComponents: `https://raw.githubusercontent.com/${repo}/${branch}/skills/slightly-ios/references/components.md`,
+      skillHigLayouts: `https://raw.githubusercontent.com/${repo}/${branch}/skills/slightly-ios/references/hig-layouts.md`,
       manifest: `https://raw.githubusercontent.com/${repo}/${branch}/lib/manifest.json`,
     },
     components: [

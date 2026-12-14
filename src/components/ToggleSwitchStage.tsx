@@ -235,7 +235,7 @@ export const ToggleSwitchStage: React.FC<ToggleSwitchStageProps> = ({
         {/* Bottom Utility Strip */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 sm:inset-x-4">
           <div className="rounded-md bg-white/85 px-2.5 py-1 text-xs font-medium text-[#3B404E] backdrop-blur-md">
-            Click, press &amp; hold, or swipe the capsule to inspect <span className="font-mono">liquidglass.dev</span> lens
+            Click, press &amp; hold, or swipe the capsule to inspect <span className="font-mono">backdrop-filter</span> lens
           </div>
 
           <div

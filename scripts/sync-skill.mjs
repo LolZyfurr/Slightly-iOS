@@ -72,6 +72,7 @@ export async function syncSlightlySkill(options = {}) {
 
   let skillMd = '';
   let componentsMd = '';
+  let higLayoutsMd = '';
   let manifestJson = '';
   let source = 'remote';
 
@@ -79,9 +80,10 @@ export async function syncSlightlySkill(options = {}) {
   if (hasValidRepo && !options.localOnly) {
     try {
       const rawBase = `https://raw.githubusercontent.com/${repo}/${branch}`;
-      [skillMd, componentsMd, manifestJson] = await Promise.all([
+      [skillMd, componentsMd, higLayoutsMd, manifestJson] = await Promise.all([
         fetchText(`${rawBase}/skills/slightly-ios/SKILL.md`),
         fetchText(`${rawBase}/skills/slightly-ios/references/components.md`),
+        fetchText(`${rawBase}/skills/slightly-ios/references/hig-layouts.md`),
         fetchText(`${rawBase}/lib/manifest.json`),
       ]);
     } catch {
@@ -97,6 +99,10 @@ export async function syncSlightlySkill(options = {}) {
       path.join(packageRoot, 'skills/slightly-ios/references/components.md'),
       'utf8'
     );
+    const localHigPath = path.join(packageRoot, 'skills/slightly-ios/references/hig-layouts.md');
+    if (fs.existsSync(localHigPath)) {
+      higLayoutsMd = fs.readFileSync(localHigPath, 'utf8');
+    }
     const localManifestPath = path.join(packageRoot, 'lib/manifest.json');
     if (fs.existsSync(localManifestPath)) {
       manifestJson = fs.readFileSync(localManifestPath, 'utf8');
@@ -107,6 +113,9 @@ export async function syncSlightlySkill(options = {}) {
     fs.mkdirSync(path.join(dir, 'references'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'SKILL.md'), skillMd, 'utf8');
     fs.writeFileSync(path.join(dir, 'references', 'components.md'), componentsMd, 'utf8');
+    if (higLayoutsMd) {
+      fs.writeFileSync(path.join(dir, 'references', 'hig-layouts.md'), higLayoutsMd, 'utf8');
+    }
     if (manifestJson) {
       fs.writeFileSync(path.join(dir, 'manifest.json'), manifestJson, 'utf8');
     }
@@ -116,8 +125,9 @@ export async function syncSlightlySkill(options = {}) {
   if (options.all || fs.existsSync(path.join(cwd, '.cursor'))) {
     const cursorRulesDir = path.join(cwd, '.cursor', 'rules');
     fs.mkdirSync(cursorRulesDir, { recursive: true });
-    const cursorHeader = `---\ndescription: Slightly iOS Design System UI & Liquid Glass guidelines (auto-synced)\nglobs: ["**/*.tsx", "**/*.jsx", "**/*.html", "**/*.ts"]\nalwaysApply: true\n---\n\n`;
-    fs.writeFileSync(path.join(cursorRulesDir, 'slightly-ios.mdc'), cursorHeader + skillMd, 'utf8');
+    const cursorHeader = `---\ndescription: Slightly iOS Design System, Apple HIG layouts & Liquid Glass guidelines (auto-synced)\nglobs: ["**/*.tsx", "**/*.jsx", "**/*.html", "**/*.ts"]\nalwaysApply: true\n---\n\n`;
+    const cursorBody = higLayoutsMd ? `${skillMd}\n\n---\n\n${higLayoutsMd}` : skillMd;
+    fs.writeFileSync(path.join(cursorRulesDir, 'slightly-ios.mdc'), cursorHeader + cursorBody, 'utf8');
   }
 
   return { source, repo, branch, targetDirs };

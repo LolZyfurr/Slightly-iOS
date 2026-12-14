@@ -34,7 +34,7 @@ test('Figma default tokens match Slightly iOS node 47:461 specification', () => 
   assert.equal(FIGMA_GLASS_DEFAULTS.surfaceOpacity, 0.7);
 });
 
-test('mapFigmaGlassToLiquidGlass translates default Figma values into physically valid optics', () => {
+test('mapFigmaGlassToNativeBlur translates default Figma values into native CSS blur parameters', () => {
   const mapped = mapFigmaGlassToLiquidGlass(FIGMA_GLASS_DEFAULTS, 300, 296, 34);
 
   assert.equal(mapped.radius, 34);
@@ -42,12 +42,14 @@ test('mapFigmaGlassToLiquidGlass translates default Figma values into physically
   assert.ok(mapped.bezel >= 0.08 && mapped.bezel <= 0.92);
   assert.ok(mapped.curvature >= 2 && mapped.curvature <= 6);
   assert.ok(mapped.chroma > 0.1 && mapped.chroma < 0.25);
-  assert.ok(mapped.blur > 5 && mapped.blur < 10);
+  assert.equal(mapped.blur, 16);
+  assert.equal(mapped.saturation, 1.74);
+  assert.equal(mapped.backdropFilter, 'blur(16px) saturate(1.74)');
   assert.ok(mapped.specular > 0.4 && mapped.specular <= 1);
   assert.equal(mapped.lightAngle, -90);
 });
 
-test('mapFigmaGlassToLiquidGlass clamps extreme or NaN inputs safely', () => {
+test('mapFigmaGlassToNativeBlur clamps extreme or NaN inputs safely', () => {
   const extreme = mapFigmaGlassToLiquidGlass(
     {
       frost: 999,
@@ -65,6 +67,9 @@ test('mapFigmaGlassToLiquidGlass clamps extreme or NaN inputs safely', () => {
   );
 
   assert.equal(extreme.radius, 20); // clamped to safe minHalf (40 / 2)
+  assert.equal(extreme.blur, 48);
+  assert.equal(extreme.saturation, 1.35);
+  assert.equal(extreme.backdropFilter, 'blur(48px) saturate(1.35)');
   assert.equal(extreme.refraction, 0);
   assert.equal(extreme.chroma, 0.85);
   assert.equal(extreme.specular, 0);

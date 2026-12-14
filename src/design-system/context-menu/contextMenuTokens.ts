@@ -258,7 +258,7 @@ export const CONTEXT_MENU_TOKEN_CATALOG: readonly ContextMenuTokenReference[] = 
     figmaValue: 'Frost 16 · Refract 0.7 · Depth 30 · Disp 0.2',
     propOrCss: 'glass',
     category: 'Liquid Glass',
-    notes: '250px menu surface with 34px corner radius, 10px top/bottom padding, liquidglass.dev optics.',
+    notes: '250px menu surface with 34px corner radius, 10px top/bottom padding, native CSS backdrop-filter blur.',
   },
   {
     figmaVariable: 'Context Menu Geometry (52:2319)',

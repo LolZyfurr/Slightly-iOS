@@ -120,7 +120,7 @@ const PROPS_TABLE = [
     prop: 'surface',
     type: "'standard' | 'glass'",
     defaultVal: "'standard'",
-    desc: 'Standard uses Figma Fills/Tertiary + #FFFFFF pill; Glass renders real liquidglass.dev refraction.',
+    desc: 'Standard uses Figma Fills/Tertiary + #FFFFFF pill; Glass renders native CSS backdrop-filter blur.',
   },
   {
     prop: 'mode',
@@ -158,8 +158,8 @@ export function SegmentedControlDocumentationView({
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4B5565]">
             An equal-width capsule switcher calibrated to Figma&rsquo;s <code>370 × 50px</code>{' '}
             Large specification with <code>2px</code> perimeter inset, <code>4px</code> option gap,
-            smooth sliding selection pill, pointer scrubbing, and optional{' '}
-            <code>liquidglass.dev</code> optical track rendering.
+            smooth sliding selection pill, pointer scrubbing, and optional native CSS{' '}
+            <code>backdrop-filter</code> glass track rendering.
           </p>
         </div>
         <button

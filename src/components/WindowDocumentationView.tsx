@@ -47,31 +47,35 @@ function DocCodeBlock({ label, code }: { label: string; code: string }) {
   );
 }
 
-const ELECTRON_RECIPE = `// 1. Electron main.ts (Transparent Frameless BrowserWindow — Windows, macOS & Linux)
+const ELECTRON_RECIPE = `// 1. Electron main.ts (Native OS Shadow + Fullscreen/Maximize Sync — Windows, macOS & Linux)
 import path from 'node:path';
 import { app, BrowserWindow, ipcMain } from 'electron';
-import { createSlightlyWindowOptions, registerSlightlyWindowIpc } from 'slightly-ios/electron';
+import {
+  attachSlightlyWindowEvents,
+  createSlightlyWindowOptions,
+  registerSlightlyWindowIpc,
+} from 'slightly-ios/electron';
 
 app.whenReady().then(() => {
   const win = new BrowserWindow(
     createSlightlyWindowOptions({
-      width: 840,
-      height: 400,
+      width: 1120,
+      height: 720,
       mode: 'dark',
-      surface: 'glass',   // sets transparent: true, backgroundColor: '#00000000', hasShadow: false (Win/Linux)
-      thickFrame: false,  // removes the 1px Windows DWM resize border around transparent windows
+      surface: 'solid',   // uses native OS outer shadow (hasShadow: true) with zero CSS clipping
       preload: path.join(__dirname, 'preload.js'),
     })
   );
 
+  attachSlightlyWindowEvents(win);
   registerSlightlyWindowIpc(ipcMain, (event) => BrowserWindow.fromWebContents(event.sender));
 });
 
-// 2. Renderer CSS (required for transparent rounded corners with no black box behind <Window>)
-// import { SLIGHTLY_TRANSPARENT_HOST_CSS } from 'slightly-ios/electron';
-// html, body, #root { background: transparent !important; background-color: transparent !important; margin: 0; }
+// 2. Renderer CSS (required so <Window> fills 100% of the window in normal, maximize & fullscreen)
+// import { SLIGHTLY_ELECTRON_HOST_CSS } from 'slightly-ios/electron';
+// html, body, #root { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
 
-// 3. Renderer App.tsx (Flush native shell — zero extra wrapper padding or shadow margin)
+// 3. Renderer App.tsx (Window auto-detects Electron, fills viewport 100%, and uses OS shadow)
 import 'slightly-ios/styles.css';
 import { Window } from 'slightly-ios';
 import { getSlightlyWindowHandlers } from 'slightly-ios/electron';
@@ -84,9 +88,6 @@ export function DesktopShell() {
       showSubtitle
       edited
       mode="dark"
-      width="100%"
-      height="100%"
-      showOuterShadow={false}
       {...getSlightlyWindowHandlers()}
     >
       <main>Scrollable workspace content (20px Figma padding)</main>
@@ -94,30 +95,29 @@ export function DesktopShell() {
   );
 }`;
 
-const TRANSPARENT_FLOATING_RECIPE = `/* global.css — must clear root backgrounds before mounting <Window> */
+const TRANSPARENT_FLOATING_RECIPE = `/* Note: Standard desktop apps should use surface="solid" with native OS shadows (above). */
+/* Only use transparent: true when building a borderless floating HUD/widget over desktop. */
 html, body, #root {
+  width: 100%;
+  height: 100%;
   background: transparent !important;
   background-color: transparent !important;
   margin: 0;
   padding: 0;
+  overflow: hidden;
 }
 
-/* App.tsx — floating window with CSS drop shadow inside a larger transparent BrowserWindow */
-export function FloatingWindow() {
+export function FloatingHudWindow() {
   return (
-    <div style={{ width: '100vw', height: '100vh', padding: 24, background: 'transparent' }}>
-      <Window
-        title="Floating Palette"
-        mode="dark"
-        surface="solid"
-        width="100%"
-        height="100%"
-        cornerRadius={16}
-        showOuterShadow
-      >
-        <div>Rounded corners + CSS shadow float cleanly with zero black border</div>
-      </Window>
-    </div>
+    <Window
+      title="Floating HUD"
+      mode="dark"
+      surface="glass"
+      cornerRadius={16}
+      showOuterShadow={false}
+    >
+      <div>Translucent frameless HUD shell</div>
+    </Window>
   );
 }`;
 
@@ -136,7 +136,7 @@ export function FloatingGlassInspector() {
       height={420}
       sidebarContent={<nav>Sidebar links</nav>}
     >
-      <div>Real-time liquidglass.dev vibrant panel content</div>
+      <div>Native CSS backdrop-filter vibrant panel content</div>
     </Window>
   );
 }`;
@@ -164,7 +164,7 @@ const PROPS_TABLE = [
     prop: 'surface',
     type: "'solid' | 'glass'",
     defaultVal: "'solid'",
-    desc: 'Solid uses Figma Window Background (#FFFFFF / #1E1E22); Glass wraps the shell in liquidglass.dev refraction.',
+    desc: 'Solid uses Figma Window Background (#FFFFFF / #1E1E22); Glass applies native CSS backdrop-filter vibrancy.',
   },
   {
     prop: 'active / mode',
@@ -176,19 +176,19 @@ const PROPS_TABLE = [
     prop: 'width / height / cornerRadius',
     type: 'number | string / number | string / number',
     defaultVal: '840 / 400 / 16',
-    desc: 'Unclamped by default for any positive dimensions (supports "100%" for flush Electron windows); supply sizeBounds to clamp numeric dimensions.',
+    desc: 'Unclamped by default; automatically stretches to 100% when Electron viewport fitting is active and flattens corners to 0px in fullscreen.',
   },
   {
-    prop: 'sizeBounds',
-    type: '{ minWidth?, maxWidth?, minHeight?, maxHeight? }',
-    defaultVal: 'undefined',
-    desc: 'Optional custom min/max pixel bounds applied when clamping numeric width and height values.',
+    prop: 'fitElectronViewport',
+    type: 'boolean',
+    defaultVal: 'auto (true in Electron)',
+    desc: 'Stretches Window to fill 100% of the Electron BrowserWindow, disables clipped CSS outer shadows, and locks edge-to-edge in fullscreen.',
   },
   {
     prop: 'showScrollbar / showOuterShadow',
     type: 'boolean / boolean',
-    defaultVal: 'true / true',
-    desc: 'Controls the synced 12px vertical scrollbar lane and the outer CSS desktop drop shadow (set showOuterShadow={false} when filling a BrowserWindow flush).',
+    defaultVal: 'true / !Electron',
+    desc: 'Controls the synced 12px vertical scrollbar lane and CSS drop shadow (defaults to false inside Electron so Windows/macOS render native shadows).',
   },
   {
     prop: 'electronDragRegion',
@@ -206,24 +206,24 @@ const PROPS_TABLE = [
 
 const BORDER_CAUSES = [
   {
-    title: '1. Opaque html, body, or #root CSS background',
+    title: '1. CSS outer shadow clipping at BrowserWindow bounds',
     detail:
-      'Chromium paints a default or dark theme background behind rounded corners and outer wrapper padding. Explicitly set background: transparent !important on html, body, and #root.',
+      'Windows and macOS already draw native drop shadows outside the OS window frame. Leave showOuterShadow={false} (now automatic in Electron) with surface="solid" + transparent: false.',
   },
   {
-    title: '2. BrowserWindow transparent & backgroundColor defaults',
+    title: '2. Empty space around Window in maximize / fullscreen',
     detail:
-      "Using surface: 'solid' in createSlightlyWindowOptions defaults to transparent: false with an opaque hex backgroundColor. Pass transparent: true (or surface: 'glass') so backgroundColor becomes '#00000000'.",
+      'Pass attachSlightlyWindowEvents(win) in main.ts and set SLIGHTLY_ELECTRON_HOST_CSS (html, body, #root width/height 100%, margin 0). Window auto-fills 100% and drops cornerRadius to 0px in fullscreen.',
   },
   {
-    title: '3. Windows 11 DWM border (hasShadow & thickFrame)',
+    title: '3. Opaque html, body, or #root behind transparent corners',
     detail:
-      'On Windows, Electron draws a 1px DWM resize/shadow border around transparent frameless windows unless hasShadow: false and thickFrame: false are set.',
+      'Only enable transparent: true for floating widgets. When transparent is enabled, apply SLIGHTLY_TRANSPARENT_HOST_CSS so Chromium never paints a dark rectangle behind rounded corners.',
   },
   {
-    title: '4. Inset <Window> dimensions or outer shadow padding',
+    title: '4. Windows 11 DWM border on transparent frameless shells',
     detail:
-      'If <Window> is smaller than BrowserWindow or wrapped in padding to display its CSS boxShadow, any non-transparent host background creates a visible dark box around the shell. Use width="100%" height="100%" + showOuterShadow={false} for flush windows.',
+      'On Windows, createSlightlyWindowOptions keeps hasShadow: true & thickFrame: true for solid native windows, and sets hasShadow: false & thickFrame: false when transparent: true.',
   },
 ];
 
@@ -238,10 +238,11 @@ export function WindowDocumentationView({ onOpenPreview }: WindowDocumentationVi
           <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[#111318]">Window</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#4B5565]">
             An Electron-ready desktop window shell calibrated to Figma&rsquo;s{' '}
-            <code>840 × 400px</code> composition with continuous <code>16px</code> corners, dual
-            desktop elevation shadows, <code>Scroll Edge Effect - Hard</code> frosted title bar,
-            jewel-shaded <code>14px</code> traffic lights, synced vertical scrollbar, and optional{' '}
-            <code>liquidglass.dev</code> optical shell vibrancy.
+            <code>840 × 400px</code> composition with continuous <code>16px</code> corners, native
+            OS shadow support, automatic fullscreen/maximize viewport fitting,{' '}
+            <code>Scroll Edge Effect - Hard</code> frosted title bar, jewel-shaded{' '}
+            <code>14px</code> traffic lights, synced vertical scrollbar, and native CSS{' '}
+            <code>backdrop-filter</code> shell vibrancy.
           </p>
         </div>
         <button
@@ -340,16 +341,13 @@ export function WindowDocumentationView({ onOpenPreview }: WindowDocumentationVi
         </div>
 
         <div className="rounded-xl border border-[#E5E7EE] bg-[#F8FAFC] p-4 text-xs leading-relaxed text-[#344054]">
-          <strong className="text-[#111318]">macOS vs. Windows Backdrop Note:</strong>{' '}
-          <code>vibrancy</code> only blurs the desktop behind a window on macOS. On Windows and
-          Linux, <code>transparent: true</code> + <code>backgroundColor: &apos;#00000000&apos;</code>{' '}
-          gives clean alpha-cutout rounded corners, while CSS <code>backdrop-filter</code> and{' '}
-          <code>LiquidGlassSurface</code> refract DOM elements inside the Electron window (not the
-          OS wallpaper behind it). For native edge resizing on Windows, set{' '}
-          <code>showOuterShadow=&#123;false&#125;</code> and{' '}
-          <code>width=&quot;100%&quot; height=&quot;100%&quot;</code> so{' '}
-          <code>&lt;Window&gt;</code> fills the entire <code>BrowserWindow</code> with zero outer
-          margin.
+          <strong className="text-[#111318]">Windows, macOS &amp; Fullscreen Note:</strong> For
+          standard desktop windows, keep <code>surface=&quot;solid&quot;</code> and{' '}
+          <code>transparent: false</code> so Windows and macOS render native outside OS shadows and
+          window snapping automatically (with zero clipped CSS shadow inside the viewport). Pass{' '}
+          <code>attachSlightlyWindowEvents(win)</code> in Main so <code>&lt;Window&gt;</code>{' '}
+          strips corner radius to <code>0px</code> and locks edge-to-edge (<code>100vw × 100vh</code>)
+          whenever maximized or fullscreened.
         </div>
       </section>
 

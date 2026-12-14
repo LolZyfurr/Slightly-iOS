@@ -27,7 +27,7 @@ export interface ToggleSwitchProps {
   accent?: ToggleAccentPreset;
   /** Optional Liquid Glass optical overrides for the active pressed capsule */
   glass?: Partial<FigmaGlassTokens>;
-  /** Optional backdrop element ref for cross-browser liquidglass.dev optical copy refraction */
+  /** @deprecated No longer required; native CSS backdrop-filter blurs layers automatically. */
   backdropRef?: React.RefObject<HTMLElement | null>;
   backdropRevision?: string | number;
   positionKey?: string;
@@ -40,7 +40,7 @@ export interface ToggleSwitchProps {
  *
  * 64×28 wide capsule switch with Accents/Green (#34C759) active fill, optional
  * Accessibility On/Off glyphs (Show AX Label), and a 38×24 elongated pill knob that
- * morphs into an optical liquidglass.dev lens while pressed or active.
+ * morphs into a native CSS backdrop-filter glass lens while pressed or active.
  */
 export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   checked = FIGMA_TOGGLE_SWITCH_DEFAULTS.checked,

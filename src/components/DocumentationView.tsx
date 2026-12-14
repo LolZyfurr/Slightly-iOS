@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
 interface CodeBlockProps {
   title: string;
@@ -96,23 +96,16 @@ export function DeleteRecordButton() {
   );
 }`;
 
-const LIQUID_GLASS_BACKDROP_CODE = `import { useRef } from 'react';
-import { ActionSheet } from 'slightly-ios';
+const LIQUID_GLASS_BACKDROP_CODE = `import { ActionSheet } from 'slightly-ios';
 
 export function GlassOverMedia() {
-  const backdropRef = useRef<HTMLDivElement>(null);
-
   return (
     <div className="relative h-[520px] overflow-hidden rounded-2xl">
-      {/* 1. Reference the backdrop surface for full cross-browser RGB refraction */}
-      <div ref={backdropRef} className="absolute inset-0">
-        <img src="/hero-wallpaper.jpg" alt="" className="h-full w-full object-cover" />
-      </div>
+      {/* Native CSS backdrop-filter blurs underlying media automatically */}
+      <img src="/hero-wallpaper.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
 
-      {/* 2. Pass backdropRef to ActionSheet */}
       <div className="relative z-10 flex h-full items-center justify-center">
         <ActionSheet
-          backdropRef={backdropRef}
           title="Export Asset"
           message="Choose a target format for this design layer."
           actions={[
@@ -126,11 +119,12 @@ export function GlassOverMedia() {
   );
 }`;
 
-const CDN_SETUP_CODE = `// Option A (Recommended): Bundle src/lib/liquid-glass.js alongside src/design-system/action-sheet/
-// Zero external dependencies, works offline, full TypeScript declarations included.
+const CDN_SETUP_CODE = `// Option A: Import React components + scoped styles from slightly-ios
+import 'slightly-ios/styles.css';
+import { ActionSheet, LiquidGlassSurface } from 'slightly-ios';
 
-// Option B: Direct ESM import from https://liquidglass.dev/
-import { createGlass } from 'https://liquidglass.dev/lib/liquid-glass.js';`;
+// Option B: Auto-updating jsDelivr standalone loader
+import { loadSlightlyIOS } from 'https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/autoload.js';`;
 
 const CUSTOM_OPTICS_CODE = `<ActionSheet
   mode="dark"
@@ -207,24 +201,24 @@ const ACTION_SHEET_PROPS = [
     name: 'glass',
     type: 'Partial<FigmaGlassTokens>',
     defaultVal: 'FIGMA_GLASS_DEFAULTS',
-    description: 'Overrides for Figma Liquid Glass variables translated to liquidglass.dev optics.',
+    description: 'Overrides for Figma glass blur, saturation vibrancy, surface opacity, and specular rim lighting.',
   },
   {
     name: 'backdropRef',
     type: 'RefObject<HTMLElement | null>',
     defaultVal: 'undefined',
-    description: 'Optional background container ref enabling cross-browser optical copy refraction & RGB dispersion.',
+    description: 'Deprecated optional prop kept for backward compatibility; native CSS backdrop-filter blurs live layers automatically.',
   },
 ];
 
 const GLASS_TOKEN_PROPS = [
-  { name: 'frost', type: 'number', defaultVal: '16', description: 'Figma Liquid Glass/Frost - Medium blur diffusion radius (px).' },
-  { name: 'refraction', type: 'number', defaultVal: '0.7', description: 'Normalized refractive bend strength (0 to 1).' },
-  { name: 'depth', type: 'number', defaultVal: '30', description: 'Figma Liquid Glass/Depth - Medium and Large rim bezel thickness (px).' },
-  { name: 'dispersion', type: 'number', defaultVal: '0.2', description: 'RGB chromatic aberration separation near curved glass edges (0 to 1).' },
+  { name: 'frost', type: 'number', defaultVal: '16', description: 'Native CSS backdrop-filter blur radius (px).' },
+  { name: 'refraction', type: 'number', defaultVal: '0.7', description: 'Scales CSS backdrop saturation vibrancy (0 to 1).' },
+  { name: 'depth', type: 'number', defaultVal: '30', description: 'Inner specular rim depth spread (px).' },
+  { name: 'dispersion', type: 'number', defaultVal: '0.2', description: 'Subtle edge highlight intensity token (0 to 1).' },
   { name: 'lightAngle', type: 'number', defaultVal: '0', description: 'Directional specular highlight angle in degrees (0° to 360°).' },
   { name: 'lightIntensity', type: 'number', defaultVal: '0.25', description: 'Intensity of the specular rim highlight (0 to 1).' },
-  { name: 'splay', type: 'number', defaultVal: '0.2', description: 'Softens the optical rim slope exponent from squircle to dome (0 to 1).' },
+  { name: 'splay', type: 'number', defaultVal: '0.2', description: 'Softens inner edge glow spread (0 to 1).' },
   { name: 'surfaceOpacity', type: 'number', defaultVal: '0.7', description: 'Opacity of the Figma Fill + Shadow translucent surface tint.' },
 ];
 
@@ -239,7 +233,7 @@ export const DocumentationView: React.FC<DocumentationViewProps> = ({ onOpenModa
       <section className="space-y-5">
         <div className="space-y-2">
           <div className="text-xs font-medium text-[#5B6170]">
-            Component 01 · Figma Node 47:461 · Powered by liquidglass.dev
+            Component 01 · Figma Node 47:461 · Native CSS Blur
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-[#111318] [text-wrap:balance]">
             Action Sheet
@@ -247,18 +241,9 @@ export const DocumentationView: React.FC<DocumentationViewProps> = ({ onOpenModa
           <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
             A translucent floating sheet presenting a clear title, optional context sentence, and a
             vertical stack of full-width capsule actions. Built directly from the Slightly iOS Figma
-            specification with real-time SVG optical refraction, chromatic dispersion, and specular
-            rim highlights from{' '}
-            <a
-              href="https://liquidglass.dev/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#111318] underline decoration-[#CBD2DE] underline-offset-4 transition-colors hover:decoration-[#111318]"
-            >
-              liquidglass.dev
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            .
+            specification with hardware-accelerated native CSS{' '}
+            <code className="text-xs">backdrop-filter</code> blur, saturation vibrancy, and
+            specular rim highlights.
           </p>
         </div>
 
@@ -317,9 +302,9 @@ export const DocumentationView: React.FC<DocumentationViewProps> = ({ onOpenModa
                 </span>
                 <span>
                   <strong className="font-semibold text-[#111318]">BG / Glass Effect</strong> —
-                  Real-time <code className="text-xs">liquidglass.dev</code> SVG{' '}
-                  <code className="text-xs">feDisplacementMap</code> driven by Figma&apos;s Frost,
-                  Refraction, Depth, Dispersion, Light Angle, and Splay variables.
+                  Hardware-accelerated native CSS <code className="text-xs">backdrop-filter</code>{' '}
+                  blur &amp; saturation paired with Figma&apos;s Frost, Saturation, Depth, Light
+                  Angle, and Splay variables.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -348,11 +333,11 @@ export const DocumentationView: React.FC<DocumentationViewProps> = ({ onOpenModa
         </div>
       </section>
 
-      {/* Section 02: Installation & liquidglass.dev Setup */}
+      {/* Section 02: Installation & Native CSS Blur Setup */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-xl font-semibold tracking-tight text-[#111318]">
-            02. Installation &amp; liquidglass.dev Integration
+            02. Installation &amp; Native Blur Integration
           </h2>
           <button
             type="button"
@@ -365,32 +350,30 @@ export const DocumentationView: React.FC<DocumentationViewProps> = ({ onOpenModa
 
         <p className="text-sm leading-relaxed text-[#4B5262]">
           Copy <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 text-xs text-[#111318]">src/design-system/action-sheet/</code>{' '}
-          and <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 text-xs text-[#111318]">src/lib/liquid-glass.js</code>{' '}
-          into any React application. When <code className="text-xs">backdropRef</code> is provided,{' '}
-          <code className="text-xs">LiquidGlassSurface</code> uses{' '}
-          <code className="text-xs">liquidglass.dev</code>&apos;s optical copy mode for identical
-          refraction and RGB dispersion across Chrome, Safari, and Firefox. Without{' '}
-          <code className="text-xs">backdropRef</code>, it automatically uses Chromium{' '}
-          <code className="text-xs">backdrop-filter: url(#...)</code> with frosted glass fallback on
-          other engines.
+          and <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 text-xs text-[#111318]">src/design-system/shared/</code>{' '}
+          into any React application, or install <code className="text-xs">slightly-ios</code> directly.{' '}
+          <code className="text-xs">LiquidGlassSurface</code> uses native CSS{' '}
+          <code className="text-xs">backdrop-filter: blur(...) saturate(...)</code> paired with
+          translucent Figma fills and specular edge highlights — working reliably across Chrome,
+          Safari, Firefox, and Electron with zero DOM cloning or SVG filter overhead.
         </p>
 
         <div className="space-y-4">
-          <CodeBlock title="Engine Setup" language="ts" code={CDN_SETUP_CODE} />
+          <CodeBlock title="Package & Loader Setup" language="ts" code={CDN_SETUP_CODE} />
           <CodeBlock title="Quick Start (Modal Presentation)" language="tsx" code={QUICK_START_CODE} />
           <CodeBlock
-            title="Cross-Browser Optical Backdrop Mode"
+            title="Glass Surface Over Media"
             language="tsx"
             code={LIQUID_GLASS_BACKDROP_CODE}
           />
-          <CodeBlock title="Custom Dark Optics Override" language="tsx" code={CUSTOM_OPTICS_CODE} />
+          <CodeBlock title="Custom Dark Blur Override" language="tsx" code={CUSTOM_OPTICS_CODE} />
         </div>
       </section>
 
       {/* Section 03: API Reference Tables */}
       <section className="space-y-6">
         <h2 className="text-xl font-semibold tracking-tight text-[#111318]">
-          03. Props &amp; Optical API Reference
+          03. Props &amp; Glass Token API Reference
         </h2>
 
         <div className="space-y-3">

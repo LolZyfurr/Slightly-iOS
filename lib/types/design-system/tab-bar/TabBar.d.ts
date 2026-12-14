@@ -20,7 +20,7 @@ export interface TabBarProps<TCustomIcon = React.ReactNode> {
     onSearchClick?: () => void;
     /** Optional Liquid Glass Regular optical overrides */
     glass?: Partial<FigmaGlassTokens>;
-    /** Optional backdrop element ref for cross-browser liquidglass.dev optical copy refraction */
+    /** @deprecated No longer required; native CSS backdrop-filter blurs layers automatically. */
     backdropRef?: React.RefObject<HTMLElement | null>;
     backdropRevision?: string | number;
     positionKey?: string;
@@ -34,7 +34,7 @@ export declare const TAB_BAR_ICONS: readonly {
 /**
  * Slightly iOS Tab Bar (Figma Horizontal 50:1447 & Vertical 50:1672)
  *
- * Floating full-capsule Liquid Glass Regular navigation bar powered by liquidglass.dev,
+ * Floating full-capsule Liquid Glass Regular navigation bar using native CSS backdrop-filter,
  * featuring Accents/Blue (#0088FF) active tinting, a smooth sliding vibrant selection pill,
  * optional detached Search orb, and minimized scroll-compact mode.
  */

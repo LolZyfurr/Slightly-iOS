@@ -66,8 +66,8 @@ const SCROLLABLE_MODULES = [
   },
   {
     name: 'Liquid Glass Vibrancy',
-    channel: 'liquidglass.dev',
-    detail: 'Optional optical glass shell for floating inspector palettes, HUDs, and translucent Electron panels.',
+    channel: 'backdrop-filter',
+    detail: 'Hardware-accelerated native CSS glass blur shell for translucent desktop panels and HUDs.',
   },
   {
     name: 'Keyboard & Focus Safety',

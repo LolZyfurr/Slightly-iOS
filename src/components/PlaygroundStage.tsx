@@ -173,13 +173,13 @@ export const PlaygroundStage: React.FC<PlaygroundStageProps> = ({
         </div>
       </div>
 
-      {/* Live Optical Refraction Canvas */}
+      {/* Live Native Glass Blur Canvas */}
       <div
         ref={stageRef}
         data-testid="playground-stage"
         className="relative flex min-h-[430px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E4E7EE] bg-white sm:min-h-[470px]"
       >
-        {/* Optical Backdrop Layer referenced by liquidglass.dev */}
+        {/* Backdrop Layer behind native CSS backdrop-filter blur */}
         <div ref={backdropRef} className="absolute inset-0">
           <StageBackdropLayer backdrop={backdrop} />
         </div>
@@ -217,9 +217,9 @@ export const PlaygroundStage: React.FC<PlaygroundStageProps> = ({
         <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 sm:inset-x-4">
           <div className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-white/85 px-2.5 py-1 text-xs font-medium text-[#3B404E] backdrop-blur-md">
             <Move className="h-3.5 w-3.5 shrink-0 text-[#5B6170]" aria-hidden="true" />
-            <span className="truncate sm:hidden">Drag sheet to inspect refraction</span>
+            <span className="truncate sm:hidden">Drag sheet to inspect glass blur</span>
             <span className="hidden sm:inline">
-              Drag sheet across backdrop to inspect liquidglass.dev refraction
+              Drag sheet across backdrop to inspect native CSS glass blur
             </span>
           </div>
 

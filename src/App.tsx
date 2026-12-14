@@ -1372,16 +1372,9 @@ export default function App() {
           <div className="mt-6 hidden border-t border-[#ECEEF2] pt-5 md:block">
             <div className="text-xs font-semibold text-[#5B6170]">Glass Engine</div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#5B6170]">
-              Refraction, frost, and chromatic dispersion powered by{' '}
-              <a
-                href="https://liquidglass.dev/"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-[#111318] underline decoration-[#CBD2DE] underline-offset-2 hover:decoration-[#111318]"
-              >
-                liquidglass.dev
-              </a>
-              .
+              Hardware-accelerated native CSS{' '}
+              <code className="font-mono text-[11px] text-[#111318]">backdrop-filter</code> blur,
+              vibrancy, and specular rim highlights.
             </p>
           </div>
         </aside>
@@ -1399,7 +1392,7 @@ export default function App() {
                         Action Sheet
                       </h1>
                       <p className="mt-1 text-sm text-[#5B6170]">
-                        Slightly iOS Figma 47:461 · SF Pro 17/22 · Real-time liquidglass.dev refraction
+                        Slightly iOS Figma 47:461 · SF Pro 17/22 · Native CSS backdrop-filter blur
                       </p>
                     </div>
                     <div className="font-mono text-xs text-[#5B6170] tabular-nums">
@@ -1451,7 +1444,7 @@ export default function App() {
                         Context Menu
                       </h1>
                       <p className="mt-1 text-sm text-[#5B6170]">
-                        Slightly iOS Figma 52:2319 · SF Pro 17/20 · Real-time liquidglass.dev refraction
+                        Slightly iOS Figma 52:2319 · SF Pro 17/20 · Native CSS backdrop-filter blur
                       </p>
                     </div>
                     <div className="font-mono text-xs text-[#5B6170] tabular-nums">
@@ -1507,7 +1500,7 @@ export default function App() {
                     <div>
                       <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Slider</h1>
                       <p className="mt-1 text-sm text-[#5B6170]">
-                        Slightly iOS Figma 50:1372 · 400×52 · 38×24 capsule knob with liquidglass.dev active lens
+                        Slightly iOS Figma 50:1372 · 400×52 · 38×24 capsule knob with native glass blur lens
                       </p>
                     </div>
                     <div className="font-mono text-xs text-[#5B6170] tabular-nums">
@@ -1552,7 +1545,7 @@ export default function App() {
                         Toggle Switch
                       </h1>
                       <p className="mt-1 text-sm text-[#5B6170]">
-                        Slightly iOS Figma 50:1442 · 64×28 · Accents/Green #34C759 with liquidglass.dev active lens
+                        Slightly iOS Figma 50:1442 · 64×28 · Accents/Green #34C759 with native glass blur lens
                       </p>
                     </div>
                     <div className="font-mono text-xs text-[#5B6170] tabular-nums">
@@ -1765,7 +1758,7 @@ export default function App() {
                       <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Window</h1>
                       <p className="mt-1 text-sm text-[#5B6170]">
                         Slightly iOS Figma 56:5129 (&ldquo;Windows - Composed&rdquo;) · 840×400 ·
-                        Electron-ready desktop frame &amp; liquidglass.dev shell
+                        Electron-ready desktop frame &amp; native blur shell
                       </p>
                     </div>
                     <div className="font-mono text-xs text-[#5B6170] tabular-nums">

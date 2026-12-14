@@ -89,7 +89,7 @@ export const ToggleSwitchTokensSpecView: React.FC<ToggleSwitchTokensSpecViewProp
         <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
           Every Figma token bound to the Slightly iOS Toggle Switch component, from{' '}
           <code className="text-xs">Accents/Green</code> and capsule geometry to Accessibility AX
-          indicators and active <code className="text-xs">liquidglass.dev</code> refraction.
+          indicators and active <code className="text-xs">backdrop-filter</code> glass lens tokens.
         </p>
       </div>
 

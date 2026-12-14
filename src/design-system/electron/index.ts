@@ -19,8 +19,18 @@ export const SLIGHTLY_IPC_CHANNELS = Object.freeze({
   MINIMIZE: 'slightly-ios:window-minimize',
   TOGGLE_MAXIMIZE: 'slightly-ios:window-toggle-maximize',
   IS_MAXIMIZED: 'slightly-ios:window-is-maximized',
+  IS_FULLSCREEN: 'slightly-ios:window-is-fullscreen',
+  TOGGLE_FULLSCREEN: 'slightly-ios:window-toggle-fullscreen',
   GET_STATE: 'slightly-ios:window-get-state',
+  STATE_CHANGE: 'slightly-ios:window-state-change',
 } as const);
+
+export interface SlightlyWindowState {
+  maximized: boolean;
+  minimized: boolean;
+  fullScreen: boolean;
+  focused: boolean;
+}
 
 export interface SlightlyElectronWindowOptions {
   width?: number;
@@ -33,20 +43,25 @@ export interface SlightlyElectronWindowOptions {
   surface?: WindowSurface;
   /**
    * Enable native `BrowserWindow` alpha transparency (`transparent: true` + `backgroundColor: '#00000000'`).
-   * Defaults to `true` when `surface === 'glass'`. Set to `true` even with `surface: 'solid'` if your
-   * `<Window>` uses rounded corners (`cornerRadius > 0`) or outer shadow padding inside Electron.
+   * Keep `false` (default for `surface: 'solid'`) on standard Windows/macOS/Linux windows so the OS
+   * renders crisp outside drop shadows (`hasShadow: true`), Snap layouts, and clean fullscreen transitions.
+   * Defaults to `true` only when `surface === 'glass'`.
    */
   transparent?: boolean;
   /**
-   * Native OS drop shadow (`hasShadow`). On Windows/Linux, defaults to `false` when `transparent` is `true`
-   * so DWM does not render a rectangular border/shadow box around custom rounded or transparent windows.
+   * Native OS drop shadow (`hasShadow`). Enabled by default (`true`) on all opaque windows (and macOS glass)
+   * so Windows and macOS render shadows outside the window bounds with zero CSS clipping.
    */
   hasShadow?: boolean;
   /**
-   * Windows/Linux `thickFrame` flag. Pass `false` on Windows when rendering a frameless transparent window
-   * to remove the 1px DWM border around the `BrowserWindow` bounds.
+   * Windows/Linux `thickFrame` flag. Defaults to `true` on solid Windows builds for native DWM shadows,
+   * Snap layouts, and smooth edge resizing; defaults to `false` when `transparent: true` on `win32`.
    */
   thickFrame?: boolean;
+  /** Allow native OS fullscreen transitions (default: `true`). */
+  fullscreenable?: boolean;
+  /** Hide the legacy Chromium menu bar cleanly on Windows/Linux (default: `true`). */
+  autoHideMenuBar?: boolean;
   /** Native macOS rounded corners option (default: `true`). */
   roundedCorners?: boolean;
   preload?: string;
@@ -66,15 +81,34 @@ export interface SlightlyElectronWindowOptions {
 }
 
 /**
+ * Recommended root CSS for Electron renderers so `<Window>` fills 100% of the BrowserWindow
+ * viewport in normal, maximized, and fullscreen modes with zero empty space or scrollbars.
+ */
+export const SLIGHTLY_ELECTRON_HOST_CSS = `html, body, #root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}`;
+
+export function getSlightlyElectronHostCss(): string {
+  return SLIGHTLY_ELECTRON_HOST_CSS;
+}
+
+/**
  * Required root CSS when running a transparent frameless `<Window>` inside Electron.
- * Prevents the browser's `html`, `body`, or `#root` background from painting an opaque rectangle
- * behind the rounded `<Window>` shell.
+ * Ensures the host document fills 100% of the viewport cleanly while painting zero opaque background
+ * behind rounded corners or floating panels.
  */
 export const SLIGHTLY_TRANSPARENT_HOST_CSS = `html, body, #root {
+  width: 100%;
+  height: 100%;
   background: transparent !important;
   background-color: transparent !important;
   margin: 0;
   padding: 0;
+  overflow: hidden;
 }`;
 
 export function getSlightlyTransparentHostCss(): string {
@@ -88,7 +122,15 @@ export interface ElectronBrowserWindowLike {
   unmaximize(): void;
   isMaximized(): boolean;
   isMinimized?(): boolean;
+  isFullScreen?(): boolean;
+  setFullScreen?(flag: boolean): void;
   isFocused?(): boolean;
+  webContents?: {
+    send(channel: string, ...args: unknown[]): void;
+    isDestroyed?(): boolean;
+  };
+  on?(event: string, listener: (...args: unknown[]) => void): unknown;
+  removeListener?(event: string, listener: (...args: unknown[]) => void): unknown;
 }
 
 export interface ElectronIpcMainLike {
@@ -104,6 +146,8 @@ export interface ElectronIpcMainLike {
 export interface ElectronIpcRendererLike {
   send(channel: string, ...args: unknown[]): void;
   invoke?(channel: string, ...args: unknown[]): Promise<unknown>;
+  on?(channel: string, listener: (_event: unknown, ...args: unknown[]) => void): unknown;
+  removeListener?(channel: string, listener: (...args: unknown[]) => void): unknown;
 }
 
 export interface ElectronContextBridgeLike {
@@ -114,11 +158,60 @@ export interface SlightlyWindowBridge {
   close: () => void;
   minimize: () => void;
   toggleMaximize: () => void;
+  toggleFullscreen: () => void;
   isMaximized: () => Promise<boolean>;
+  isFullScreen: () => Promise<boolean>;
+  getState: () => Promise<SlightlyWindowState>;
+  onStateChange: (callback: (state: SlightlyWindowState) => void) => () => void;
+}
+
+function readWindowState(win: ElectronBrowserWindowLike | null | undefined): SlightlyWindowState {
+  return {
+    maximized: Boolean(win?.isMaximized?.()),
+    minimized: Boolean(win?.isMinimized?.()),
+    fullScreen: Boolean(win?.isFullScreen?.()),
+    focused: win?.isFocused ? Boolean(win.isFocused()) : true,
+  };
 }
 
 /**
- * Generates Electron `BrowserWindow` options matched to Slightly iOS Window geometry (840×400 default).
+ * Subscribes to native Electron `BrowserWindow` maximize, minimize, fullscreen, and focus lifecycle
+ * events and forwards live `SlightlyWindowState` updates to the renderer so `<Window>` automatically
+ * strips corner radius and stretches edge-to-edge in maximized and fullscreen states.
+ */
+export function attachSlightlyWindowEvents(win: ElectronBrowserWindowLike): () => void {
+  if (typeof win.on !== 'function') return () => {};
+
+  const emitState = () => {
+    if (win.webContents?.isDestroyed?.()) return;
+    win.webContents?.send(SLIGHTLY_IPC_CHANNELS.STATE_CHANGE, readWindowState(win));
+  };
+
+  const events = [
+    'maximize',
+    'unmaximize',
+    'minimize',
+    'restore',
+    'enter-full-screen',
+    'leave-full-screen',
+    'focus',
+    'blur',
+  ] as const;
+
+  for (const ev of events) {
+    win.on(ev, emitState);
+  }
+
+  return () => {
+    for (const ev of events) {
+      win.removeListener?.(ev, emitState);
+    }
+  };
+}
+
+/**
+ * Generates Electron `BrowserWindow` options matched to Slightly iOS Window geometry.
+ * Uses native OS shadows (`hasShadow: true`) by default on solid windows so shadows never clip at the window border.
  */
 export function createSlightlyWindowOptions(
   options: SlightlyElectronWindowOptions = {}
@@ -135,6 +228,8 @@ export function createSlightlyWindowOptions(
     transparent,
     hasShadow,
     thickFrame,
+    fullscreenable = true,
+    autoHideMenuBar = true,
     roundedCorners = true,
     preload,
     macVibrancy = 'under-window',
@@ -145,13 +240,17 @@ export function createSlightlyWindowOptions(
   const isGlass = surface === 'glass';
   const isTransparent = transparent ?? isGlass;
   const isMac = platform === 'darwin';
+  const isWin = platform === 'win32';
   const palette = FIGMA_WINDOW_COLORS[mode];
+
+  // Solid windows use native OS outside drop shadows (`hasShadow: true`);
+  // transparent windows on Windows/Linux disable DWM shadow to avoid rectangular frame artifacts.
   const resolvedHasShadow = hasShadow ?? (isTransparent && !isMac ? false : true);
   const resolvedThickFrame =
     thickFrame !== undefined
       ? thickFrame
-      : isTransparent && platform === 'win32'
-        ? false
+      : isWin
+        ? !isTransparent
         : undefined;
 
   const base: Record<string, unknown> = {
@@ -163,6 +262,8 @@ export function createSlightlyWindowOptions(
     ...(maxHeight !== undefined ? { maxHeight } : {}),
     frame: false,
     resizable,
+    fullscreenable,
+    autoHideMenuBar,
     transparent: isTransparent,
     hasShadow: resolvedHasShadow,
     ...(resolvedThickFrame !== undefined ? { thickFrame: resolvedThickFrame } : {}),
@@ -187,7 +288,7 @@ export function createSlightlyWindowOptions(
 }
 
 /**
- * Registers IPC handlers in Electron Main Process for `<Window>` traffic light controls.
+ * Registers IPC handlers in Electron Main Process for `<Window>` traffic light controls and state queries.
  * Returns a cleanup function that removes registered listeners/handlers.
  */
 export function registerSlightlyWindowIpc(
@@ -203,25 +304,34 @@ export function registerSlightlyWindowIpc(
   const onToggleMaximize = (event: { sender?: unknown }) => {
     const win = resolveWindow(event);
     if (!win) return;
-    if (win.isMaximized()) win.unmaximize();
-    else win.maximize();
+    if (win.isFullScreen?.()) {
+      win.setFullScreen?.(false);
+    } else if (win.isMaximized()) {
+      win.unmaximize();
+    } else {
+      win.maximize();
+    }
+  };
+  const onToggleFullscreen = (event: { sender?: unknown }) => {
+    const win = resolveWindow(event);
+    if (!win || typeof win.setFullScreen !== 'function') return;
+    win.setFullScreen(!Boolean(win.isFullScreen?.()));
   };
 
   ipcMain.on(SLIGHTLY_IPC_CHANNELS.CLOSE, onClose);
   ipcMain.on(SLIGHTLY_IPC_CHANNELS.MINIMIZE, onMinimize);
   ipcMain.on(SLIGHTLY_IPC_CHANNELS.TOGGLE_MAXIMIZE, onToggleMaximize);
+  ipcMain.on(SLIGHTLY_IPC_CHANNELS.TOGGLE_FULLSCREEN, onToggleFullscreen);
 
   if (typeof ipcMain.handle === 'function') {
     ipcMain.handle(SLIGHTLY_IPC_CHANNELS.IS_MAXIMIZED, (event) => {
       return Boolean(resolveWindow(event)?.isMaximized());
     });
+    ipcMain.handle(SLIGHTLY_IPC_CHANNELS.IS_FULLSCREEN, (event) => {
+      return Boolean(resolveWindow(event)?.isFullScreen?.());
+    });
     ipcMain.handle(SLIGHTLY_IPC_CHANNELS.GET_STATE, (event) => {
-      const win = resolveWindow(event);
-      return {
-        maximized: Boolean(win?.isMaximized()),
-        minimized: Boolean(win?.isMinimized?.()),
-        focused: win?.isFocused ? Boolean(win.isFocused()) : true,
-      };
+      return readWindowState(resolveWindow(event));
     });
   }
 
@@ -229,7 +339,9 @@ export function registerSlightlyWindowIpc(
     ipcMain.removeAllListeners?.(SLIGHTLY_IPC_CHANNELS.CLOSE);
     ipcMain.removeAllListeners?.(SLIGHTLY_IPC_CHANNELS.MINIMIZE);
     ipcMain.removeAllListeners?.(SLIGHTLY_IPC_CHANNELS.TOGGLE_MAXIMIZE);
+    ipcMain.removeAllListeners?.(SLIGHTLY_IPC_CHANNELS.TOGGLE_FULLSCREEN);
     ipcMain.removeHandler?.(SLIGHTLY_IPC_CHANNELS.IS_MAXIMIZED);
+    ipcMain.removeHandler?.(SLIGHTLY_IPC_CHANNELS.IS_FULLSCREEN);
     ipcMain.removeHandler?.(SLIGHTLY_IPC_CHANNELS.GET_STATE);
   };
 }
@@ -244,11 +356,50 @@ export function createSlightlyPreloadBridge(
     close: () => ipcRenderer.send(SLIGHTLY_IPC_CHANNELS.CLOSE),
     minimize: () => ipcRenderer.send(SLIGHTLY_IPC_CHANNELS.MINIMIZE),
     toggleMaximize: () => ipcRenderer.send(SLIGHTLY_IPC_CHANNELS.TOGGLE_MAXIMIZE),
+    toggleFullscreen: () => ipcRenderer.send(SLIGHTLY_IPC_CHANNELS.TOGGLE_FULLSCREEN),
     isMaximized: async () => {
       if (typeof ipcRenderer.invoke === 'function') {
         return Boolean(await ipcRenderer.invoke(SLIGHTLY_IPC_CHANNELS.IS_MAXIMIZED));
       }
       return false;
+    },
+    isFullScreen: async () => {
+      if (typeof ipcRenderer.invoke === 'function') {
+        return Boolean(await ipcRenderer.invoke(SLIGHTLY_IPC_CHANNELS.IS_FULLSCREEN));
+      }
+      return false;
+    },
+    getState: async () => {
+      if (typeof ipcRenderer.invoke === 'function') {
+        const res = (await ipcRenderer.invoke(SLIGHTLY_IPC_CHANNELS.GET_STATE)) as
+          | Partial<SlightlyWindowState>
+          | undefined;
+        return {
+          maximized: Boolean(res?.maximized),
+          minimized: Boolean(res?.minimized),
+          fullScreen: Boolean(res?.fullScreen),
+          focused: res?.focused ?? true,
+        };
+      }
+      return { maximized: false, minimized: false, fullScreen: false, focused: true };
+    },
+    onStateChange: (callback) => {
+      if (typeof ipcRenderer.on !== 'function') return () => {};
+      const handler = (_event: unknown, nextState: unknown) => {
+        if (nextState && typeof nextState === 'object') {
+          const s = nextState as Partial<SlightlyWindowState>;
+          callback({
+            maximized: Boolean(s.maximized),
+            minimized: Boolean(s.minimized),
+            fullScreen: Boolean(s.fullScreen),
+            focused: s.focused ?? true,
+          });
+        }
+      };
+      ipcRenderer.on(SLIGHTLY_IPC_CHANNELS.STATE_CHANGE, handler);
+      return () => {
+        ipcRenderer.removeListener?.(SLIGHTLY_IPC_CHANNELS.STATE_CHANGE, handler);
+      };
     },
   };
 }
@@ -269,11 +420,13 @@ export function exposeSlightlyWindowBridge(
 }
 
 /**
- * Renderer helper: returns `{ onClose, onMinimize, onZoom, electronDragRegion }` wired to
- * `window.slightlyIOS` or `window.electronAPI` when running inside Electron (safe no-ops in web/SSR).
+ * Renderer helper: returns `{ onClose, onMinimize, onZoom, electronDragRegion, fitElectronViewport, showOuterShadow }`
+ * wired to `window.slightlyIOS` or `window.electronAPI` when running inside Electron (safe no-ops in web/SSR).
  */
 export function getSlightlyWindowHandlers(fallback?: Partial<SlightlyWindowBridge>): {
   electronDragRegion: boolean;
+  fitElectronViewport: boolean;
+  showOuterShadow: boolean;
   onClose: () => void;
   onMinimize: () => void;
   onZoom: () => void;
@@ -289,6 +442,8 @@ export function getSlightlyWindowHandlers(fallback?: Partial<SlightlyWindowBridg
 
   return {
     electronDragRegion: true,
+    fitElectronViewport: true,
+    showOuterShadow: false,
     onClose: () => {
       const api = getBridge();
       if (api?.close) api.close();

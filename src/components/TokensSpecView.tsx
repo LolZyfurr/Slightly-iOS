@@ -86,7 +86,7 @@ export const TokensSpecView: React.FC<TokensSpecViewProps> = ({ config }) => {
         </h1>
         <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
           Every Figma variable bound to the Action Sheet component mapped directly to React props,
-          CSS custom properties, and <code className="text-xs">liquidglass.dev</code> optical
+          CSS custom properties, and native <code className="text-xs">backdrop-filter</code> glass
           parameters.
         </p>
       </div>

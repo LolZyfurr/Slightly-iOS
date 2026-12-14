@@ -2,9 +2,10 @@
 name: slightly-ios
 description: >-
   Build consistent Apple Liquid Glass UIs using the Slightly iOS Design System
-  across Standalone Web (jsDelivr), Node.js, and Electron. Enforces live
-  auto-sync with the Slightly iOS GitHub repository so every app—old and new—uses
-  the exact latest components, tokens, and optical refraction engine.
+  and Apple Human Interface Guidelines (HIG) across Standalone Web (jsDelivr),
+  Node.js, and Electron. Enforces live auto-sync with Slightly-iOS, native CSS
+  backdrop-filter glass surfaces, and strict anti-override rules so component
+  styling never drifts across apps.
 ---
 
 # Slightly iOS — AI Agent Build Skill
@@ -12,7 +13,21 @@ description: >-
 > **Source Repository:** `https://github.com/LolZyfurr/Slightly-iOS`  
 > **Live Manifest:** `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/lib/manifest.json`  
 > **Live Skill:** `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md`  
-> **Component API Reference:** [`references/components.md`](references/components.md)
+> **Component API Reference:** [`references/components.md`](references/components.md)  
+> **Apple HIG Layout Guide:** [`references/hig-layouts.md`](references/hig-layouts.md)
+
+---
+
+## 0. Immutable Design System Contract (Prevent Style Drift)
+
+**CRITICAL RULE — NEVER MODIFY OR OVERRIDE SLIGHTLY iOS STYLING IN A CONSUMER APP:**
+1. **Do NOT wrap Slightly iOS controls in custom ad-hoc borders, boxes, dark cards, or CSS overrides** (for example, do not target `[data-testid^="slightly-ios-"]` or add `!important` Tailwind classes to change component radii, knobs, tracks, backgrounds, or shadows).
+2. **Do NOT copy-paste or fork component source code locally** and tweak styling inline — any local edit breaks consistency and gets overwritten on sync.
+3. **Always configure via official component props and Figma `--si-color-*` tokens**:
+   - Colors/Surfaces: use `mode="light" | "dark"`, `accent`, `surface`, `buttonStyle`, and CSS variables from `generateColorSchemeCssVariables()` (`--si-color-bg-grouped-primary`, `--si-color-bg-grouped-secondary`, `--si-color-separators-non-opaque`, `--si-color-accents-blue`, etc.).
+   - Icons & Labels: pass `customIcon` (SVG/ReactNode/text) on `Button` / `TabBar` rather than rebuilding custom button shells.
+   - Layouts: compose containers around Slightly iOS components using the Apple HIG patterns in [`references/hig-layouts.md`](references/hig-layouts.md) (Grouped Inset lists with hairline dividers — never box-in-a-box outlines around sliders or toggles).
+4. **If an underlying component has a bug (e.g. shadow clipping, blur artifact, window sizing), fix it upstream in `Slightly-iOS`**, rebuild `lib/` (`npm run build:lib`), and pull the update in the consumer app (`npx slightly-ios update`).
 
 ---
 
@@ -23,7 +38,7 @@ To guarantee consistency across **all apps (old and new)**, never rely solely on
 1. **Fetch the live manifest & skill from GitHub `main`** before generating or modifying Slightly iOS UI:
    - Read `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/lib/manifest.json`
    - Compare its `version`, `contentHash`, and `components` list against your local `skills/slightly-ios/manifest.json` (or `node_modules/slightly-ios/lib/manifest.json`).
-   - If the remote `main` copy is newer or local files are missing, fetch and follow `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md` and `references/components.md`.
+   - If the remote `main` copy is newer or local files are missing, fetch and follow `https://raw.githubusercontent.com/LolZyfurr/Slightly-iOS/main/skills/slightly-ios/SKILL.md`, `references/components.md`, and `references/hig-layouts.md`.
 2. **If you have shell access in the target project**:
    - Refresh both the package and local skill files automatically:
      ```bash
@@ -104,6 +119,7 @@ npm install github:LolZyfurr/Slightly-iOS#main
     FIGMA_WINDOW_DEFAULTS,
     generateWindowCssTokens,
     generateActionSheetCssTokens,
+    generateColorSchemeCssVariables,
   } from 'slightly-ios/tokens';
   ```
 
@@ -113,21 +129,25 @@ npm install github:LolZyfurr/Slightly-iOS#main
 ```ts
 import path from 'node:path';
 import { app, BrowserWindow, ipcMain } from 'electron';
-import { createSlightlyWindowOptions, registerSlightlyWindowIpc } from 'slightly-ios/electron';
+import {
+  attachSlightlyWindowEvents,
+  createSlightlyWindowOptions,
+  registerSlightlyWindowIpc,
+} from 'slightly-ios/electron';
 
 app.whenReady().then(() => {
   const win = new BrowserWindow(
     createSlightlyWindowOptions({
-      width: 840,
-      height: 400,
+      width: 1120,
+      height: 720,
       mode: 'dark',
-      surface: 'glass',   // sets transparent: true, backgroundColor: '#00000000'
-      transparent: true,  // pass explicitly even with surface: 'solid' if rounded corners show desktop
-      thickFrame: false,  // removes the 1px Windows DWM border on transparent frameless windows
+      surface: 'solid',   // uses native OS outer shadow (hasShadow: true) with zero CSS clipping
       preload: path.join(__dirname, 'preload.js'),
     })
   );
 
+  // Syncs maximize & fullscreen events to <Window> so fullscreen always fills 100vw × 100vh with 0px radius
+  attachSlightlyWindowEvents(win);
   registerSlightlyWindowIpc(ipcMain, (event) =>
     BrowserWindow.fromWebContents(event.sender)
   );
@@ -142,14 +162,15 @@ import { exposeSlightlyWindowBridge } from 'slightly-ios/electron';
 exposeSlightlyWindowBridge(contextBridge, ipcRenderer);
 ```
 
-**3. Root CSS (`index.css` — Required for Transparent Windows):**
+**3. Root CSS (`index.css` — Required so Electron fills 100% cleanly in normal, maximize & fullscreen):**
 ```css
-/* Or inject SLIGHTLY_TRANSPARENT_HOST_CSS from 'slightly-ios/electron' */
+/* Or inject SLIGHTLY_ELECTRON_HOST_CSS from 'slightly-ios/electron' */
 html, body, #root {
-  background: transparent !important;
-  background-color: transparent !important;
+  width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
+  overflow: hidden;
 }
 ```
 
@@ -165,10 +186,7 @@ export function App() {
       title="My App"
       mode="dark"
       windowType="sidebar"
-      surface="glass"
-      width="100%"
-      height="100%"
-      showOuterShadow={false}
+      surface="solid"
       {...getSlightlyWindowHandlers()}
     >
       <div>Desktop workspace content</div>
@@ -177,19 +195,20 @@ export function App() {
 }
 ```
 
-> **Preventing Black / Hairline Borders Around Transparent Electron Windows:**
-> - **Opaque root CSS**: Never leave a dark `background-color` on `html`, `body`, or `#root` when using rounded `<Window>` corners (`cornerRadius > 0`) or outer wrapper padding.
-> - **Windows DWM artifacts**: Always pair `transparent: true` with `backgroundColor: '#00000000'`, `hasShadow: false`, and `thickFrame: false` (all handled by `createSlightlyWindowOptions({ transparent: true })` on `win32`). Note that Electron `vibrancy` only blurs the OS desktop on macOS; on Windows/Linux, `backdrop-filter` / `LiquidGlassSurface` refracts DOM content inside the window only.
-> - **Flush vs. floating**: Use `width="100%" height="100%" showOuterShadow={false}` with zero wrapper padding when `<Window>` fills the `BrowserWindow` bounds, or size the `BrowserWindow` larger with `padding: 24px` around `<Window>` if you want the CSS drop shadow visible over a transparent background.
+> **Electron Window Shadows, Fullscreen & Borders — Critical Rules:**
+> - **Standard Desktop Windows (`surface="solid"`, `transparent: false`):** Use native OS shadows (`hasShadow: true`) built into Windows 11 and macOS. `<Window>` automatically detects Electron (`fitElectronViewport`), disables its CSS `boxShadow` (`showOuterShadow={false}`) so shadows never clip at the `BrowserWindow` edge, stretches to `100% × 100%`, and strips `cornerRadius` to `0px` at `100vw × 100vh` when maximized or fullscreened.
+> - **Transparent Floating HUDs Only (`transparent: true`):** Only enable `transparent: true` when you specifically need a non-rectangular floating HUD over desktop wallpaper, paired with `SLIGHTLY_TRANSPARENT_HOST_CSS` (`background: transparent !important`). Note that `transparent: true` disables Windows DWM shadows (`hasShadow: false`, `thickFrame: false`) to avoid 1px frame artifacts.
+> - **Never wrap `<Window>` in an outer padded `div`** in an Electron main window — outer padding leaves empty space around `<Window>` in normal and fullscreen modes.
 
 ---
 
-## 3. UI Composition Rules for Slightly iOS
+## 3. Apple HIG & UI Composition Rules
 
-1. **Always import `slightly-ios/styles.css`** (or load `lib/slightly-ios.css` via jsDelivr) in every web/Electron renderer app so Tailwind utilities, `.font-sf-pro`, scoped `box-sizing`, and `@keyframes siSheetIn` resolve properly.
-2. **Use `backdropRef` for cross-browser Liquid Glass optics**: When placing `ActionSheet`, `ContextMenu`, `TabBar`, `Slider`, `ToggleSwitch`, `SegmentedControl` (`surface="glass"`), `Window` (`surface="glass"`), or `LiquidGlassSurface` over rich wallpaper or scrollable artwork, pass a `backdropRef` pointing to the underlying backdrop container and a `backdropRevision` key when the backdrop theme changes. This enables full SVG chromatic dispersion and rim refraction across Chrome, Safari, and Firefox.
-3. **Stick to Figma-faithful props & defaults**: Never hand-code duplicate iOS glass CSS or custom dark pill outlines when a Slightly iOS component (`Button` `glass` / `bordered` / `bordered-prominent`, `PopupButton` `glass` / `content-area`, `SegmentedControl` `standard` / `glass`) or token helper (`FIGMA_*_DEFAULTS`, `generate*CssTokens`) already provides it.
-4. **Use Grouped Inset Hierarchy instead of Nested Box Borders**: Build sections with `Backgrounds - Grouped` (`--si-color-bg-grouped-secondary` `#FFFFFF` light / `#1C1C1E` dark) and separate stacked rows with hairline `0.5px`–`1px` `Separators` (`--si-color-separators-non-opaque`) rather than wrapping every `Slider` or `ToggleSwitch` in its own bordered rectangle.
-5. **Keep Row Control Alignment Consistent**: Keep row labels left-aligned and trailing interactive controls (`ToggleSwitch`, `PopupButton`, `Slider` value readouts) right-aligned consistently across every section.
-6. **Use `<Typography>` for all iOS text hierarchy**: Choose from the 10 calibrated SF Pro scales (`large-title`, `title-1`..`title-3`, `headline`, `body`, `callout`, `subheadline`, `footnote`, `caption-1`, `caption-2`) and semantic colors (`primary`, `secondary`, `tertiary`, `accent`, `destructive`).
-7. **Preserve accessibility & reduced motion**: Provide meaningful `ariaLabel` props on `Slider`, `ToggleSwitch`, `TabBar`, and `SegmentedControl`, and never override `prefers-reduced-motion`.
+1. **Always import `slightly-ios/styles.css`** (or load `lib/slightly-ios.css` via jsDelivr) in every web/Electron renderer app so Tailwind utilities, `.font-sf-pro`, `--si-color-*` tokens, scoped `box-sizing`, and animations resolve cleanly.
+2. **Native CSS `backdrop-filter` Glass Surfaces:** `LiquidGlassSurface` uses hardware-accelerated native CSS `backdrop-filter: blur(...) saturate(...)` with translucent Figma fills and directional specular rim highlights (zero external engines or SVG displacement). Simply mount `ActionSheet`, `ContextMenu`, `TabBar`, `Popover`, `Alert`, or `LiquidGlassSurface` over content—no `backdropRef` wiring is needed anymore.
+3. **Follow Apple HIG Layouts ([`references/hig-layouts.md`](references/hig-layouts.md)):**
+   - **Grouped Inset Hierarchy (Zero Box-in-Box Borders):** Build sections with `--si-color-bg-grouped-secondary` (`#FFFFFF` light / `#1C1C1E` dark) over `--si-color-bg-grouped-primary` and separate rows with `0.5px` `--si-color-separators-non-opaque` hairlines rather than wrapping every `Slider`, `ToggleSwitch`, or `SegmentedControl` in its own bordered rectangle.
+   - **Material Hierarchy:** Keep scrolling workspace cards opaque (`solid` / grouped surface); reserve `LiquidGlassSurface` (`glass`) for floating navigation, sheets, popovers, alerts, and overlays above content.
+   - **Consistent Control Alignment:** Keep labels left-aligned (`Typography` `body`) and trailing controls (`ToggleSwitch`, `PopupButton`, numeric readouts with `tabularNums`) right-aligned across every section, with `min-h-[44px]` hit targets.
+4. **Use `<Typography>` for all iOS text hierarchy**: Choose from the 10 calibrated SF Pro scales (`large-title`, `title-1`..`title-3`, `headline`, `body`, `callout`, `subheadline`, `footnote`, `caption-1`, `caption-2`) and semantic colors (`primary`, `secondary`, `tertiary`, `accent`, `destructive`).
+5. **Preserve accessibility & reduced motion**: Provide meaningful `ariaLabel` props on `Slider`, `ToggleSwitch`, `TabBar`, `SegmentedControl`, and `TextField`, and never override `prefers-reduced-motion`.

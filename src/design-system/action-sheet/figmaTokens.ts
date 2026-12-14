@@ -1,6 +1,16 @@
-import type { LiquidGlassParams } from '../../lib/liquid-glass';
+import {
+  FIGMA_GLASS_DEFAULTS,
+  mapFigmaGlassToLiquidGlass,
+  mapFigmaGlassToNativeBlur,
+  type FigmaGlassTokens,
+  type NativeGlassBlurParams,
+  type SlightlySurfaceMode,
+} from '../shared/glassTokens';
 
-export type ActionSheetMode = 'light' | 'dark';
+export { FIGMA_GLASS_DEFAULTS, mapFigmaGlassToLiquidGlass, mapFigmaGlassToNativeBlur };
+export type { FigmaGlassTokens, NativeGlassBlurParams };
+
+export type ActionSheetMode = SlightlySurfaceMode;
 export type ActionSheetActionRole = 'none' | 'destructive';
 
 export interface ActionSheetAction {
@@ -8,25 +18,6 @@ export interface ActionSheetAction {
   label: string;
   role: ActionSheetActionRole;
   disabled?: boolean;
-}
-
-export interface FigmaGlassTokens {
-  /** Liquid Glass/Frost - Medium (Figma blur radius, default 16) */
-  frost: number;
-  /** Liquid Glass/Refraction (0..1, default 0.7) */
-  refraction: number;
-  /** Liquid Glass/Depth - Medium and Large (px, default 30) */
-  depth: number;
-  /** Liquid Glass/Dispersion (0..1 chromatic aberration, default 0.2) */
-  dispersion: number;
-  /** Liquid Glass/Light Angle (degrees, default 0) */
-  lightAngle: number;
-  /** Glass lightIntensity (0..1 specular intensity, default 0.25) */
-  lightIntensity: number;
-  /** Liquid Glass/Splay - Medium and Large (0..1 rim curvature spread, default 0.2) */
-  splay: number;
-  /** Fill + Shadow primary surface fill opacity (0..1, Figma Light default 0.7) */
-  surfaceOpacity: number;
 }
 
 export interface ActionSheetConfig {
@@ -39,20 +30,6 @@ export interface ActionSheetConfig {
   actions: ActionSheetAction[];
   glass: FigmaGlassTokens;
 }
-
-/**
- * Exact default values extracted from Slightly iOS Figma node 47:461 ("Action Sheet").
- */
-export const FIGMA_GLASS_DEFAULTS: Readonly<FigmaGlassTokens> = Object.freeze({
-  frost: 16,
-  refraction: 0.7,
-  depth: 30,
-  dispersion: 0.2,
-  lightAngle: 0,
-  lightIntensity: 0.25,
-  splay: 0.2,
-  surfaceOpacity: 0.7,
-});
 
 export const FIGMA_ACTION_SHEET_DEFAULTS: Readonly<ActionSheetConfig> = Object.freeze<ActionSheetConfig>({
   title: 'A Short Title Is Best',
@@ -83,42 +60,42 @@ export const FIGMA_TOKEN_CATALOG: readonly FigmaTokenReference[] = [
     figmaValue: '16',
     propOrCss: 'glass.frost',
     category: 'Liquid Glass',
-    notes: 'Mapped to liquidglass.dev Gaussian frost diffusion (stdDeviation).',
+    notes: 'Mapped directly to native CSS backdrop-filter blur radius (px).',
   },
   {
     figmaVariable: 'Liquid Glass/Refraction',
     figmaValue: '0.7',
     propOrCss: 'glass.refraction',
     category: 'Liquid Glass',
-    notes: 'Normalized bend strength scaled by depth into SVG displacement px.',
+    notes: 'Drives backdrop-filter saturation vibrancy (1.35x–1.90x).',
   },
   {
     figmaVariable: 'Liquid Glass/Depth - Medium and Large',
     figmaValue: '30',
     propOrCss: 'glass.depth',
     category: 'Liquid Glass',
-    notes: 'Controls optical bezel thickness and maximum rim bend distance.',
+    notes: 'Controls inner rim glow depth spread inside frosted panels.',
   },
   {
     figmaVariable: 'Liquid Glass/Dispersion',
     figmaValue: '0.2',
     propOrCss: 'glass.dispersion',
     category: 'Liquid Glass',
-    notes: 'RGB chromatic aberration fringe along the curved glass rim.',
+    notes: 'Subtle crisp perimeter contrast along frosted glass edges.',
   },
   {
     figmaVariable: 'Liquid Glass/Light Angle',
     figmaValue: '0°',
     propOrCss: 'glass.lightAngle',
     category: 'Liquid Glass',
-    notes: 'Directional angle for the specular rim highlight pass.',
+    notes: 'Directional angle for the CSS specular edge gradient highlight.',
   },
   {
     figmaVariable: 'Liquid Glass/Splay - Medium and Large',
     figmaValue: '0.2',
     propOrCss: 'glass.splay',
     category: 'Liquid Glass',
-    notes: 'Softens bezel profile curvature exponent in the lens height map.',
+    notes: 'Softens inner rim highlight falloff.',
   },
   {
     figmaVariable: 'Fill + Shadow / Lighten Fill',
@@ -163,89 +140,6 @@ export const FIGMA_TOKEN_CATALOG: readonly FigmaTokenReference[] = [
     notes: 'Header pad 8/8/24/8 with 10px gap; actions 48px tall with 8px gap & 100px radius.',
   },
 ];
-
-function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min;
-  return Math.min(max, Math.max(min, value));
-}
-
-function roundTo(value: number, decimals: number): number {
-  const factor = Math.pow(10, decimals);
-  return Math.round(value * factor) / factor;
-}
-
-/**
- * Translates Figma's Liquid Glass effect variables into liquidglass.dev createGlass() optics.
- * Keeps every optical parameter inside physically stable bounds for SVG feDisplacementMap.
- */
-export function mapFigmaGlassToLiquidGlass(
-  tokens: FigmaGlassTokens,
-  width: number,
-  height: number,
-  cornerRadius: number
-): Required<
-  Pick<
-    LiquidGlassParams,
-    | 'radius'
-    | 'refraction'
-    | 'bezel'
-    | 'curvature'
-    | 'ior'
-    | 'chroma'
-    | 'blur'
-    | 'specular'
-    | 'specularWidth'
-    | 'lightAngle'
-  >
-> {
-  const safeW = Math.max(40, width);
-  const safeH = Math.max(40, height);
-  const minHalf = Math.min(safeW, safeH) / 2;
-
-  const refractionNorm = clamp(tokens.refraction, 0, 1);
-  const depthPx = clamp(tokens.depth, 0, 80);
-  const splayNorm = clamp(tokens.splay, 0, 1);
-  const dispersionNorm = clamp(tokens.dispersion, 0, 1);
-  const frostPx = clamp(tokens.frost, 0, 40);
-  const lightIntensityNorm = clamp(tokens.lightIntensity, 0, 1);
-
-  // Bend in CSS px scales smoothly with both Figma Refraction and Depth.
-  const refractionPx = roundTo(clamp(refractionNorm * depthPx * 1.15, 0, 56), 2);
-
-  // Bezel fraction is relative to the shorter half-dimension so the curved rim stays faithful to Depth.
-  const bezelFraction = roundTo(clamp((depthPx * (1 + splayNorm * 0.75)) / minHalf, 0.08, 0.92), 3);
-
-  // Higher splay softens the rim profile exponent from steeper squircle (4.6) toward rounded dome (2.2).
-  const curvature = roundTo(clamp(4.6 - splayNorm * 2.4, 2, 6), 2);
-
-  // Optical index of refraction (crown glass ~1.5).
-  const ior = roundTo(clamp(1.38 + refractionNorm * 0.24, 1.1, 2.0), 3);
-
-  // RGB chromatic dispersion factor for liquidglass.dev's 3-channel displacement pass.
-  const chroma = roundTo(clamp(dispersionNorm * 0.85, 0, 0.85), 3);
-
-  // SVG feGaussianBlur stdDeviation is perceptually ~2x CSS backdrop-filter blur px.
-  const blur = roundTo(frostPx * 0.45, 2);
-
-  // Specular rim highlight intensity.
-  const specular = roundTo(clamp(lightIntensityNorm * 2.4, 0, 1), 3);
-
-  // Normalize light angle to [-180, 180] and offset so 0deg points from top-left like Figma's glass angle.
-  const rawAngle = ((tokens.lightAngle - 90 + 180) % 360 + 360) % 360 - 180;
-
-  return {
-    radius: clamp(cornerRadius, 0, minHalf),
-    refraction: refractionPx,
-    bezel: bezelFraction,
-    curvature,
-    ior,
-    chroma,
-    blur,
-    specular,
-    specularWidth: 2.2,
-    lightAngle: roundTo(rawAngle, 1),
-  };
-}
 
 function escapeJsxString(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');

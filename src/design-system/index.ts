@@ -86,20 +86,3 @@ export type { ColorSchemeProps, ColorSwatchProps } from './color-scheme/ColorSch
 
 export { TextField } from './text-field/TextField';
 export type { TextFieldProps } from './text-field/TextField';
-
-export {
-  DEFAULTS as LIQUID_GLASS_DEFAULTS,
-  engine as LIQUID_GLASS_ENGINE,
-  reducedMotion,
-  renderLensMap,
-  createGlass,
-  createSpring,
-} from '../lib/liquid-glass';
-export type {
-  LiquidGlassParams,
-  CreateGlassOptions,
-  LiquidGlassInstance,
-  LensMapResult,
-  SpringOptions,
-  SpringInstance,
-} from '../lib/liquid-glass';

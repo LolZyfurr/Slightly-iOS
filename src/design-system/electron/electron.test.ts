@@ -55,11 +55,14 @@ import {
 } from '../index';
 import * as tokensOnly from '../tokens';
 import {
+  SLIGHTLY_ELECTRON_HOST_CSS,
   SLIGHTLY_IPC_CHANNELS,
   SLIGHTLY_TRANSPARENT_HOST_CSS,
+  attachSlightlyWindowEvents,
   createSlightlyPreloadBridge,
   createSlightlyWindowOptions,
   exposeSlightlyWindowBridge,
+  getSlightlyElectronHostCss,
   getSlightlyTransparentHostCss,
   getSlightlyWindowHandlers,
   registerSlightlyWindowIpc,
@@ -239,6 +242,17 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.equal(bounded.minWidth, 300);
   assert.equal(bounded.maxWidth, 1000);
 
+  const solidWin32 = createSlightlyWindowOptions({
+    mode: 'dark',
+    surface: 'solid',
+    platform: 'win32',
+  });
+  assert.equal(solidWin32.transparent, false);
+  assert.equal(solidWin32.hasShadow, true);
+  assert.equal(solidWin32.thickFrame, true);
+  assert.equal(solidWin32.fullscreenable, true);
+  assert.equal(solidWin32.autoHideMenuBar, true);
+
   const transparentWin32 = createSlightlyWindowOptions({
     mode: 'dark',
     surface: 'solid',
@@ -251,6 +265,9 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.equal(transparentWin32.thickFrame, false);
   assert.equal(transparentWin32.vibrancy, undefined);
 
+  assert.ok(SLIGHTLY_ELECTRON_HOST_CSS.includes('width: 100%;'));
+  assert.ok(SLIGHTLY_ELECTRON_HOST_CSS.includes('overflow: hidden;'));
+  assert.equal(getSlightlyElectronHostCss(), SLIGHTLY_ELECTRON_HOST_CSS);
   assert.ok(SLIGHTLY_TRANSPARENT_HOST_CSS.includes('background: transparent !important;'));
   assert.equal(getSlightlyTransparentHostCss(), SLIGHTLY_TRANSPARENT_HOST_CSS);
 
@@ -264,6 +281,18 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
     })
   );
   assert.ok(flushWindowSsr.includes('box-shadow:none'));
+
+  const electronViewportSsr = renderToString(
+    React.createElement(Window, {
+      title: 'Electron Host Window',
+      mode: 'dark',
+      fitElectronViewport: true,
+    })
+  );
+  assert.ok(electronViewportSsr.includes('data-electron-viewport="true"'));
+  assert.ok(electronViewportSsr.includes('width:100%'));
+  assert.ok(electronViewportSsr.includes('height:100%'));
+  assert.ok(electronViewportSsr.includes('box-shadow:none'));
 
   const customIconSsr = renderToString(
     React.createElement(
@@ -288,13 +317,16 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.ok(customIconSsr.includes('★'));
 });
 
-test('Electron IPC registration and preload bridge dispatch close, minimize, and maximize', async () => {
+test('Electron IPC registration, window state events, and preload bridge dispatch close, minimize, maximize, and fullscreen', async () => {
   const listeners = new Map<string, (event: { sender?: unknown }) => void>();
   const handlers = new Map<string, (event: { sender?: unknown }) => unknown>();
+  const rendererListeners = new Map<string, Set<(_event: unknown, ...args: unknown[]) => void>>();
+  const winEventListeners = new Map<string, Set<() => void>>();
 
   let closed = false;
   let minimized = false;
   let maximized = false;
+  let fullScreen = false;
 
   const mockWindow = {
     close: () => {
@@ -305,12 +337,33 @@ test('Electron IPC registration and preload bridge dispatch close, minimize, and
     },
     maximize: () => {
       maximized = true;
+      winEventListeners.get('maximize')?.forEach((fn) => fn());
     },
     unmaximize: () => {
       maximized = false;
+      winEventListeners.get('unmaximize')?.forEach((fn) => fn());
     },
     isMaximized: () => maximized,
+    isMinimized: () => minimized,
+    isFullScreen: () => fullScreen,
+    setFullScreen: (flag: boolean) => {
+      fullScreen = flag;
+      winEventListeners.get(flag ? 'enter-full-screen' : 'leave-full-screen')?.forEach((fn) => fn());
+    },
     isFocused: () => true,
+    webContents: {
+      send: (ch: string, ...args: unknown[]) => {
+        rendererListeners.get(ch)?.forEach((fn) => fn({}, ...args));
+      },
+      isDestroyed: () => false,
+    },
+    on: (ev: string, fn: () => void) => {
+      if (!winEventListeners.has(ev)) winEventListeners.set(ev, new Set());
+      winEventListeners.get(ev)?.add(fn);
+    },
+    removeListener: (ev: string, fn: () => void) => {
+      winEventListeners.get(ev)?.delete(fn);
+    },
   };
 
   const ipcMain = {
@@ -321,12 +374,20 @@ test('Electron IPC registration and preload bridge dispatch close, minimize, and
   };
 
   const cleanup = registerSlightlyWindowIpc(ipcMain, () => mockWindow);
+  const cleanupEvents = attachSlightlyWindowEvents(mockWindow);
 
   const ipcRenderer = {
     send: (ch: string) => {
       listeners.get(ch)?.({ sender: 'mock' });
     },
     invoke: async (ch: string) => handlers.get(ch)?.({ sender: 'mock' }),
+    on: (ch: string, fn: (_event: unknown, ...args: unknown[]) => void) => {
+      if (!rendererListeners.has(ch)) rendererListeners.set(ch, new Set());
+      rendererListeners.get(ch)?.add(fn);
+    },
+    removeListener: (ch: string, fn: (...args: unknown[]) => void) => {
+      rendererListeners.get(ch)?.delete(fn as (_event: unknown, ...args: unknown[]) => void);
+    },
   };
 
   const exposed: Record<string, unknown> = {};
@@ -342,14 +403,30 @@ test('Electron IPC registration and preload bridge dispatch close, minimize, and
   assert.ok(exposed.slightlyIOS);
   assert.ok(exposed.electronAPI);
 
+  const emittedStates: Array<{ maximized: boolean; fullScreen: boolean }> = [];
+  const unsubState = bridge.onStateChange((st) => {
+    emittedStates.push({ maximized: st.maximized, fullScreen: st.fullScreen });
+  });
+
   bridge.minimize();
   assert.equal(minimized, true);
 
   assert.equal(await bridge.isMaximized(), false);
   bridge.toggleMaximize();
   assert.equal(await bridge.isMaximized(), true);
+  assert.equal(emittedStates.at(-1)?.maximized, true);
+
   bridge.toggleMaximize();
   assert.equal(await bridge.isMaximized(), false);
+
+  assert.equal(await bridge.isFullScreen(), false);
+  bridge.toggleFullscreen();
+  assert.equal(await bridge.isFullScreen(), true);
+  assert.equal(emittedStates.at(-1)?.fullScreen, true);
+  const stateSnapshot = await bridge.getState();
+  assert.equal(stateSnapshot.fullScreen, true);
+  bridge.toggleFullscreen();
+  assert.equal(await bridge.isFullScreen(), false);
 
   bridge.close();
   assert.equal(closed, true);
@@ -358,9 +435,13 @@ test('Electron IPC registration and preload bridge dispatch close, minimize, and
   const directBridge = createSlightlyPreloadBridge(ipcRenderer);
   const rendererHandlers = getSlightlyWindowHandlers(directBridge);
   assert.equal(rendererHandlers.electronDragRegion, true);
+  assert.equal(rendererHandlers.fitElectronViewport, true);
+  assert.equal(rendererHandlers.showOuterShadow, false);
   rendererHandlers.onZoom();
   assert.equal(maximized, true);
 
+  unsubState();
+  cleanupEvents();
   cleanup();
   assert.equal(listeners.has(SLIGHTLY_IPC_CHANNELS.CLOSE), false);
 });

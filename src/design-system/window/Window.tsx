@@ -24,6 +24,38 @@ import {
   type WindowType,
 } from './windowTokens';
 
+interface ElectronBridgeLike {
+  getState?: () => Promise<{
+    maximized?: boolean;
+    minimized?: boolean;
+    fullScreen?: boolean;
+    focused?: boolean;
+  }>;
+  onStateChange?: (
+    cb: (state: {
+      maximized?: boolean;
+      minimized?: boolean;
+      fullScreen?: boolean;
+      focused?: boolean;
+    }) => void
+  ) => () => void;
+}
+
+function getElectronBridge(): ElectronBridgeLike | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const w = window as unknown as {
+    slightlyIOS?: ElectronBridgeLike;
+    electronAPI?: ElectronBridgeLike;
+  };
+  return w.slightlyIOS ?? w.electronAPI;
+}
+
+function detectElectronEnvironment(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (getElectronBridge()) return true;
+  return typeof navigator !== 'undefined' && /Electron/i.test(navigator.userAgent);
+}
+
 export interface WindowProps {
   title?: string;
   subtitle?: string;
@@ -41,12 +73,24 @@ export interface WindowProps {
   sizeBounds?: WindowSizeBounds;
   cornerRadius?: number;
   showScrollbar?: boolean;
-  /** Render the outer desktop drop shadow around the shell (set false when filling a native OS window flush). */
+  /**
+   * Render the outer CSS drop shadow around the shell.
+   * Defaults to `false` inside Electron (where Windows/macOS provide native OS drop shadows outside the window)
+   * and `true` on regular web canvases.
+   */
   showOuterShadow?: boolean;
+  /**
+   * Automatically fit the Window to 100% of the Electron BrowserWindow viewport, strip outer CSS shadow
+   * clipping, and collapse corner radius + margins when maximized or fullscreen.
+   * Defaults to `true` when running inside Electron and `false` on web pages.
+   */
+  fitElectronViewport?: boolean;
   /** Emits Electron `-webkit-app-region: drag` on the title bar and `no-drag` on controls. */
   electronDragRegion?: boolean;
   glass?: FigmaGlassTokens;
+  /** @deprecated No longer required; native CSS backdrop-filter blurs live layers automatically. */
   backdropRef?: RefObject<HTMLElement | null>;
+  /** @deprecated Kept for backward compatibility. */
   backdropRevision?: string | number;
   sidebarContent?: ReactNode;
   toolbarContent?: ReactNode;
@@ -107,11 +151,10 @@ export function Window({
   sizeBounds,
   cornerRadius = 16,
   showScrollbar = true,
-  showOuterShadow = true,
+  showOuterShadow,
+  fitElectronViewport,
   electronDragRegion = true,
   glass = FIGMA_GLASS_DEFAULTS,
-  backdropRef,
-  backdropRevision,
   sidebarContent,
   toolbarContent,
   onClose,
@@ -123,28 +166,96 @@ export function Window({
 }: WindowProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [controlsHovered, setControlsHovered] = useState(false);
+  const [electronDetected, setElectronDetected] = useState(false);
+  const [hostMaximizedOrFullscreen, setHostMaximizedOrFullscreen] = useState(false);
   const [thumbMetrics, setThumbMetrics] = useState({
     visible: false,
     thumbHeight: 0,
     thumbTop: 0,
   });
 
+  useEffect(() => {
+    const inElectron = detectElectronEnvironment();
+    setElectronDetected(inElectron);
+    const shouldSyncState = fitElectronViewport ?? inElectron;
+    if (!shouldSyncState) return;
+
+    const updateDomFullscreen = () => {
+      if (typeof document === 'undefined') return;
+      const domFs = Boolean(document.fullscreenElement);
+      const mediaFs =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: fullscreen)').matches;
+      setHostMaximizedOrFullscreen((prev) => domFs || mediaFs || prev);
+    };
+
+    const bridge = getElectronBridge();
+    let activeSub = true;
+    bridge?.getState?.().then((st) => {
+      if (!activeSub || !st) return;
+      setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen));
+    });
+
+    const unsubBridge = bridge?.onStateChange?.((st) => {
+      setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen));
+    });
+
+    const onFsChange = () => {
+      const domFs = Boolean(document.fullscreenElement);
+      const mediaFs =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: fullscreen)').matches;
+      setHostMaximizedOrFullscreen(domFs || mediaFs);
+      bridge?.getState?.().then((st) => {
+        if (activeSub && st) {
+          setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen || domFs || mediaFs));
+        }
+      });
+    };
+
+    document.addEventListener('fullscreenchange', onFsChange);
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(display-mode: fullscreen)')
+        : null;
+    mq?.addEventListener?.('change', onFsChange);
+    updateDomFullscreen();
+
+    return () => {
+      activeSub = false;
+      unsubBridge?.();
+      document.removeEventListener('fullscreenchange', onFsChange);
+      mq?.removeEventListener?.('change', onFsChange);
+    };
+  }, [fitElectronViewport]);
+
+  const isElectronViewport = fitElectronViewport ?? electronDetected;
+  const resolvedShowOuterShadow = showOuterShadow ?? !isElectronViewport;
+  const isEdgeToEdgeFullscreen = isElectronViewport && hostMaximizedOrFullscreen;
+
   const palette = FIGMA_WINDOW_COLORS[mode];
-  const resolvedRadius = clampWindowRadius(cornerRadius);
-  const resolvedHeight =
-    typeof height === 'number'
-      ? `${clampWindowHeight(
-          height,
-          sizeBounds ? { min: sizeBounds.minHeight, max: sizeBounds.maxHeight } : undefined
-        )}px`
-      : height;
-  const resolvedWidth =
-    typeof width === 'number'
-      ? `${clampWindowWidth(
-          width,
-          sizeBounds ? { min: sizeBounds.minWidth, max: sizeBounds.maxWidth } : undefined
-        )}px`
-      : width;
+  const resolvedRadius = isEdgeToEdgeFullscreen ? 0 : clampWindowRadius(cornerRadius);
+  const resolvedHeight = isEdgeToEdgeFullscreen
+    ? '100vh'
+    : isElectronViewport
+      ? '100%'
+      : typeof height === 'number'
+        ? `${clampWindowHeight(
+            height,
+            sizeBounds ? { min: sizeBounds.minHeight, max: sizeBounds.maxHeight } : undefined
+          )}px`
+        : height;
+  const resolvedWidth = isEdgeToEdgeFullscreen
+    ? '100vw'
+    : isElectronViewport
+      ? '100%'
+      : typeof width === 'number'
+        ? `${clampWindowWidth(
+            width,
+            sizeBounds ? { min: sizeBounds.minWidth, max: sizeBounds.maxWidth } : undefined
+          )}px`
+        : width;
+
   const SymbolIcon = SYMBOL_ICONS[symbol] ?? FileText;
   const isDark = mode === 'dark';
   const showColoredControls = active || controlsHovered;
@@ -169,7 +280,7 @@ export function Window({
     const ro = new ResizeObserver(() => updateScrollbar());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [updateScrollbar, resolvedHeight, width, windowType, children]);
+  }, [updateScrollbar, resolvedHeight, resolvedWidth, windowType, children]);
 
   const titleBarDragStyle: CSSProperties = electronDragRegion
     ? ({ WebkitAppRegion: 'drag' } as CSSProperties)
@@ -386,11 +497,27 @@ export function Window({
     </div>
   );
 
-  const outerShadow = showOuterShadow
-    ? active
-      ? palette.shadowActive
-      : palette.shadowInactive
-    : 'none';
+  const outerShadow =
+    !resolvedShowOuterShadow || isEdgeToEdgeFullscreen
+      ? 'none'
+      : active
+        ? palette.shadowActive
+        : palette.shadowInactive;
+
+  const shellStyle: CSSProperties = {
+    width: resolvedWidth,
+    height: resolvedHeight,
+    borderRadius: `${resolvedRadius}px`,
+    boxShadow: outerShadow,
+    ...(isEdgeToEdgeFullscreen
+      ? {
+          position: 'fixed',
+          inset: 0,
+          margin: 0,
+          zIndex: 50,
+        }
+      : {}),
+  };
 
   if (surface === 'glass') {
     return (
@@ -401,23 +528,19 @@ export function Window({
         data-active={active ? 'true' : 'false'}
         data-window-type={windowType}
         data-surface="glass"
+        data-electron-viewport={isElectronViewport ? 'true' : 'false'}
+        data-fullscreen={isEdgeToEdgeFullscreen ? 'true' : 'false'}
         className={`relative max-w-full transition-shadow ${className}`.trim()}
-        style={{
-          width: resolvedWidth,
-          height: resolvedHeight,
-          borderRadius: `${resolvedRadius}px`,
-          boxShadow: outerShadow,
-        }}
+        style={shellStyle}
       >
         <LiquidGlassSurface
           cornerRadius={resolvedRadius}
           mode={mode}
           glass={glass}
-          backdropRef={backdropRef}
-          backdropRevision={backdropRevision}
+          showShadow={resolvedShowOuterShadow && !isEdgeToEdgeFullscreen}
           className="h-full w-full"
         >
-          <div style={{ height: resolvedHeight }}>{windowBody}</div>
+          <div className="h-full w-full">{windowBody}</div>
         </LiquidGlassSurface>
       </section>
     );
@@ -431,13 +554,10 @@ export function Window({
       data-active={active ? 'true' : 'false'}
       data-window-type={windowType}
       data-surface="solid"
+      data-electron-viewport={isElectronViewport ? 'true' : 'false'}
+      data-fullscreen={isEdgeToEdgeFullscreen ? 'true' : 'false'}
       className={`relative max-w-full overflow-hidden transition-shadow ${className}`.trim()}
-      style={{
-        width: resolvedWidth,
-        height: resolvedHeight,
-        borderRadius: `${resolvedRadius}px`,
-        boxShadow: outerShadow,
-      }}
+      style={shellStyle}
     >
       {windowBody}
     </section>

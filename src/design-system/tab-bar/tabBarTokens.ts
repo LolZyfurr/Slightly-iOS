@@ -97,7 +97,7 @@ export const TAB_BAR_TOKEN_CATALOG: readonly TabBarTokenReference[] = [
     figmaValue: 'Refraction 0.7 · Depth 30 · Dispersion 0.2 · Splay 0.2',
     propOrCss: 'glass.*',
     category: 'Liquid Glass',
-    notes: 'Shared liquidglass.dev edge lens parameters mapped to a 1000px full-capsule rim.',
+    notes: 'Shared native CSS backdrop-filter blur and specular rim parameters mapped to a 1000px capsule.',
   },
   {
     figmaVariable: 'Tab Bar - iPhone Capsule (50:1447)',

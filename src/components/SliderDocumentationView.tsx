@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink, Sun, SunDim } from 'lucide-react';
+import { Check, Copy, Sun, SunDim } from 'lucide-react';
 
 interface CodeBlockProps {
   title: string;
@@ -107,7 +107,7 @@ const SLIDER_PROPS = [
   { name: 'min / max / step', type: 'number', defaultVal: '0 / 100 / 1', description: 'Numeric domain and increment step for continuous adjustment.' },
   { name: 'mode', type: "'light' | 'dark'", defaultVal: "'light'", description: 'Switches separator, symbol, track, tick, and active glass palette.' },
   { name: 'width', type: 'number', defaultVal: '400', description: 'Outer component width in CSS px (safely clamped to 100% on mobile).' },
-  { name: 'state', type: "'idle' | 'active'", defaultVal: "'idle'", description: 'Idle displays solid #FFFFFF 38×24 pill; Active lifts into a liquidglass.dev lens.' },
+  { name: 'state', type: "'idle' | 'active'", defaultVal: "'idle'", description: 'Idle displays solid #FFFFFF 38×24 pill; Active lifts into a frosted native CSS blur glass lens.' },
   { name: 'showTicks', type: 'boolean', defaultVal: 'true', description: 'Shows 4px circular ticks below the 6px rail (Figma Show Ticks).' },
   { name: 'tickCount / snapToTicks', type: 'number / boolean', defaultVal: '5 / false', description: 'Number of evenly spaced dots and optional tick quantization.' },
   { name: 'showSymbols / symbolPreset', type: 'boolean / preset', defaultVal: "true / 'brightness'", description: 'Flanking 32×50 min/max icon buttons (brightness, volume, zoom, contrast).' },
@@ -129,7 +129,7 @@ export const SliderDocumentationView: React.FC<SliderDocumentationViewProps> = (
       <section className="space-y-5">
         <div className="space-y-2">
           <div className="text-xs font-medium text-[#5B6170]">
-            Component 03 · Figma Node 50:1372 · Powered by liquidglass.dev
+            Component 03 · Figma Node 50:1372 · Native CSS Blur
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-[#111318] [text-wrap:balance]">
             Slider
@@ -137,17 +137,8 @@ export const SliderDocumentationView: React.FC<SliderDocumentationViewProps> = (
           <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
             A 400×52 continuous or stepped control featuring a 6px rounded rail, quaternary tick
             markers, flanking min/max symbols, and an elongated 38×24 capsule knob that lifts into
-            an optical{' '}
-            <a
-              href="https://liquidglass.dev/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#111318] underline decoration-[#CBD2DE] underline-offset-4 transition-colors hover:decoration-[#111318]"
-            >
-              liquidglass.dev
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>{' '}
-            lens during interaction.
+            a translucent native CSS <code className="text-xs">backdrop-filter</code> glass lens
+            during interaction.
           </p>
         </div>
 
@@ -219,8 +210,8 @@ export const SliderDocumentationView: React.FC<SliderDocumentationViewProps> = (
                 <span>
                   <strong className="font-semibold text-[#111318]">Capsule Knob</strong> —{' '}
                   <code className="text-xs">38×24</code> white pill with dual drop shadows in Idle
-                  state; morphs into a <code className="text-xs">50×32</code>{' '}
-                  <code className="text-xs">liquidglass.dev</code> optical lens while dragged.
+                  state; morphs into a <code className="text-xs">50×32</code> native CSS{' '}
+                  <code className="text-xs">backdrop-filter</code> glass lens while dragged.
                 </span>
               </li>
             </ol>

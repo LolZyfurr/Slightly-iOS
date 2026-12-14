@@ -93,7 +93,7 @@ export const SliderTokensSpecView: React.FC<SliderTokensSpecViewProps> = ({ conf
         <p className="max-w-2xl text-[15px] leading-relaxed text-[#4B5262]">
           Every Figma variable and geometric token extracted from the Slightly iOS Slider component,
           including track fills, quaternary tick dots, and active{' '}
-          <code className="text-xs">liquidglass.dev</code> knob optics.
+          <code className="text-xs">backdrop-filter</code> glass lens tokens.
         </p>
       </div>
 

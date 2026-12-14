@@ -1,7 +1,7 @@
 <div align="center">
   <h1>Slightly iOS Design System</h1>
   <p>
-    Figma-faithful Apple Liquid Glass React components, SF Pro typography, and real-time optical refraction — ready to drop into <strong>Standalone Web (jsDelivr)</strong>, <strong>Node.js</strong>, <strong>Electron</strong>, and <strong>AI Coding Agents</strong>.
+    Figma-faithful Apple Liquid Glass React components, SF Pro typography, Apple HIG layouts, and native hardware-accelerated CSS blur — ready to drop into <strong>Standalone Web (jsDelivr)</strong>, <strong>Node.js</strong>, <strong>Electron</strong>, and <strong>AI Coding Agents</strong>.
   </p>
   <p>
     <a href="https://lolzyfurr.github.io/Slightly-iOS/"><strong>Live Playground & Docs</strong></a> ·
@@ -12,13 +12,13 @@
 
 ## What's Included
 
-- **8 Liquid Glass Components:** `ActionSheet` (+ `ActionSheetModal`), `ContextMenu` (+ `ContextMenuOverlay`), `Slider`, `ToggleSwitch`, `TabBar`, `Typography` (32 SF Pro styles), `SegmentedControl`, and `Window` (Electron-ready).
-- **Optical Liquid Glass Engine:** Cross-browser SVG displacement & chromatic dispersion (`LiquidGlassSurface`, `createGlass`, `createSpring`).
+- **24 Slightly iOS Components & Foundations:** Including `ActionSheet`, `ContextMenu`, `Slider`, `ToggleSwitch`, `TabBar`, `Typography`, `SegmentedControl`, `Window` (Electron-ready), `ColorScheme`, `TextField`, `Button`, `Sheet`, `Alert`, `Popover`, and more.
+- **Native CSS Blur Glass Surface:** Reliable, zero-dependency hardware-accelerated `backdrop-filter` blur, saturation vibrancy, and specular edge highlights (`LiquidGlassSurface`).
 - **Prebuilt Multi-Environment Bundles (`lib/`):**
   - **Standalone Web (jsDelivr):** Auto-updating `autoload.js`, zero-config `slightly-ios.standalone.js`, import-map `slightly-ios.cdn.js`, classic UMD `slightly-ios.umd.js`, and scoped `slightly-ios.css`.
   - **Node.js & SSR:** ESM (`slightly-ios.js`) and CommonJS (`slightly-ios.cjs`) React exports, plus zero-React `slightly-ios/tokens`.
   - **Electron:** Main, Preload, IPC, and Renderer window helpers via `slightly-ios/electron`.
-- **Auto-Updating AI Agent Skill:** `skills/slightly-ios/SKILL.md` keeps AI coding assistants aligned with the latest components and tokens across every project.
+- **Auto-Updating AI Agent Skill & Apple HIG Guide:** `skills/slightly-ios/SKILL.md` + `references/hig-layouts.md` keep AI coding assistants aligned with the latest components and Apple Human Interface Guidelines across every project.
 
 ---
 

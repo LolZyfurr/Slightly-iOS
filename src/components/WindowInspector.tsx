@@ -421,8 +421,8 @@ export function WindowInspector({
           {/* Liquid Glass Controls */}
           <div className="flex flex-col gap-3 border-t border-[#EEF0F5] pt-3">
             <div className="rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-2.5 text-[11px] leading-relaxed text-[#4B5565]">
-              Switch surface to <strong>Glass</strong> on the stage for real-time{' '}
-              <code>liquidglass.dev</code> optical vibrancy on the window shell.
+              Switch surface to <strong>Glass</strong> on the stage for native CSS{' '}
+              <code>backdrop-filter</code> vibrancy on the window shell.
             </div>
 
             {(
@@ -469,11 +469,11 @@ export function WindowInspector({
 
             <div className="rounded-xl border border-[#EEF0F5] bg-[#FAFBFD] p-3 font-mono text-[11px] tabular-nums text-[#4B5565]">
               <div className="mb-1 font-sans text-[11px] font-semibold text-[#111318]">
-                liquidglass.dev Parameters
+                Native CSS Blur Parameters
               </div>
               <div>
-                ior: {mappedGlass.ior.toFixed(2)} · bezel: {mappedGlass.bezel.toFixed(2)} · blur:{' '}
-                {mappedGlass.blur}px
+                blur: {mappedGlass.blur}px · saturate: {mappedGlass.saturation} · specular:{' '}
+                {mappedGlass.specular}
               </div>
             </div>
           </div>
