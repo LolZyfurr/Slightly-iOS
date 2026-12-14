@@ -610,6 +610,9 @@
   .touch-none {
     touch-action: none;
   }
+  .resize {
+    resize: both;
+  }
   .\[scrollbar-width\:none\] {
     scrollbar-width: none;
   }

@@ -27,7 +27,8 @@ description: >-
    - Colors/Surfaces: use `mode="light" | "dark"`, `accent`, `surface`, `buttonStyle`, and CSS variables from `generateColorSchemeCssVariables()` (`--si-color-bg-grouped-primary`, `--si-color-bg-grouped-secondary`, `--si-color-separators-non-opaque`, `--si-color-accents-blue`, etc.).
    - Icons & Labels: pass `customIcon` (SVG/ReactNode/text) on `Button` / `TabBar` rather than rebuilding custom button shells.
    - Layouts: compose containers around Slightly iOS components using the Apple HIG patterns in [`references/hig-layouts.md`](references/hig-layouts.md) (Grouped Inset lists with hairline dividers — never box-in-a-box outlines around sliders or toggles).
-4. **If an underlying component has a bug (e.g. shadow clipping, blur artifact, window sizing), fix it upstream in `Slightly-iOS`**, rebuild `lib/` (`npm run build:lib`), and pull the update in the consumer app (`npx slightly-ios update`).
+4. **NEVER fake native Electron window actions with React collapse UI**: Do NOT write custom `onMinimize` / `onZoom` / `onClose` handlers that hide or collapse workspace content inside the window (such as `"Studio Collapsed"` / `"Restore"` screens). `<Window>` automatically wires its red/yellow/green traffic lights (and titlebar double-click) directly to `window.slightlyIOS` / `window.electronAPI` inside Electron.
+5. **If an underlying component has a bug (e.g. shadow clipping, blur artifact, window sizing), fix it upstream in `Slightly-iOS`**, rebuild `lib/` (`npm run build:lib`), and pull the update in the consumer app (`npx slightly-ios update`).
 
 ---
 
@@ -195,8 +196,9 @@ export function App() {
 }
 ```
 
-> **Electron Window Shadows, Fullscreen & Borders — Critical Rules:**
-> - **Standard Desktop Windows (`surface="solid"`, `transparent: false`):** Use native OS shadows (`hasShadow: true`) built into Windows 11 and macOS. `<Window>` automatically detects Electron (`fitElectronViewport`), disables its CSS `boxShadow` (`showOuterShadow={false}`) so shadows never clip at the `BrowserWindow` edge, stretches to `100% × 100%`, and strips `cornerRadius` to `0px` at `100vw × 100vh` when maximized or fullscreened.
+> **Electron Window Shadows, Traffic Lights, Fullscreen & Borders — Critical Rules:**
+> - **Automatic Native Traffic Lights & Double-Click:** When `onClose`, `onMinimize`, or `onZoom` are omitted, `<Window>` automatically wires Close, Minimize, Zoom/Maximize, and title-bar double-click directly to `window.slightlyIOS` / `window.electronAPI`. **NEVER pass a React-state fallback** (`setCollapsed(true)`) to `onMinimize` or `onZoom` inside Electron — always let the native OS `BrowserWindow` minimize to taskbar/dock or maximize/fullscreen via `registerSlightlyWindowIpc` + `exposeSlightlyWindowBridge`.
+> - **Standard Desktop Windows (`surface="solid"`, `transparent: false`):** Use native OS shadows (`hasShadow: true`) built into Windows 11 and macOS. `<Window>` automatically detects Electron (`fitElectronViewport`), disables its CSS `boxShadow` (`showOuterShadow={false}`) so shadows never clip at the `BrowserWindow` edge, stretches to `100% × 100%`, and strips `cornerRadius` to `0px` at `inset: 0` when maximized or fullscreened.
 > - **Transparent Floating HUDs Only (`transparent: true`):** Only enable `transparent: true` when you specifically need a non-rectangular floating HUD over desktop wallpaper, paired with `SLIGHTLY_TRANSPARENT_HOST_CSS` (`background: transparent !important`). Note that `transparent: true` disables Windows DWM shadows (`hasShadow: false`, `thickFrame: false`) to avoid 1px frame artifacts.
 > - **Never wrap `<Window>` in an outer padded `div`** in an Electron main window — outer padding leaves empty space around `<Window>` in normal and fullscreen modes.
 

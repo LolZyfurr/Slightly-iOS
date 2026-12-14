@@ -199,8 +199,8 @@ const PROPS_TABLE = [
   {
     prop: 'onClose / onMinimize / onZoom',
     type: '() => void',
-    defaultVal: 'undefined',
-    desc: 'Traffic light callbacks for Electron IPC bridges or floating web panel state.',
+    defaultVal: 'auto (Electron IPC)',
+    desc: 'Auto-wires to window.slightlyIOS / window.electronAPI inside Electron when omitted (plus title-bar double-click zoom). Do not replace with in-app collapsed React state.',
   },
 ];
 
@@ -211,14 +211,14 @@ const BORDER_CAUSES = [
       'Windows and macOS already draw native drop shadows outside the OS window frame. Leave showOuterShadow={false} (now automatic in Electron) with surface="solid" + transparent: false.',
   },
   {
-    title: '2. Empty space around Window in maximize / fullscreen',
+    title: '2. Empty space or gaps in maximize / fullscreen',
     detail:
-      'Pass attachSlightlyWindowEvents(win) in main.ts and set SLIGHTLY_ELECTRON_HOST_CSS (html, body, #root width/height 100%, margin 0). Window auto-fills 100% and drops cornerRadius to 0px in fullscreen.',
+      'Pass attachSlightlyWindowEvents(win) in main.ts and set SLIGHTLY_ELECTRON_HOST_CSS (html, body, #root width/height 100%, margin 0). Window auto-fills inset: 0 and drops cornerRadius to 0px.',
   },
   {
-    title: '3. Opaque html, body, or #root behind transparent corners',
+    title: '3. Minimize or Fullscreen collapsing UI inside the window',
     detail:
-      'Only enable transparent: true for floating widgets. When transparent is enabled, apply SLIGHTLY_TRANSPARENT_HOST_CSS so Chromium never paints a dark rectangle behind rounded corners.',
+      'Never override onMinimize or onZoom with React collapse state. Omit those props (or spread {...getSlightlyWindowHandlers()}) with registerSlightlyWindowIpc + exposeSlightlyWindowBridge so Electron minimizes/maximizes natively.',
   },
   {
     title: '4. Windows 11 DWM border on transparent frameless shells',

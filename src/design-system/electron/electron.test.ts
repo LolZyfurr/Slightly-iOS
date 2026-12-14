@@ -252,6 +252,9 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.equal(solidWin32.thickFrame, true);
   assert.equal(solidWin32.fullscreenable, true);
   assert.equal(solidWin32.autoHideMenuBar, true);
+  assert.equal(solidWin32.minimizable, true);
+  assert.equal(solidWin32.maximizable, true);
+  assert.equal(solidWin32.closable, true);
 
   const transparentWin32 = createSlightlyWindowOptions({
     mode: 'dark',
@@ -293,6 +296,7 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.ok(electronViewportSsr.includes('width:100%'));
   assert.ok(electronViewportSsr.includes('height:100%'));
   assert.ok(electronViewportSsr.includes('box-shadow:none'));
+  assert.ok(electronViewportSsr.includes('opacity:0'));
 
   const customIconSsr = renderToString(
     React.createElement(
@@ -425,6 +429,24 @@ test('Electron IPC registration, window state events, and preload bridge dispatc
   assert.equal(emittedStates.at(-1)?.fullScreen, true);
   const stateSnapshot = await bridge.getState();
   assert.equal(stateSnapshot.fullScreen, true);
+
+  // Calling minimize while fullscreened exits fullscreen cleanly before minimizing
+  bridge.minimize();
+  assert.equal(fullScreen, false);
+  assert.equal(minimized, true);
+
+  // Calling minimize again while already minimized restores cleanly
+  let restored = false;
+  (mockWindow as { restore?: () => void }).restore = () => {
+    restored = true;
+    minimized = false;
+  };
+  bridge.minimize();
+  assert.equal(restored, true);
+  assert.equal(minimized, false);
+
+  bridge.toggleFullscreen();
+  assert.equal(await bridge.isFullScreen(), true);
   bridge.toggleFullscreen();
   assert.equal(await bridge.isFullScreen(), false);
 

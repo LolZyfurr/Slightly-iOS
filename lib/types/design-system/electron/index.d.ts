@@ -77,6 +77,7 @@ export declare function getSlightlyTransparentHostCss(): string;
 export interface ElectronBrowserWindowLike {
     close(): void;
     minimize(): void;
+    restore?(): void;
     maximize(): void;
     unmaximize(): void;
     isMaximized(): boolean;
@@ -87,8 +88,10 @@ export interface ElectronBrowserWindowLike {
     webContents?: {
         send(channel: string, ...args: unknown[]): void;
         isDestroyed?(): boolean;
+        once?(event: string, listener: (...args: unknown[]) => void): unknown;
     };
     on?(event: string, listener: (...args: unknown[]) => void): unknown;
+    once?(event: string, listener: (...args: unknown[]) => void): unknown;
     removeListener?(event: string, listener: (...args: unknown[]) => void): unknown;
 }
 export interface ElectronIpcMainLike {

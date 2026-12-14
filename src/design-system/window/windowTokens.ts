@@ -261,14 +261,13 @@ export function generateWindowJsx(config: WindowConfig): string {
   if (config.electronDragRegion) props.push(`electronDragRegion`);
 
   return `import { Window } from 'slightly-ios';
+import { getSlightlyWindowHandlers } from 'slightly-ios/electron';
 
 export function DesktopAppShell() {
   return (
     <Window
       ${props.join('\n      ')}
-      onClose={() => window.electronAPI?.close()}
-      onMinimize={() => window.electronAPI?.minimize()}
-      onZoom={() => window.electronAPI?.toggleMaximize()}
+      {...getSlightlyWindowHandlers()}
     >
       <p>Window content slot (20px Figma padding)</p>
     </Window>

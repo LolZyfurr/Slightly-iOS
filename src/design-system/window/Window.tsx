@@ -25,6 +25,12 @@ import {
 } from './windowTokens';
 
 interface ElectronBridgeLike {
+  close?: () => void;
+  minimize?: () => void;
+  toggleMaximize?: () => void;
+  toggleFullscreen?: () => void;
+  isMaximized?: () => Promise<boolean>;
+  isFullScreen?: () => Promise<boolean>;
   getState?: () => Promise<{
     maximized?: boolean;
     minimized?: boolean;
@@ -180,52 +186,66 @@ export function Window({
     const shouldSyncState = fitElectronViewport ?? inElectron;
     if (!shouldSyncState) return;
 
-    const updateDomFullscreen = () => {
-      if (typeof document === 'undefined') return;
-      const domFs = Boolean(document.fullscreenElement);
-      const mediaFs =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(display-mode: fullscreen)').matches;
-      setHostMaximizedOrFullscreen((prev) => domFs || mediaFs || prev);
-    };
-
     const bridge = getElectronBridge();
     let activeSub = true;
-    bridge?.getState?.().then((st) => {
-      if (!activeSub || !st) return;
-      setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen));
-    });
 
-    const unsubBridge = bridge?.onStateChange?.((st) => {
-      setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen));
-    });
-
-    const onFsChange = () => {
+    const readDomFullscreen = (): boolean => {
+      if (typeof document === 'undefined') return false;
       const domFs = Boolean(document.fullscreenElement);
       const mediaFs =
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(display-mode: fullscreen)').matches;
-      setHostMaximizedOrFullscreen(domFs || mediaFs);
-      bridge?.getState?.().then((st) => {
-        if (activeSub && st) {
-          setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen || domFs || mediaFs));
-        }
-      });
+      return domFs || mediaFs;
     };
 
-    document.addEventListener('fullscreenchange', onFsChange);
+    const syncFromHost = () => {
+      const domOrMediaFs = readDomFullscreen();
+      if (bridge?.getState) {
+        bridge.getState().then((st) => {
+          if (!activeSub) return;
+          if (st) {
+            setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen || domOrMediaFs));
+          } else {
+            setHostMaximizedOrFullscreen(domOrMediaFs);
+          }
+        });
+        return;
+      }
+
+      if (bridge?.isMaximized || bridge?.isFullScreen) {
+        Promise.all([
+          bridge.isMaximized ? bridge.isMaximized().catch(() => false) : Promise.resolve(false),
+          bridge.isFullScreen ? bridge.isFullScreen().catch(() => false) : Promise.resolve(false),
+        ]).then(([isMax, isFs]) => {
+          if (!activeSub) return;
+          setHostMaximizedOrFullscreen(Boolean(isMax || isFs || domOrMediaFs));
+        });
+        return;
+      }
+
+      setHostMaximizedOrFullscreen(domOrMediaFs);
+    };
+
+    const unsubBridge = bridge?.onStateChange?.((st) => {
+      if (!activeSub) return;
+      setHostMaximizedOrFullscreen(Boolean(st.maximized || st.fullScreen || readDomFullscreen()));
+    });
+
+    document.addEventListener('fullscreenchange', syncFromHost);
+    window.addEventListener('resize', syncFromHost);
     const mq =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(display-mode: fullscreen)')
         : null;
-    mq?.addEventListener?.('change', onFsChange);
-    updateDomFullscreen();
+    mq?.addEventListener?.('change', syncFromHost);
+    syncFromHost();
 
     return () => {
       activeSub = false;
       unsubBridge?.();
-      document.removeEventListener('fullscreenchange', onFsChange);
-      mq?.removeEventListener?.('change', onFsChange);
+      document.removeEventListener('fullscreenchange', syncFromHost);
+      window.removeEventListener('resize', syncFromHost);
+      mq?.removeEventListener?.('change', syncFromHost);
     };
   }, [fitElectronViewport]);
 
@@ -236,7 +256,7 @@ export function Window({
   const palette = FIGMA_WINDOW_COLORS[mode];
   const resolvedRadius = isEdgeToEdgeFullscreen ? 0 : clampWindowRadius(cornerRadius);
   const resolvedHeight = isEdgeToEdgeFullscreen
-    ? '100vh'
+    ? '100%'
     : isElectronViewport
       ? '100%'
       : typeof height === 'number'
@@ -246,7 +266,7 @@ export function Window({
           )}px`
         : height;
   const resolvedWidth = isEdgeToEdgeFullscreen
-    ? '100vw'
+    ? '100%'
     : isElectronViewport
       ? '100%'
       : typeof width === 'number'
@@ -289,6 +309,35 @@ export function Window({
     ? ({ WebkitAppRegion: 'no-drag' } as CSSProperties)
     : {};
 
+  const handleClose = useCallback(() => {
+    if (onClose) {
+      onClose();
+      return;
+    }
+    getElectronBridge()?.close?.();
+  }, [onClose]);
+
+  const handleMinimize = useCallback(() => {
+    if (onMinimize) {
+      onMinimize();
+      return;
+    }
+    getElectronBridge()?.minimize?.();
+  }, [onMinimize]);
+
+  const handleZoom = useCallback(() => {
+    if (onZoom) {
+      onZoom();
+      return;
+    }
+    const bridge = getElectronBridge();
+    if (bridge?.toggleMaximize) {
+      bridge.toggleMaximize();
+    } else {
+      bridge?.toggleFullscreen?.();
+    }
+  }, [onZoom]);
+
   const renderTrafficLights = () => (
     <div
       data-testid="window-traffic-lights"
@@ -302,19 +351,19 @@ export function Window({
           {
             id: 'close',
             label: 'Close window',
-            handler: onClose,
+            handler: handleClose,
             icon: <X className="h-2.5 w-2.5 stroke-[2.6]" aria-hidden="true" />,
           },
           {
             id: 'minimize',
             label: 'Minimize window',
-            handler: onMinimize,
+            handler: handleMinimize,
             icon: <Minus className="h-2.5 w-2.5 stroke-[2.6]" aria-hidden="true" />,
           },
           {
             id: 'zoom',
             label: 'Zoom window',
-            handler: onZoom,
+            handler: handleZoom,
             icon: <Maximize2 className="h-2 w-2 stroke-[2.6]" aria-hidden="true" />,
           },
         ] as const
@@ -404,6 +453,12 @@ export function Window({
         <div
           data-testid="window-title-bar"
           onPointerDown={onTitleBarPointerDown}
+          onDoubleClick={(e) => {
+            if (isElectronViewport && electronDragRegion) {
+              e.stopPropagation();
+              handleZoom();
+            }
+          }}
           style={{
             minHeight: `${titleBarHeight}px`,
             backgroundColor:
@@ -434,6 +489,12 @@ export function Window({
         <div
           data-testid="window-title-bar"
           onPointerDown={onTitleBarPointerDown}
+          onDoubleClick={(e) => {
+            if (isElectronViewport && electronDragRegion) {
+              e.stopPropagation();
+              handleZoom();
+            }
+          }}
           style={titleBarDragStyle}
           className="absolute top-0 right-0 left-0 z-20 flex items-center justify-between px-3 py-2.5"
         >
@@ -485,9 +546,9 @@ export function Window({
                 className="absolute left-0 w-1.5 rounded-full transition-[height,opacity] duration-150"
                 style={{
                   backgroundColor: palette.scrollbarThumb,
-                  height: thumbMetrics.visible ? `${thumbMetrics.thumbHeight}px` : '44%',
+                  height: thumbMetrics.visible ? `${thumbMetrics.thumbHeight}px` : '0px',
                   transform: `translateY(${thumbMetrics.visible ? thumbMetrics.thumbTop : 0}px)`,
-                  opacity: thumbMetrics.visible ? 1 : 0.45,
+                  opacity: thumbMetrics.visible ? 1 : 0,
                 }}
               />
             </div>
@@ -509,10 +570,21 @@ export function Window({
     height: resolvedHeight,
     borderRadius: `${resolvedRadius}px`,
     boxShadow: outerShadow,
+    ...(isElectronViewport
+      ? {
+          minWidth: 0,
+          minHeight: 0,
+        }
+      : {}),
     ...(isEdgeToEdgeFullscreen
       ? {
           position: 'fixed',
-          inset: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
           margin: 0,
           zIndex: 50,
         }

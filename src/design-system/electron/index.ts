@@ -118,6 +118,7 @@ export function getSlightlyTransparentHostCss(): string {
 export interface ElectronBrowserWindowLike {
   close(): void;
   minimize(): void;
+  restore?(): void;
   maximize(): void;
   unmaximize(): void;
   isMaximized(): boolean;
@@ -128,8 +129,10 @@ export interface ElectronBrowserWindowLike {
   webContents?: {
     send(channel: string, ...args: unknown[]): void;
     isDestroyed?(): boolean;
+    once?(event: string, listener: (...args: unknown[]) => void): unknown;
   };
   on?(event: string, listener: (...args: unknown[]) => void): unknown;
+  once?(event: string, listener: (...args: unknown[]) => void): unknown;
   removeListener?(event: string, listener: (...args: unknown[]) => void): unknown;
 }
 
@@ -196,11 +199,13 @@ export function attachSlightlyWindowEvents(win: ElectronBrowserWindowLike): () =
     'leave-full-screen',
     'focus',
     'blur',
+    'show',
   ] as const;
 
   for (const ev of events) {
     win.on(ev, emitState);
   }
+  win.webContents?.once?.('did-finish-load', emitState);
 
   return () => {
     for (const ev of events) {
@@ -262,6 +267,9 @@ export function createSlightlyWindowOptions(
     ...(maxHeight !== undefined ? { maxHeight } : {}),
     frame: false,
     resizable,
+    minimizable: true,
+    maximizable: true,
+    closable: true,
     fullscreenable,
     autoHideMenuBar,
     transparent: isTransparent,
@@ -299,7 +307,24 @@ export function registerSlightlyWindowIpc(
     resolveWindow(event)?.close();
   };
   const onMinimize = (event: { sender?: unknown }) => {
-    resolveWindow(event)?.minimize();
+    const win = resolveWindow(event);
+    if (!win) return;
+    // On macOS, native minimize is ignored while in a fullscreen Space unless exited first
+    if (win.isFullScreen?.()) {
+      if (typeof win.once === 'function') {
+        win.once('leave-full-screen', () => win.minimize());
+        win.setFullScreen?.(false);
+      } else {
+        win.setFullScreen?.(false);
+        win.minimize();
+      }
+      return;
+    }
+    if (win.isMinimized?.()) {
+      win.restore?.();
+      return;
+    }
+    win.minimize();
   };
   const onToggleMaximize = (event: { sender?: unknown }) => {
     const win = resolveWindow(event);

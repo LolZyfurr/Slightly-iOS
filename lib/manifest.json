@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "repo": "LolZyfurr/Slightly-iOS",
   "branch": "main",
-  "contentHash": "edb91feb211cebc1",
-  "cssBytes": 49023,
+  "contentHash": "300642c28122676a",
+  "cssBytes": 49057,
   "cdn": {
     "css": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css",
     "esm": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.cdn.js",
