@@ -84,8 +84,8 @@ export const FIGMA_ALERT_DEFAULTS: Readonly<AlertConfig> = Object.freeze<AlertCo
   title: 'A Short Title Is Best',
   message: 'A message should be a short, complete sentence.',
   showMessage: true,
-  showTextField: true,
-  secondField: true,
+  showTextField: false,
+  secondField: false,
   fields: [
     { id: 'field-1', placeholder: 'Username', value: 'studio@slightly.dev', type: 'text' },
     { id: 'field-2', placeholder: 'Passcode', value: '', type: 'password' },
@@ -162,6 +162,7 @@ export function generateAlertJsx(config: AlertConfig): string {
   if (config.showTextField) {
     const activeFields = config.secondField ? config.fields.slice(0, 2) : config.fields.slice(0, 1);
     props.push(`showTextField`);
+    if (config.secondField) props.push(`secondField`);
     props.push(`fields={${JSON.stringify(activeFields)}}`);
   }
   if (config.buttonLayout !== 'stacked') props.push(`buttonLayout="${config.buttonLayout}"`);

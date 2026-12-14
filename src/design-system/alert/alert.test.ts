@@ -45,14 +45,55 @@ test('Alert supports width/radius clamps and action list CRUD helpers', () => {
   assert.equal(single.length, 1);
 });
 
-test('Alert codegen and AlertModal SSR render text inputs and pill actions cleanly', () => {
-  const jsx = generateAlertJsx({
+test('Alert renders no input fields by default and enables fields cleanly when opted in', () => {
+  const defaultAlertHtml = renderToString(
+    React.createElement(Alert, {
+      title: 'Start Queue?',
+      message: 'Render pending items.',
+      actions: [
+        { id: 'start', label: 'Start Queue', role: 'default' },
+        { id: 'cancel', label: 'Cancel', role: 'cancel' },
+      ],
+    })
+  );
+  assert.ok(!defaultAlertHtml.includes('<input'));
+  assert.ok(!defaultAlertHtml.includes('studio@slightly.dev'));
+  assert.ok(!defaultAlertHtml.includes('Passcode'));
+
+  const singleFieldHtml = renderToString(
+    React.createElement(Alert, {
+      title: 'Enter API Key',
+      showTextField: true,
+    })
+  );
+  assert.ok(singleFieldHtml.includes('Username'));
+  assert.ok(!singleFieldHtml.includes('Passcode'));
+
+  const customFieldsHtml = renderToString(
+    React.createElement(Alert, {
+      title: 'Rename Project',
+      fields: [{ id: 'name', placeholder: 'Project Name', value: '' }],
+    })
+  );
+  assert.ok(customFieldsHtml.includes('Project Name'));
+  assert.ok(!customFieldsHtml.includes('Username'));
+
+  const jsxDefault = generateAlertJsx({
     ...FIGMA_ALERT_DEFAULTS,
     buttonLayout: 'side-by-side',
     actions: FIGMA_ALERT_DEFAULTS.actions.slice(0, 2),
   });
-  assert.ok(jsx.includes('<Alert'));
-  assert.ok(jsx.includes('buttonLayout="side-by-side"'));
+  assert.ok(jsxDefault.includes('<Alert'));
+  assert.ok(jsxDefault.includes('buttonLayout="side-by-side"'));
+  assert.ok(!jsxDefault.includes('showTextField'));
+
+  const jsxPrompt = generateAlertJsx({
+    ...FIGMA_ALERT_DEFAULTS,
+    showTextField: true,
+    secondField: true,
+  });
+  assert.ok(jsxPrompt.includes('showTextField'));
+  assert.ok(jsxPrompt.includes('secondField'));
 
   const css = generateAlertCssTokens(FIGMA_ALERT_DEFAULTS);
   assert.ok(css.includes('--si-alert-width: 300px;'));

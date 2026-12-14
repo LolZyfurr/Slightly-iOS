@@ -194,7 +194,7 @@ import { Sheet, SheetModal } from 'slightly-ios';
 import { Alert, AlertModal } from 'slightly-ios';
 ```
 
-- **`Alert` props**: `title?`, `message?`, `showMessage?`, `showTextField?`, `secondField?`, `fields?: AlertTextFieldSpec[]`, `onFieldChange?: (fieldId: string, nextValue: string) => void`, `buttonLayout?: 'stacked' | 'side-by-side'`, `actions?: AlertAction[]`, `onAction?: (action, fieldValues) => void`, `mode?: 'light' | 'dark'`, `width?: number` (300), `cornerRadius?: number` (34), `glass?`, `backdropRef?`.
+- **`Alert` props**: `title?`, `message?`, `showMessage?`, `showTextField?: boolean` (defaults to `false`, or `true` automatically when `fields` is passed), `secondField?: boolean` (`false`), `fields?: AlertTextFieldSpec[]`, `onFieldChange?: (fieldId: string, nextValue: string) => void`, `buttonLayout?: 'stacked' | 'side-by-side'`, `actions?: AlertAction[]`, `onAction?: (action, fieldValues) => void`, `mode?: 'light' | 'dark'`, `width?: number` (300), `cornerRadius?: number` (34), `glass?`, `backdropRef?`.
 - **`AlertModal` props**: All `AlertProps` + `open: boolean`, `onClose: () => void`, `closeOnAction?: boolean`.
 
 ## 23. ColorScheme & ColorSwatch

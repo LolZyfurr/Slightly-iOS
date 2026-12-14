@@ -39,9 +39,9 @@ export const Alert: React.FC<AlertProps> = ({
   title = FIGMA_ALERT_DEFAULTS.title,
   message = FIGMA_ALERT_DEFAULTS.message,
   showMessage = FIGMA_ALERT_DEFAULTS.showMessage,
-  showTextField = FIGMA_ALERT_DEFAULTS.showTextField,
-  secondField = FIGMA_ALERT_DEFAULTS.secondField,
-  fields = FIGMA_ALERT_DEFAULTS.fields,
+  showTextField,
+  secondField,
+  fields,
   onFieldChange,
   buttonLayout = FIGMA_ALERT_DEFAULTS.buttonLayout,
   actions = FIGMA_ALERT_DEFAULTS.actions,
@@ -56,19 +56,30 @@ export const Alert: React.FC<AlertProps> = ({
   className = '',
   style,
 }) => {
+  const hasCustomFields = fields !== undefined;
+  const resolvedFields = fields ?? FIGMA_ALERT_DEFAULTS.fields;
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [localValues, setLocalValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(fields.map((f) => [f.id, f.value]))
+    Object.fromEntries(resolvedFields.map((f) => [f.id, f.value]))
   );
 
   const colors = FIGMA_ALERT_COLORS[mode];
   const resolvedWidth = clampAlertWidth(width);
   const resolvedRadius = clampAlertRadius(cornerRadius);
 
-  const visibleFields = showTextField
-    ? secondField
-      ? fields.slice(0, 2)
-      : fields.slice(0, 1)
+  const shouldShowFields =
+    showTextField !== undefined
+      ? showTextField
+      : Boolean(hasCustomFields && resolvedFields.length > 0);
+
+  const visibleFields = shouldShowFields
+    ? secondField !== undefined
+      ? secondField
+        ? resolvedFields.slice(0, 2)
+        : resolvedFields.slice(0, 1)
+      : hasCustomFields
+        ? resolvedFields
+        : resolvedFields.slice(0, 1)
     : [];
 
   const collectFieldValues = (): Record<string, string> => {
@@ -176,7 +187,7 @@ export const Alert: React.FC<AlertProps> = ({
                         type={field.type ?? 'text'}
                         value={currentVal}
                         placeholder={field.placeholder}
-                        aria-label={field.placeholder}
+                        aria-label={field.placeholder || 'Alert input'}
                         onChange={(e) => {
                           const nextVal = e.target.value;
                           if (onFieldChange) {

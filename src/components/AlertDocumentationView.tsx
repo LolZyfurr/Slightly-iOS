@@ -47,6 +47,30 @@ function DocCodeBlock({ label, code }: { label: string; code: string }) {
   );
 }
 
+const CONFIRMATION_USAGE = `import { useState } from 'react';
+import { AlertModal, Button } from 'slightly-ios';
+
+export function ConfirmQueueAlertExample() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button label="Start Queue" onClick={() => setOpen(true)} />
+      <AlertModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Start Queue with Auto-Upload?"
+        message="Render pending items and upload them when finished."
+        actions={[
+          { id: 'confirm', label: 'Start Queue', role: 'default' },
+          { id: 'cancel', label: 'Cancel', role: 'cancel' },
+        ]}
+        onAction={(action) => console.log(action.label)}
+      />
+    </>
+  );
+}`;
+
 const MODAL_USAGE = `import { useState } from 'react';
 import { AlertModal, Button } from 'slightly-ios';
 
@@ -63,6 +87,10 @@ export function SignInAlertExample() {
         message="Enter your studio username and passcode."
         showTextField
         secondField
+        fields={[
+          { id: 'username', placeholder: 'Username', value: '' },
+          { id: 'passcode', placeholder: 'Passcode', value: '', type: 'password' },
+        ]}
         actions={[
           { id: 'confirm', label: 'Continue', role: 'default' },
           { id: 'cancel', label: 'Cancel', role: 'cancel' },
@@ -90,7 +118,7 @@ export function AlertDocumentationView({ onOpenPreview }: AlertDocumentationView
             Liquid Glass confirmation and prompt dialog mapped from Figma node{' '}
             <code className="rounded bg-[#EEF0F5] px-1.5 py-0.5 font-mono text-xs">63:2771</code>,
             with left-aligned SF Pro header copy, optional 1–2 grouped{' '}
-            <code className="font-mono text-xs">52px</code> text fields, and{' '}
+            <code className="font-mono text-xs">52px</code> text fields (disabled by default), and{' '}
             <code className="font-mono text-xs">48px</code> stacked or side-by-side action pills.
           </p>
         </div>
@@ -106,8 +134,20 @@ export function AlertDocumentationView({ onOpenPreview }: AlertDocumentationView
       </header>
 
       <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-[#111318]">Confirmation Alert (Default)</h2>
+        <p className="text-sm leading-relaxed text-[#4B5565]">
+          By default, <code className="font-mono text-xs">showTextField</code> is{' '}
+          <code className="font-mono text-xs">false</code> so confirmation dialogs render only the
+          title, message, and action pills.
+        </p>
+        <DocCodeBlock label="ConfirmQueueAlertExample.tsx" code={CONFIRMATION_USAGE} />
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-lg font-semibold text-[#111318]">Prompt Dialog &amp; Field Capture</h2>
         <p className="text-sm leading-relaxed text-[#4B5565]">
+          Pass <code className="font-mono text-xs">fields</code> or{' '}
+          <code className="font-mono text-xs">showTextField</code> when an alert needs text inputs.
           The <code className="font-mono text-xs">onAction(action, fieldValues)</code> callback
           returns a live map of all visible text field values alongside the selected{' '}
           <code className="font-mono text-xs">default</code>,{' '}
