@@ -1,0 +1,354 @@
+{
+  "name": "NoxBridge",
+  "styles": {
+    "S:12f1f563c22531f33ea0bacb50d76845d074ec44,12635:105": {
+      "name": "Subheadline/Regular",
+      "styleType": "TEXT"
+    }
+  },
+  "variables": {
+    "VariableID:a2a887a78db2624665e93ec4f131d7c56da46f24/13276:45": {
+      "id": "VariableID:a2a887a78db2624665e93ec4f131d7c56da46f24/13276:45",
+      "name": "Accents/Blue",
+      "resolvedType": "COLOR"
+    },
+    "VariableID:1d12088ea111663686debc957cec7e367e702a7a/13276:70": {
+      "id": "VariableID:1d12088ea111663686debc957cec7e367e702a7a/13276:70",
+      "name": "Grays/White",
+      "resolvedType": "COLOR"
+    },
+    "VariableID:5a39a24e5d2c94bfe2b47cc244b0b5572ded649f/12635:7": {
+      "id": "VariableID:5a39a24e5d2c94bfe2b47cc244b0b5572ded649f/12635:7",
+      "name": "Typography/Letter spacing/Subheadline",
+      "resolvedType": "FLOAT"
+    },
+    "VariableID:76238484104d6ae8dc5e84300ca4a2d42df322dc/12466:2824": {
+      "id": "VariableID:76238484104d6ae8dc5e84300ca4a2d42df322dc/12466:2824",
+      "name": "Size/Subheadline",
+      "resolvedType": "FLOAT"
+    },
+    "VariableID:68fd1459f0c6fe31a75da26fc334161892e9614b/12635:11": {
+      "id": "VariableID:68fd1459f0c6fe31a75da26fc334161892e9614b/12635:11",
+      "name": "Typography/Font Weight/Regular",
+      "resolvedType": "STRING"
+    },
+    "VariableID:693766e50e331ee55a92b992688ff8ab8d35c14d/12460:2219": {
+      "id": "VariableID:693766e50e331ee55a92b992688ff8ab8d35c14d/12460:2219",
+      "name": "Typography/Font family/SF Pro",
+      "resolvedType": "STRING"
+    },
+    "VariableID:351b6fb4ddd5cc6ac8315600d683181a05bd7c44/12466:2937": {
+      "id": "VariableID:351b6fb4ddd5cc6ac8315600d683181a05bd7c44/12466:2937",
+      "name": "Leading/Subheadline",
+      "resolvedType": "FLOAT"
+    }
+  },
+  "document": {
+    "id": "0:0",
+    "name": "NoxBridge",
+    "type": "DOCUMENT",
+    "children": [
+      {
+        "id": "0:1",
+        "name": "Page 1",
+        "type": "CANVAS",
+        "children": [
+          {
+            "id": "61:951",
+            "name": "Button - Content Area",
+            "type": "INSTANCE",
+            "visible": true,
+            "absoluteBoundingBox": {
+              "x": 5506,
+              "y": 2450,
+              "width": 66,
+              "height": 28
+            },
+            "constraints": {
+              "horizontal": "MIN",
+              "vertical": "MIN"
+            },
+            "clipsContent": false,
+            "opacity": 1,
+            "blendMode": "PASS_THROUGH",
+            "layoutMode": "HORIZONTAL",
+            "layoutWrap": "NO_WRAP",
+            "primaryAxisAlignItems": "CENTER",
+            "counterAxisAlignItems": "CENTER",
+            "itemSpacing": 3,
+            "counterAxisSpacing": 0,
+            "paddingTop": 4,
+            "paddingRight": 10,
+            "paddingBottom": 4,
+            "paddingLeft": 10,
+            "layoutPositioning": "AUTO",
+            "layoutSizingHorizontal": "HUG",
+            "layoutSizingVertical": "HUG",
+            "cornerRadius": 1000,
+            "cornerSmoothing": 0.6000000238418579,
+            "fills": [
+              {
+                "type": "SOLID",
+                "visible": true,
+                "opacity": 1,
+                "blendMode": "NORMAL",
+                "color": {
+                  "r": 0,
+                  "g": 0.5333333611488342,
+                  "b": 1
+                },
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:a2a887a78db2624665e93ec4f131d7c56da46f24/13276:45"
+                  }
+                }
+              }
+            ],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "INSIDE",
+            "effects": [],
+            "boundVariables": {
+              "fills": [
+                {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:a2a887a78db2624665e93ec4f131d7c56da46f24/13276:45"
+                }
+              ]
+            },
+            "componentProperties": {
+              "Symbol#5473:145": {
+                "type": "TEXT",
+                "value": "􀊄"
+              },
+              "Label#488:0": {
+                "type": "TEXT",
+                "value": "Play"
+              },
+              "Size": {
+                "value": "Small",
+                "type": "VARIANT",
+                "boundVariables": {}
+              },
+              "Style": {
+                "value": "Bordered - Prominent",
+                "type": "VARIANT",
+                "boundVariables": {}
+              },
+              "Label Style": {
+                "value": "Title and Icon",
+                "type": "VARIANT",
+                "boundVariables": {}
+              },
+              "Is Enabled": {
+                "value": "True",
+                "type": "VARIANT",
+                "boundVariables": {}
+              },
+              "Destructive": {
+                "value": "False",
+                "type": "VARIANT",
+                "boundVariables": {}
+              }
+            },
+            "children": [
+              {
+                "id": "I61:951;488:49795",
+                "name": "Symbol",
+                "type": "TEXT",
+                "visible": true,
+                "absoluteBoundingBox": {
+                  "x": 5516,
+                  "y": 2454,
+                  "width": 14,
+                  "height": 20
+                },
+                "constraints": {
+                  "horizontal": "MIN",
+                  "vertical": "MIN"
+                },
+                "opacity": 1,
+                "blendMode": "PASS_THROUGH",
+                "layoutPositioning": "AUTO",
+                "layoutSizingHorizontal": "HUG",
+                "layoutSizingVertical": "HUG",
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "visible": true,
+                    "opacity": 1,
+                    "blendMode": "NORMAL",
+                    "color": {
+                      "r": 1,
+                      "g": 1,
+                      "b": 1
+                    },
+                    "boundVariables": {
+                      "color": {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:1d12088ea111663686debc957cec7e367e702a7a/13276:70"
+                      }
+                    }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 0,
+                "strokeAlign": "CENTER",
+                "effects": [],
+                "styles": {
+                  "text": "S:12f1f563c22531f33ea0bacb50d76845d074ec44,12635:105"
+                },
+                "boundVariables": {
+                  "fills": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1d12088ea111663686debc957cec7e367e702a7a/13276:70"
+                    }
+                  ],
+                  "letterSpacing": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:5a39a24e5d2c94bfe2b47cc244b0b5572ded649f/12635:7"
+                    }
+                  ],
+                  "fontSize": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:76238484104d6ae8dc5e84300ca4a2d42df322dc/12466:2824"
+                    }
+                  ],
+                  "fontStyle": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:68fd1459f0c6fe31a75da26fc334161892e9614b/12635:11"
+                    }
+                  ],
+                  "fontFamily": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:693766e50e331ee55a92b992688ff8ab8d35c14d/12460:2219"
+                    }
+                  ],
+                  "lineHeight": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:351b6fb4ddd5cc6ac8315600d683181a05bd7c44/12466:2937"
+                    }
+                  ]
+                },
+                "characters": "􀊄",
+                "style": {
+                  "fontFamily": "SF Pro",
+                  "fontWeight": 400,
+                  "fontSize": 15,
+                  "lineHeightPx": 20,
+                  "letterSpacing": -0.23000000417232513,
+                  "textAlignHorizontal": "CENTER",
+                  "textAlignVertical": "CENTER",
+                  "textAutoResize": "WIDTH_AND_HEIGHT"
+                }
+              },
+              {
+                "id": "I61:951;488:49796",
+                "name": "Label",
+                "type": "TEXT",
+                "visible": true,
+                "absoluteBoundingBox": {
+                  "x": 5533,
+                  "y": 2454,
+                  "width": 29,
+                  "height": 20
+                },
+                "constraints": {
+                  "horizontal": "MIN",
+                  "vertical": "MIN"
+                },
+                "opacity": 1,
+                "blendMode": "PASS_THROUGH",
+                "layoutPositioning": "AUTO",
+                "layoutSizingHorizontal": "HUG",
+                "layoutSizingVertical": "HUG",
+                "fills": [
+                  {
+                    "type": "SOLID",
+                    "visible": true,
+                    "opacity": 1,
+                    "blendMode": "NORMAL",
+                    "color": {
+                      "r": 1,
+                      "g": 1,
+                      "b": 1
+                    },
+                    "boundVariables": {
+                      "color": {
+                        "type": "VARIABLE_ALIAS",
+                        "id": "VariableID:1d12088ea111663686debc957cec7e367e702a7a/13276:70"
+                      }
+                    }
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 0,
+                "strokeAlign": "CENTER",
+                "effects": [],
+                "styles": {
+                  "text": "S:12f1f563c22531f33ea0bacb50d76845d074ec44,12635:105"
+                },
+                "boundVariables": {
+                  "fills": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:1d12088ea111663686debc957cec7e367e702a7a/13276:70"
+                    }
+                  ],
+                  "letterSpacing": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:5a39a24e5d2c94bfe2b47cc244b0b5572ded649f/12635:7"
+                    }
+                  ],
+                  "fontSize": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:76238484104d6ae8dc5e84300ca4a2d42df322dc/12466:2824"
+                    }
+                  ],
+                  "fontStyle": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:68fd1459f0c6fe31a75da26fc334161892e9614b/12635:11"
+                    }
+                  ],
+                  "fontFamily": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:693766e50e331ee55a92b992688ff8ab8d35c14d/12460:2219"
+                    }
+                  ],
+                  "lineHeight": [
+                    {
+                      "type": "VARIABLE_ALIAS",
+                      "id": "VariableID:351b6fb4ddd5cc6ac8315600d683181a05bd7c44/12466:2937"
+                    }
+                  ]
+                },
+                "characters": "Play",
+                "style": {
+                  "fontFamily": "SF Pro",
+                  "fontWeight": 400,
+                  "fontSize": 15,
+                  "lineHeightPx": 20,
+                  "letterSpacing": -0.23000000417232513,
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

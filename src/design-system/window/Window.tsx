@@ -41,6 +41,8 @@ export interface WindowProps {
   sizeBounds?: WindowSizeBounds;
   cornerRadius?: number;
   showScrollbar?: boolean;
+  /** Render the outer desktop drop shadow around the shell (set false when filling a native OS window flush). */
+  showOuterShadow?: boolean;
   /** Emits Electron `-webkit-app-region: drag` on the title bar and `no-drag` on controls. */
   electronDragRegion?: boolean;
   glass?: FigmaGlassTokens;
@@ -105,6 +107,7 @@ export function Window({
   sizeBounds,
   cornerRadius = 16,
   showScrollbar = true,
+  showOuterShadow = true,
   electronDragRegion = true,
   glass = FIGMA_GLASS_DEFAULTS,
   backdropRef,
@@ -383,7 +386,11 @@ export function Window({
     </div>
   );
 
-  const outerShadow = active ? palette.shadowActive : palette.shadowInactive;
+  const outerShadow = showOuterShadow
+    ? active
+      ? palette.shadowActive
+      : palette.shadowInactive
+    : 'none';
 
   if (surface === 'glass') {
     return (

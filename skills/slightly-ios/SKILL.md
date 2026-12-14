@@ -120,8 +120,10 @@ app.whenReady().then(() => {
     createSlightlyWindowOptions({
       width: 840,
       height: 400,
-      mode: 'light',
-      surface: 'glass', // enables transparent + macOS vibrancy
+      mode: 'dark',
+      surface: 'glass',   // sets transparent: true, backgroundColor: '#00000000'
+      transparent: true,  // pass explicitly even with surface: 'solid' if rounded corners show desktop
+      thickFrame: false,  // removes the 1px Windows DWM border on transparent frameless windows
       preload: path.join(__dirname, 'preload.js'),
     })
   );
@@ -140,7 +142,18 @@ import { exposeSlightlyWindowBridge } from 'slightly-ios/electron';
 exposeSlightlyWindowBridge(contextBridge, ipcRenderer);
 ```
 
-**3. Renderer `App.tsx`:**
+**3. Root CSS (`index.css` — Required for Transparent Windows):**
+```css
+/* Or inject SLIGHTLY_TRANSPARENT_HOST_CSS from 'slightly-ios/electron' */
+html, body, #root {
+  background: transparent !important;
+  background-color: transparent !important;
+  margin: 0;
+  padding: 0;
+}
+```
+
+**4. Renderer `App.tsx`:**
 ```tsx
 import 'slightly-ios/styles.css';
 import { Window } from 'slightly-ios';
@@ -150,8 +163,12 @@ export function App() {
   return (
     <Window
       title="My App"
+      mode="dark"
       windowType="sidebar"
       surface="glass"
+      width="100%"
+      height="100%"
+      showOuterShadow={false}
       {...getSlightlyWindowHandlers()}
     >
       <div>Desktop workspace content</div>
@@ -160,12 +177,19 @@ export function App() {
 }
 ```
 
+> **Preventing Black / Hairline Borders Around Transparent Electron Windows:**
+> - **Opaque root CSS**: Never leave a dark `background-color` on `html`, `body`, or `#root` when using rounded `<Window>` corners (`cornerRadius > 0`) or outer wrapper padding.
+> - **Windows DWM artifacts**: Always pair `transparent: true` with `backgroundColor: '#00000000'`, `hasShadow: false`, and `thickFrame: false` (all handled by `createSlightlyWindowOptions({ transparent: true })` on `win32`). Note that Electron `vibrancy` only blurs the OS desktop on macOS; on Windows/Linux, `backdrop-filter` / `LiquidGlassSurface` refracts DOM content inside the window only.
+> - **Flush vs. floating**: Use `width="100%" height="100%" showOuterShadow={false}` with zero wrapper padding when `<Window>` fills the `BrowserWindow` bounds, or size the `BrowserWindow` larger with `padding: 24px` around `<Window>` if you want the CSS drop shadow visible over a transparent background.
+
 ---
 
 ## 3. UI Composition Rules for Slightly iOS
 
 1. **Always import `slightly-ios/styles.css`** (or load `lib/slightly-ios.css` via jsDelivr) in every web/Electron renderer app so Tailwind utilities, `.font-sf-pro`, scoped `box-sizing`, and `@keyframes siSheetIn` resolve properly.
 2. **Use `backdropRef` for cross-browser Liquid Glass optics**: When placing `ActionSheet`, `ContextMenu`, `TabBar`, `Slider`, `ToggleSwitch`, `SegmentedControl` (`surface="glass"`), `Window` (`surface="glass"`), or `LiquidGlassSurface` over rich wallpaper or scrollable artwork, pass a `backdropRef` pointing to the underlying backdrop container and a `backdropRevision` key when the backdrop theme changes. This enables full SVG chromatic dispersion and rim refraction across Chrome, Safari, and Firefox.
-3. **Stick to Figma-faithful props & defaults**: Never hand-code duplicate iOS glass CSS when a Slightly iOS component or token helper (`FIGMA_*_DEFAULTS`, `generate*CssTokens`) already provides it.
-4. **Use `<Typography>` for all iOS text hierarchy**: Choose from the 10 calibrated SF Pro scales (`large-title`, `title-1`..`title-3`, `headline`, `body`, `callout`, `subheadline`, `footnote`, `caption-1`, `caption-2`) and semantic colors (`primary`, `secondary`, `tertiary`, `accent`, `destructive`).
-5. **Preserve accessibility & reduced motion**: Provide meaningful `ariaLabel` props on `Slider`, `ToggleSwitch`, `TabBar`, and `SegmentedControl`, and never override `prefers-reduced-motion`.
+3. **Stick to Figma-faithful props & defaults**: Never hand-code duplicate iOS glass CSS or custom dark pill outlines when a Slightly iOS component (`Button` `glass` / `bordered` / `bordered-prominent`, `PopupButton` `glass` / `content-area`, `SegmentedControl` `standard` / `glass`) or token helper (`FIGMA_*_DEFAULTS`, `generate*CssTokens`) already provides it.
+4. **Use Grouped Inset Hierarchy instead of Nested Box Borders**: Build sections with `Backgrounds - Grouped` (`--si-color-bg-grouped-secondary` `#FFFFFF` light / `#1C1C1E` dark) and separate stacked rows with hairline `0.5px`–`1px` `Separators` (`--si-color-separators-non-opaque`) rather than wrapping every `Slider` or `ToggleSwitch` in its own bordered rectangle.
+5. **Keep Row Control Alignment Consistent**: Keep row labels left-aligned and trailing interactive controls (`ToggleSwitch`, `PopupButton`, `Slider` value readouts) right-aligned consistently across every section.
+6. **Use `<Typography>` for all iOS text hierarchy**: Choose from the 10 calibrated SF Pro scales (`large-title`, `title-1`..`title-3`, `headline`, `body`, `callout`, `subheadline`, `footnote`, `caption-1`, `caption-2`) and semantic colors (`primary`, `secondary`, `tertiary`, `accent`, `destructive`).
+7. **Preserve accessibility & reduced motion**: Provide meaningful `ariaLabel` props on `Slider`, `ToggleSwitch`, `TabBar`, and `SegmentedControl`, and never override `prefers-reduced-motion`.

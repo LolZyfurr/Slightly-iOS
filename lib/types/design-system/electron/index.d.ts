@@ -21,6 +21,24 @@ export interface SlightlyElectronWindowOptions {
     maxHeight?: number;
     mode?: WindowMode;
     surface?: WindowSurface;
+    /**
+     * Enable native `BrowserWindow` alpha transparency (`transparent: true` + `backgroundColor: '#00000000'`).
+     * Defaults to `true` when `surface === 'glass'`. Set to `true` even with `surface: 'solid'` if your
+     * `<Window>` uses rounded corners (`cornerRadius > 0`) or outer shadow padding inside Electron.
+     */
+    transparent?: boolean;
+    /**
+     * Native OS drop shadow (`hasShadow`). On Windows/Linux, defaults to `false` when `transparent` is `true`
+     * so DWM does not render a rectangular border/shadow box around custom rounded or transparent windows.
+     */
+    hasShadow?: boolean;
+    /**
+     * Windows/Linux `thickFrame` flag. Pass `false` on Windows when rendering a frameless transparent window
+     * to remove the 1px DWM border around the `BrowserWindow` bounds.
+     */
+    thickFrame?: boolean;
+    /** Native macOS rounded corners option (default: `true`). */
+    roundedCorners?: boolean;
     preload?: string;
     /** Optional macOS vibrancy material when `surface === 'glass'`. */
     macVibrancy?: 'under-window' | 'hud' | 'popover' | 'sidebar' | 'fullscreen-ui' | 'content' | 'header';
@@ -29,6 +47,13 @@ export interface SlightlyElectronWindowOptions {
     /** Platform hint for testing or cross-platform builds (defaults to `process.platform`). */
     platform?: string;
 }
+/**
+ * Required root CSS when running a transparent frameless `<Window>` inside Electron.
+ * Prevents the browser's `html`, `body`, or `#root` background from painting an opaque rectangle
+ * behind the rounded `<Window>` shell.
+ */
+export declare const SLIGHTLY_TRANSPARENT_HOST_CSS = "html, body, #root {\n  background: transparent !important;\n  background-color: transparent !important;\n  margin: 0;\n  padding: 0;\n}";
+export declare function getSlightlyTransparentHostCss(): string;
 export interface ElectronBrowserWindowLike {
     close(): void;
     minimize(): void;

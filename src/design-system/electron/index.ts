@@ -31,6 +31,24 @@ export interface SlightlyElectronWindowOptions {
   maxHeight?: number;
   mode?: WindowMode;
   surface?: WindowSurface;
+  /**
+   * Enable native `BrowserWindow` alpha transparency (`transparent: true` + `backgroundColor: '#00000000'`).
+   * Defaults to `true` when `surface === 'glass'`. Set to `true` even with `surface: 'solid'` if your
+   * `<Window>` uses rounded corners (`cornerRadius > 0`) or outer shadow padding inside Electron.
+   */
+  transparent?: boolean;
+  /**
+   * Native OS drop shadow (`hasShadow`). On Windows/Linux, defaults to `false` when `transparent` is `true`
+   * so DWM does not render a rectangular border/shadow box around custom rounded or transparent windows.
+   */
+  hasShadow?: boolean;
+  /**
+   * Windows/Linux `thickFrame` flag. Pass `false` on Windows when rendering a frameless transparent window
+   * to remove the 1px DWM border around the `BrowserWindow` bounds.
+   */
+  thickFrame?: boolean;
+  /** Native macOS rounded corners option (default: `true`). */
+  roundedCorners?: boolean;
   preload?: string;
   /** Optional macOS vibrancy material when `surface === 'glass'`. */
   macVibrancy?:
@@ -45,6 +63,22 @@ export interface SlightlyElectronWindowOptions {
   resizable?: boolean;
   /** Platform hint for testing or cross-platform builds (defaults to `process.platform`). */
   platform?: string;
+}
+
+/**
+ * Required root CSS when running a transparent frameless `<Window>` inside Electron.
+ * Prevents the browser's `html`, `body`, or `#root` background from painting an opaque rectangle
+ * behind the rounded `<Window>` shell.
+ */
+export const SLIGHTLY_TRANSPARENT_HOST_CSS = `html, body, #root {
+  background: transparent !important;
+  background-color: transparent !important;
+  margin: 0;
+  padding: 0;
+}`;
+
+export function getSlightlyTransparentHostCss(): string {
+  return SLIGHTLY_TRANSPARENT_HOST_CSS;
 }
 
 export interface ElectronBrowserWindowLike {
@@ -98,6 +132,10 @@ export function createSlightlyWindowOptions(
     maxHeight,
     mode = 'light',
     surface = 'solid',
+    transparent,
+    hasShadow,
+    thickFrame,
+    roundedCorners = true,
     preload,
     macVibrancy = 'under-window',
     resizable = true,
@@ -105,8 +143,16 @@ export function createSlightlyWindowOptions(
   } = options;
 
   const isGlass = surface === 'glass';
+  const isTransparent = transparent ?? isGlass;
   const isMac = platform === 'darwin';
   const palette = FIGMA_WINDOW_COLORS[mode];
+  const resolvedHasShadow = hasShadow ?? (isTransparent && !isMac ? false : true);
+  const resolvedThickFrame =
+    thickFrame !== undefined
+      ? thickFrame
+      : isTransparent && platform === 'win32'
+        ? false
+        : undefined;
 
   const base: Record<string, unknown> = {
     width: clampWindowWidth(width, { min: minWidth, max: maxWidth }),
@@ -117,9 +163,11 @@ export function createSlightlyWindowOptions(
     ...(maxHeight !== undefined ? { maxHeight } : {}),
     frame: false,
     resizable,
-    transparent: isGlass,
-    roundedCorners: true,
-    backgroundColor: isGlass ? '#00000000' : palette.windowBackground,
+    transparent: isTransparent,
+    hasShadow: resolvedHasShadow,
+    ...(resolvedThickFrame !== undefined ? { thickFrame: resolvedThickFrame } : {}),
+    roundedCorners,
+    backgroundColor: isTransparent ? '#00000000' : palette.windowBackground,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

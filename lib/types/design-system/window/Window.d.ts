@@ -18,6 +18,8 @@ export interface WindowProps {
     sizeBounds?: WindowSizeBounds;
     cornerRadius?: number;
     showScrollbar?: boolean;
+    /** Render the outer desktop drop shadow around the shell (set false when filling a native OS window flush). */
+    showOuterShadow?: boolean;
     /** Emits Electron `-webkit-app-region: drag` on the title bar and `no-drag` on controls. */
     electronDragRegion?: boolean;
     glass?: FigmaGlassTokens;
@@ -36,4 +38,4 @@ export interface WindowProps {
  * Slightly iOS Window component implementing Figma node 56:5129 ("Windows - Composed")
  * for Electron desktop apps and floating web panels.
  */
-export declare function Window({ title, subtitle, showSubtitle, edited, showSymbol, symbol, mode, active, windowType, surface, width, height, sizeBounds, cornerRadius, showScrollbar, electronDragRegion, glass, backdropRef, backdropRevision, sidebarContent, toolbarContent, onClose, onMinimize, onZoom, onTitleBarPointerDown, children, className, }: WindowProps): import("react").JSX.Element;
+export declare function Window({ title, subtitle, showSubtitle, edited, showSymbol, symbol, mode, active, windowType, surface, width, height, sizeBounds, cornerRadius, showScrollbar, showOuterShadow, electronDragRegion, glass, backdropRef, backdropRevision, sidebarContent, toolbarContent, onClose, onMinimize, onZoom, onTitleBarPointerDown, children, className, }: WindowProps): import("react").JSX.Element;

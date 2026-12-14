@@ -6,7 +6,7 @@
 
 - **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 24 React components & foundations + `LiquidGlassSurface` + optical glass engine + all token helpers.
 - **`slightly-ios/tokens`** (`lib/tokens.js` / `.cjs`): Zero-React, Node-safe tokens, defaults, state helpers, and JSX/CSS code generators.
-- **`slightly-ios/electron`** (`lib/electron.js` / `.cjs`): `createSlightlyWindowOptions`, `registerSlightlyWindowIpc`, `createSlightlyPreloadBridge`, `exposeSlightlyWindowBridge`, `getSlightlyWindowHandlers`, `SLIGHTLY_IPC_CHANNELS`.
+- **`slightly-ios/electron`** (`lib/electron.js` / `.cjs`): `createSlightlyWindowOptions`, `registerSlightlyWindowIpc`, `createSlightlyPreloadBridge`, `exposeSlightlyWindowBridge`, `getSlightlyWindowHandlers`, `SLIGHTLY_IPC_CHANNELS`, `SLIGHTLY_TRANSPARENT_HOST_CSS`, `getSlightlyTransparentHostCss`.
 - **`slightly-ios/standalone`** (`lib/slightly-ios.standalone.js`): Self-contained browser ESM with bundled React 19, ReactDOM, Lucide icons, `renderSlightlyIOS()`, and `injectSlightlyIOSStyles()`.
 - **`slightly-ios/autoload`** (`lib/autoload.js`): GitHub SHA-resolving jsDelivr loader (`loadSlightlyIOS()`, `resolveLatestRef()`).
 - **`slightly-ios/styles.css`** (`lib/slightly-ios.css`): Scoped stylesheet with Tailwind utilities, `.font-sf-pro`, `--si-*` variables, and animations.
@@ -78,7 +78,7 @@ import { SegmentedControl } from 'slightly-ios';
 import { Window } from 'slightly-ios';
 ```
 
-- **Props**: `title?`, `subtitle?`, `showSubtitle?`, `edited?`, `showSymbol?`, `symbol?: 'document' | 'folder' | 'terminal' | 'layers' | 'sparkles'`, `mode?: 'light' | 'dark'`, `active?: boolean`, `windowType?: 'default-title' | 'sidebar' | 'toolbar' | 'frameless'`, `surface?: 'solid' | 'glass'`, `width?: number | string` (840), `height?: number | string` (400), `sizeBounds?: { minWidth?, maxWidth?, minHeight?, maxHeight? }`, `cornerRadius?: number` (16), `showScrollbar?: boolean`, `electronDragRegion?: boolean`, `glass?`, `backdropRef?`, `sidebarContent?`, `toolbarContent?`, `onClose?`, `onMinimize?`, `onZoom?`, `onTitleBarPointerDown?`, `children`.
+- **Props**: `title?`, `subtitle?`, `showSubtitle?`, `edited?`, `showSymbol?`, `symbol?: 'document' | 'folder' | 'terminal' | 'layers' | 'sparkles'`, `mode?: 'light' | 'dark'`, `active?: boolean`, `windowType?: 'default-title' | 'sidebar' | 'toolbar' | 'frameless'`, `surface?: 'solid' | 'glass'`, `width?: number | string` (840), `height?: number | string` (400), `sizeBounds?: { minWidth?, maxWidth?, minHeight?, maxHeight? }`, `cornerRadius?: number` (16), `showScrollbar?: boolean`, `showOuterShadow?: boolean` (true), `electronDragRegion?: boolean`, `glass?`, `backdropRef?`, `sidebarContent?`, `toolbarContent?`, `onClose?`, `onMinimize?`, `onZoom?`, `onTitleBarPointerDown?`, `children`.
 
 ## 9. Button
 

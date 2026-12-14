@@ -56,9 +56,11 @@ import {
 import * as tokensOnly from '../tokens';
 import {
   SLIGHTLY_IPC_CHANNELS,
+  SLIGHTLY_TRANSPARENT_HOST_CSS,
   createSlightlyPreloadBridge,
   createSlightlyWindowOptions,
   exposeSlightlyWindowBridge,
+  getSlightlyTransparentHostCss,
   getSlightlyWindowHandlers,
   registerSlightlyWindowIpc,
 } from './index';
@@ -236,6 +238,32 @@ test('Electron createSlightlyWindowOptions configures solid and glass BrowserWin
   assert.equal(bounded.height, 700);
   assert.equal(bounded.minWidth, 300);
   assert.equal(bounded.maxWidth, 1000);
+
+  const transparentWin32 = createSlightlyWindowOptions({
+    mode: 'dark',
+    surface: 'solid',
+    transparent: true,
+    platform: 'win32',
+  });
+  assert.equal(transparentWin32.transparent, true);
+  assert.equal(transparentWin32.backgroundColor, '#00000000');
+  assert.equal(transparentWin32.hasShadow, false);
+  assert.equal(transparentWin32.thickFrame, false);
+  assert.equal(transparentWin32.vibrancy, undefined);
+
+  assert.ok(SLIGHTLY_TRANSPARENT_HOST_CSS.includes('background: transparent !important;'));
+  assert.equal(getSlightlyTransparentHostCss(), SLIGHTLY_TRANSPARENT_HOST_CSS);
+
+  const flushWindowSsr = renderToString(
+    React.createElement(Window, {
+      title: 'Flush Window',
+      mode: 'dark',
+      width: '100%',
+      height: '100%',
+      showOuterShadow: false,
+    })
+  );
+  assert.ok(flushWindowSsr.includes('box-shadow:none'));
 
   const customIconSsr = renderToString(
     React.createElement(
