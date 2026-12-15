@@ -57,3 +57,7 @@ export { ColorScheme, ColorSwatch } from './color-scheme/ColorScheme';
 export type { ColorSchemeProps, ColorSwatchProps } from './color-scheme/ColorScheme';
 export { TextField } from './text-field/TextField';
 export type { TextFieldProps } from './text-field/TextField';
+export { Toolbar, ToolbarButton, ToolbarButtonGroup, ToolbarPopupButton, ToolbarPullDownButton, ToolbarSegmentedControl, TOOLBAR_SYMBOLS, } from './toolbars/Toolbars';
+export type { ToolbarProps, ToolbarButtonProps, ToolbarButtonGroupProps, ToolbarPopupButtonProps, ToolbarPullDownButtonProps, ToolbarSegmentedControlProps, } from './toolbars/Toolbars';
+export { Menu } from './menu/Menu';
+export type { MenuProps, MenuSelectionEvent } from './menu/Menu';

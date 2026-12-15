@@ -468,6 +468,13 @@ function writeManifest(cssBytes) {
       'ColorScheme',
       'ColorSwatch',
       'TextField',
+      'Toolbar',
+      'ToolbarButton',
+      'ToolbarButtonGroup',
+      'ToolbarPopupButton',
+      'ToolbarPullDownButton',
+      'ToolbarSegmentedControl',
+      'Menu',
     ],
     exports: {
       '.': './lib/slightly-ios.js',

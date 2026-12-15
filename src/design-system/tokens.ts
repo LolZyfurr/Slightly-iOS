@@ -4,9 +4,7 @@
  * Safe to import in Node.js scripts, Electron main process, SSR build tools,
  * and design-token pipelines without React or DOM dependencies.
  */
-
 export * from './shared/glassTokens';
-
 export {
   FIGMA_ACTION_SHEET_DEFAULTS,
   FIGMA_TOKEN_CATALOG,
@@ -24,7 +22,6 @@ export type {
   ActionSheetConfig,
   FigmaTokenReference,
 } from './action-sheet/figmaTokens';
-
 export {
   FIGMA_CONTEXT_MENU_DEFAULTS,
   CONTEXT_MENU_TOKEN_CATALOG,
@@ -48,7 +45,6 @@ export type {
   ContextMenuConfig,
   ContextMenuTokenReference,
 } from './context-menu/contextMenuTokens';
-
 export {
   FIGMA_SLIDER_DEFAULTS,
   SLIDER_ACCENT_COLORS,
@@ -68,7 +64,6 @@ export type {
   SliderTokenReference,
   SliderVisualState,
 } from './slider/sliderTokens';
-
 export {
   FIGMA_TOGGLE_SWITCH_DEFAULTS,
   TOGGLE_ACCENT_COLORS,
@@ -84,7 +79,6 @@ export type {
   ToggleSwitchTokenReference,
   ToggleSwitchVisualState,
 } from './toggle-switch/toggleSwitchTokens';
-
 export {
   FIGMA_TAB_BAR_DEFAULTS,
   FIGMA_TAB_BAR_GLASS_DEFAULTS,
@@ -108,7 +102,6 @@ export type {
   TabBarTokenReference,
   TabBarType,
 } from './tab-bar/tabBarTokens';
-
 export {
   FIGMA_SF_PRO_STACK,
   FIGMA_TYPOGRAPHY_DEFAULTS,
@@ -140,7 +133,6 @@ export type {
   TypographyTokenSpecItem,
   TypographyVariant,
 } from './typography/typographyTokens';
-
 export {
   FIGMA_SEGMENTED_CONTROL_COLORS,
   FIGMA_SEGMENTED_CONTROL_DEFAULTS,
@@ -165,7 +157,6 @@ export type {
   SegmentedControlSurface,
   SegmentedControlTokenSpecItem,
 } from './segmented-control/segmentedControlTokens';
-
 export {
   DEFAULT_CUSTOM_WINDOW_BOUNDS,
   FIGMA_WINDOW_COLORS,
@@ -190,7 +181,6 @@ export type {
   WindowTokenSpecItem,
   WindowType,
 } from './window/windowTokens';
-
 export {
   BUTTON_ACCENT_COLORS,
   BUTTON_DESTRUCTIVE_COLOR,
@@ -219,7 +209,6 @@ export type {
   ButtonSymbolName,
   ButtonTokenSpecItem,
 } from './button/buttonTokens';
-
 export {
   FIGMA_SCROLLBAR_ARCHETYPES,
   FIGMA_SCROLLBAR_COLORS,
@@ -247,7 +236,6 @@ export type {
   ScrollbarOrientation,
   ScrollbarTokenSpecItem,
 } from './scrollbar/scrollbarTokens';
-
 export {
   COMBO_BOX_TOKEN_CATALOG,
   DEFAULT_COMBO_BOX_OPTIONS,
@@ -274,7 +262,6 @@ export type {
   ComboBoxStatePreview,
   ComboBoxTokenSpecItem,
 } from './combo-box/comboBoxTokens';
-
 export {
   FIGMA_SEARCH_BAR_ARCHETYPES,
   FIGMA_SEARCH_BAR_COLORS,
@@ -296,7 +283,6 @@ export type {
   SearchBarVariant,
   SearchBarVariantMetrics,
 } from './search-bar/searchBarTokens';
-
 export {
   FIGMA_STEPPER_ARCHETYPES,
   FIGMA_STEPPER_COLORS,
@@ -321,7 +307,6 @@ export type {
   StepperVariant,
   StepperVariantMetrics,
 } from './stepper/stepperTokens';
-
 export {
   DEFAULT_POPUP_BUTTON_OPTIONS,
   FIGMA_POPUP_BUTTON_ARCHETYPES,
@@ -350,7 +335,6 @@ export type {
   PopupButtonVariant,
   PopupButtonVariantMetrics,
 } from './popup-button/popupButtonTokens';
-
 export {
   DEFAULT_CHECKBOX_ITEMS,
   DEFAULT_RADIO_OPTIONS,
@@ -377,7 +361,6 @@ export type {
   SelectionControlsTokenSpecItem,
   SelectionOption,
 } from './selection-controls/selectionControlsTokens';
-
 export {
   FIGMA_NOTIFICATION_COLORS,
   FIGMA_NOTIFICATION_DEFAULTS,
@@ -397,7 +380,6 @@ export type {
   NotificationStackCount,
   NotificationTokenSpecItem,
 } from './notification/notificationTokens';
-
 export {
   FIGMA_SPINNER_COLORS,
   FIGMA_SPINNER_DEFAULTS,
@@ -415,7 +397,6 @@ export type {
   SpinnerSizeMetrics,
   SpinnerTokenSpecItem,
 } from './spinner/spinnerTokens';
-
 export {
   FIGMA_PROGRESS_BAR_COLORS,
   FIGMA_PROGRESS_BAR_DEFAULTS,
@@ -434,7 +415,6 @@ export type {
   ProgressBarMode,
   ProgressBarTokenSpecItem,
 } from './progress-bar/progressBarTokens';
-
 export {
   FIGMA_TOOLTIP_COLORS,
   FIGMA_TOOLTIP_DEFAULTS,
@@ -450,7 +430,6 @@ export type {
   TooltipPlacement,
   TooltipTokenSpecItem,
 } from './tooltip/tooltipTokens';
-
 export {
   FIGMA_POPOVER_COLORS,
   FIGMA_POPOVER_DEFAULTS,
@@ -468,7 +447,6 @@ export type {
   PopoverMode,
   PopoverTokenSpecItem,
 } from './popover/popoverTokens';
-
 export {
   FIGMA_SHEET_COLORS,
   FIGMA_SHEET_DEFAULTS,
@@ -486,7 +464,6 @@ export type {
   SheetSizePreset,
   SheetTokenSpecItem,
 } from './sheet/sheetTokens';
-
 export {
   ALERT_TOKEN_CATALOG,
   FIGMA_ALERT_COLORS,
@@ -510,7 +487,6 @@ export type {
   AlertTextFieldSpec,
   AlertTokenSpecItem,
 } from './alert/alertTokens';
-
 export {
   COLOR_SCHEME_TOKEN_CATALOG,
   FIGMA_COLOR_SCHEME_DEFAULTS,
@@ -543,7 +519,6 @@ export type {
   ColorSchemeTokenSpecItem,
   RgbaTuple,
 } from './color-scheme/colorSchemeTokens';
-
 export {
   FIGMA_TEXT_FIELD_ARCHETYPES,
   FIGMA_TEXT_FIELD_COLORS,
@@ -565,6 +540,62 @@ export type {
   TextFieldVariant,
   TextFieldVariantMetrics,
 } from './text-field/textFieldTokens';
+export {
+  DEFAULT_TOOLBAR_GROUP_ITEMS,
+  DEFAULT_TOOLBAR_POPUP_OPTIONS,
+  DEFAULT_TOOLBAR_PULLDOWN_OPTIONS,
+  DEFAULT_TOOLBAR_SEGMENTED_ITEMS,
+  FIGMA_TOOLBAR_COLORS,
+  FIGMA_TOOLBAR_GLASS_MATERIAL,
+  FIGMA_TOOLBAR_METRICS,
+  FIGMA_TOOLBARS_DEFAULTS,
+  TOOLBARS_TOKEN_CATALOG,
+  generateToolbarsCssTokens,
+  generateToolbarsJsx,
+  isToolbarSeparatorVisible,
+  resolveToolbarButtonGroupWidth,
+  resolveToolbarSegmentedWidth,
+} from './toolbars/toolbarsTokens';
+export type {
+  ToolbarButtonItem,
+  ToolbarElementKind,
+  ToolbarGlassMaterialSpec,
+  ToolbarMode,
+  ToolbarOption,
+  ToolbarSymbolName,
+  ToolbarsConfig,
+  ToolbarsTokenSpecItem,
+} from './toolbars/toolbarsTokens';
+export {
+  DEFAULT_MENU_ENTRIES,
+  FIGMA_MENU_COLORS,
+  FIGMA_MENU_DEFAULTS,
+  FIGMA_MENU_GLASS_MATERIAL,
+  FIGMA_MENU_METRICS,
+  MENU_TOKEN_CATALOG,
+  addMenuDemoItem,
+  addMenuSeparator,
+  clampMenuWidth,
+  generateMenuCssTokens,
+  generateMenuJsx,
+  moveMenuRow,
+  removeMenuRow,
+  splitMenuShortcutTokens,
+  updateMenuRow,
+} from './menu/menuTokens';
+export type {
+  MenuActionEntry,
+  MenuConfig,
+  MenuEntry,
+  MenuHeaderEntry,
+  MenuMode,
+  MenuRowState,
+  MenuSeparatorEntry,
+  MenuSubmenuEntry,
+  MenuSubmenuItem,
+  MenuSymbolName,
+  MenuTokenSpecItem,
+} from './menu/menuTokens';
 
 export const SLIGHTLY_IOS_COMPONENTS = Object.freeze([
   'action-sheet',
@@ -591,4 +622,6 @@ export const SLIGHTLY_IOS_COMPONENTS = Object.freeze([
   'alert',
   'color-scheme',
   'text-field',
+  'toolbars',
+  'menu',
 ] as const);

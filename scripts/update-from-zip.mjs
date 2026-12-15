@@ -2,7 +2,7 @@
 /**
  * Slightly iOS — Drag-and-Drop ZIP Project Updater (Cross-Platform, Zero PowerShell)
  *
- * Updates a local Slightly iOS git clone directly from an AI Studio (or GitHub) .zip download:
+ * Updates a local Slightly iOS git clone directly from a project .zip archive:
  *   - Extracts the ZIP in pure Node.js (with tar/unzip fallback for ZIP64) — never uses PowerShell.
  *   - Preserves .git/, node_modules/, .env* files, and local repo bindings.
  *   - Removes stale deleted files inside managed source folders while skipping protected directories.
@@ -620,7 +620,7 @@ export async function main(argv = process.argv.slice(2), rootDir = DEFAULT_ROOT)
 
           if (doCommitPush) {
             execSync('git add -A', { cwd: rootDir, stdio: 'inherit' });
-            execSync('git commit -m "chore: update Slightly iOS from AI Studio ZIP"', {
+            execSync('git commit -m "chore: update Slightly iOS from ZIP"', {
               cwd: rootDir,
               stdio: 'inherit',
             });

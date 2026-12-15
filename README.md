@@ -12,7 +12,7 @@
 
 ## What's Included
 
-- **24 Slightly iOS Components & Foundations:** Including `ActionSheet`, `ContextMenu`, `Slider`, `ToggleSwitch`, `TabBar`, `Typography`, `SegmentedControl`, `Window` (Electron-ready), `ColorScheme`, `TextField`, `Button`, `Sheet`, `Alert`, `Popover`, and more.
+- **26 Slightly iOS Components & Foundations:** Including `ActionSheet`, `ContextMenu`, `Menu`, `Toolbar`, `Slider`, `ToggleSwitch`, `TabBar`, `Typography`, `SegmentedControl`, `Window` (Electron-ready), `ColorScheme`, `TextField`, `Button`, `Sheet`, `Alert`, `Popover`, and more.
 - **Native CSS Blur Glass Surface:** Reliable, zero-dependency hardware-accelerated `backdrop-filter` blur, saturation vibrancy, and specular edge highlights (`LiquidGlassSurface`).
 - **Prebuilt Multi-Environment Bundles (`lib/`):**
   - **Standalone Web (jsDelivr):** Auto-updating `autoload.js`, zero-config `slightly-ios.standalone.js`, import-map `slightly-ios.cdn.js`, classic UMD `slightly-ios.umd.js`, and scoped `slightly-ios.css`.

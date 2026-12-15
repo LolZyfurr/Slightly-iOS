@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "repo": "LolZyfurr/Slightly-iOS",
   "branch": "main",
-  "contentHash": "9c9bc06cab3b0415",
-  "cssBytes": 49057,
+  "contentHash": "f6ea3ae9439f5b79",
+  "cssBytes": 49602,
   "cdn": {
     "css": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.css",
     "esm": "https://cdn.jsdelivr.net/gh/LolZyfurr/Slightly-iOS@main/lib/slightly-ios.cdn.js",
@@ -49,7 +49,14 @@
     "AlertModal",
     "ColorScheme",
     "ColorSwatch",
-    "TextField"
+    "TextField",
+    "Toolbar",
+    "ToolbarButton",
+    "ToolbarButtonGroup",
+    "ToolbarPopupButton",
+    "ToolbarPullDownButton",
+    "ToolbarSegmentedControl",
+    "Menu"
   ],
   "exports": {
     ".": "./lib/slightly-ios.js",

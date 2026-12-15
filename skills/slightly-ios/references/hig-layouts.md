@@ -147,10 +147,11 @@ export function HigSettingsRow({ label, subtitle, control, divided = false }: {
 ## 3. Navigation & Toolbar Patterns
 
 - **Primary Tab Navigation:** Use `<TabBar orientation="horizontal" />` (bottom floating capsule on compact/mobile viewports) or `<TabBar orientation="vertical" />` (compact 48px icon rail). Avoid cramming >5 tabs into a horizontal bar.
-- **Window Toolbars:** Use `<Window windowType="toolbar" toolbarContent={...} />` (`44px` height) with right-aligned compact actions (`<Button size="small" />`, `<SegmentedControl size="small" />`, `<SearchBar variant="toolbar-glass" />`).
+- **Window Toolbars:** Use `<Window windowType="toolbar" toolbarContent={...} />` (`44px` height) with right-aligned compact actions (`<Button size="small" />`, `<SegmentedControl size="small" />`, `<SearchBar variant="toolbar-glass" />`), or place XL (`36px`) floating toolbar clusters using `<ToolbarButton />`, `<ToolbarButtonGroup />`, `<ToolbarPopupButton />`, `<ToolbarPullDownButton />`, and `<ToolbarSegmentedControl />`.
+- **macOS Pull-Down Menus:** Use `<Menu />` (`244px`, `12px` radius, `24px` compact rows with `13px` SF Pro and right-aligned `⌘` shortcuts) for toolbar pull-downs and editor command menus.
 - **Picker Controls:**
-  - 2–4 mutually exclusive views: `<SegmentedControl />`
-  - 4–12 discrete choices: `<PopupButton />`
+  - 2–4 mutually exclusive views: `<SegmentedControl />` (or `<ToolbarSegmentedControl />` in XL floating toolbars)
+  - 4–12 discrete choices: `<PopupButton />` (or `<ToolbarPopupButton />`)
   - Editable + searchable suggestions: `<ComboBox />`
   - Numeric fine tuning: `<Stepper />`
   - Continuous analog values: `<Slider />`
@@ -165,7 +166,7 @@ Slightly iOS implements Liquid Glass surfaces using hardware-accelerated native 
    - Scrolling lists, settings forms, tables, and media canvases use opaque tokens (`--si-color-bg-primary`, `--si-color-bg-grouped-secondary`, `--si-color-bg-elevated-secondary`).
    - Do **not** wrap regular scrolling content cards in heavy blur or glass borders.
 2. **Control / Overlay Layer (Floating Liquid Glass):**
-   - Floating chrome (`TabBar`, `ActionSheet`, `ContextMenu`, `Popover`, `Alert`, glass `Button`s, `Notification`) floats **above** content using `LiquidGlassSurface` so underlying colors softly bleed through.
+   - Floating chrome (`TabBar`, `ActionSheet`, `ContextMenu`, `Menu`, `Toolbar*`, `Popover`, `Alert`, glass `Button`s, `Notification`) floats **above** content so underlying colors softly bleed through. Note that `Toolbar*` and `Menu` already encapsulate their own exact Figma fill/glass stacks and must not be double-wrapped inside `LiquidGlassSurface`.
 
 ---
 

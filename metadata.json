@@ -1,6 +1,0 @@
-{
-  "name": "Slightly iOS Design System",
-  "description": "Interactive React component library and playground powered by Figma design tokens, Apple HIG layouts, and native CSS backdrop-filter blur for Web (jsDelivr), Node.js, and Electron.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

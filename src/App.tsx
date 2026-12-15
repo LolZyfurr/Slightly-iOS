@@ -8,9 +8,10 @@ import {
   ChevronsUpDown,
   Columns3,
   Layers,
+  LayoutGrid,
   ListFilter,
   Loader2,
-  Menu,
+  Menu as MenuIconLucide,
   MessageSquare,
   MessageSquareMore,
   Minus,
@@ -340,6 +341,31 @@ import { TextFieldStage } from './components/TextFieldStage';
 import { TextFieldInspector } from './components/TextFieldInspector';
 import { TextFieldDocumentationView } from './components/TextFieldDocumentationView';
 import { TextFieldTokensSpecView } from './components/TextFieldTokensSpecView';
+import {
+  FIGMA_TOOLBARS_DEFAULTS,
+  Toolbar,
+  type ToolbarsConfig,
+} from './design-system/toolbars';
+import { ToolbarsStage } from './components/ToolbarsStage';
+import { ToolbarsInspector } from './components/ToolbarsInspector';
+import { ToolbarsDocumentationView } from './components/ToolbarsDocumentationView';
+import { ToolbarsTokensSpecView } from './components/ToolbarsTokensSpecView';
+import {
+  FIGMA_MENU_DEFAULTS,
+  Menu,
+  addMenuDemoItem,
+  addMenuSeparator,
+  clampMenuWidth,
+  moveMenuRow,
+  removeMenuRow,
+  updateMenuRow,
+  type MenuConfig,
+  type MenuSelectionEvent,
+} from './design-system/menu';
+import { MenuStage } from './components/MenuStage';
+import { MenuInspector } from './components/MenuInspector';
+import { MenuDocumentationView } from './components/MenuDocumentationView';
+import { MenuTokensSpecView } from './components/MenuTokensSpecView';
 import { StageBackdropLayer, type StageBackdropId } from './components/StageBackdrops';
 
 type WorkspaceView = 'playground' | 'documentation' | 'tokens';
@@ -367,7 +393,9 @@ type ComponentId =
   | 'sheet'
   | 'alert'
   | 'color-scheme'
-  | 'text-field';
+  | 'text-field'
+  | 'toolbars'
+  | 'menu';
 
 function createInitialActionSheetConfig(): ActionSheetConfig {
   return {
@@ -529,6 +557,27 @@ function createInitialTextFieldConfig(): TextFieldConfig {
   };
 }
 
+function createInitialToolbarsConfig(): ToolbarsConfig {
+  return {
+    ...FIGMA_TOOLBARS_DEFAULTS,
+    buttonGroupItems: FIGMA_TOOLBARS_DEFAULTS.buttonGroupItems.map((i) => ({ ...i })),
+    popupOptions: FIGMA_TOOLBARS_DEFAULTS.popupOptions.map((o) => ({ ...o })),
+    pullDownOptions: FIGMA_TOOLBARS_DEFAULTS.pullDownOptions.map((o) => ({ ...o })),
+    segmentedItems: FIGMA_TOOLBARS_DEFAULTS.segmentedItems.map((i) => ({ ...i })),
+  };
+}
+
+function createInitialMenuConfig(): MenuConfig {
+  return {
+    ...FIGMA_MENU_DEFAULTS,
+    entries: FIGMA_MENU_DEFAULTS.entries.map((entry) =>
+      entry.type === 'submenu'
+        ? { ...entry, items: entry.items.map((item) => ({ ...item })) }
+        : { ...entry }
+    ),
+  };
+}
+
 export default function App() {
   const [activeComponent, setActiveComponent] = useState<ComponentId>('notification');
   const [activeView, setActiveView] = useState<WorkspaceView>('playground');
@@ -679,6 +728,18 @@ export default function App() {
   const [textFieldPreviewOpen, setTextFieldPreviewOpen] = useState(false);
   const textFieldPreviewBackdropRef = useRef<HTMLDivElement | null>(null);
 
+  // Component 25: Toolbars
+  const [toolbarsConfig, setToolbarsConfig] = useState<ToolbarsConfig>(createInitialToolbarsConfig);
+  const [toolbarsActionNote, setToolbarsActionNote] = useState(
+    'Click any toolbar button, menu, or segment'
+  );
+  const [toolbarsPreviewOpen, setToolbarsPreviewOpen] = useState(false);
+
+  // Component 26: Menu
+  const [menuConfig, setMenuConfig] = useState<MenuConfig>(createInitialMenuConfig);
+  const [menuLastSelected, setMenuLastSelected] = useState<MenuSelectionEvent | null>(null);
+  const [menuPreviewOpen, setMenuPreviewOpen] = useState(false);
+
   // Interactive Controls Sheet Preview Overlay (for Slider & Toggle Switch)
   const [controlsPreviewOpen, setControlsPreviewOpen] = useState(false);
 
@@ -696,7 +757,9 @@ export default function App() {
       !formPreviewOpen &&
       !feedbackPreviewOpen &&
       !colorSchemePreviewOpen &&
-      !textFieldPreviewOpen
+      !textFieldPreviewOpen &&
+      !toolbarsPreviewOpen &&
+      !menuPreviewOpen
     ) {
       return;
     }
@@ -715,6 +778,8 @@ export default function App() {
         setFeedbackPreviewOpen(false);
         setColorSchemePreviewOpen(false);
         setTextFieldPreviewOpen(false);
+        setToolbarsPreviewOpen(false);
+        setMenuPreviewOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -733,6 +798,8 @@ export default function App() {
     feedbackPreviewOpen,
     colorSchemePreviewOpen,
     textFieldPreviewOpen,
+    toolbarsPreviewOpen,
+    menuPreviewOpen,
   ]);
 
   // Action Sheet handlers
@@ -1187,6 +1254,10 @@ export default function App() {
       setColorSchemePreviewOpen(true);
     } else if (activeComponent === 'text-field') {
       setTextFieldPreviewOpen(true);
+    } else if (activeComponent === 'toolbars') {
+      setToolbarsPreviewOpen(true);
+    } else if (activeComponent === 'menu') {
+      setMenuPreviewOpen(true);
     } else {
       setControlsPreviewOpen(true);
     }
@@ -1229,7 +1300,7 @@ export default function App() {
 
   const catalogItems: { id: ComponentId; label: string; num: string; icon: typeof Layers }[] = [
     { id: 'action-sheet', label: 'Action Sheet', num: '01', icon: Layers },
-    { id: 'context-menu', label: 'Context Menu', num: '02', icon: Menu },
+    { id: 'context-menu', label: 'Context Menu', num: '02', icon: MenuIconLucide },
     { id: 'slider', label: 'Slider', num: '03', icon: SlidersHorizontal },
     { id: 'toggle-switch', label: 'Toggle Switch', num: '04', icon: ToggleRight },
     { id: 'tab-bar', label: 'Tab Bar', num: '05', icon: PanelBottom },
@@ -1252,6 +1323,8 @@ export default function App() {
     { id: 'alert', label: 'Alert', num: '22', icon: AlertCircle },
     { id: 'color-scheme', label: 'Color Scheme', num: '23', icon: Palette },
     { id: 'text-field', label: 'Text Field', num: '24', icon: TextCursorInput },
+    { id: 'toolbars', label: 'Toolbars', num: '25', icon: LayoutGrid },
+    { id: 'menu', label: 'Menu', num: '26', icon: MenuIconLucide },
   ];
 
   return (
@@ -1335,11 +1408,11 @@ export default function App() {
         >
           <div className="flex items-center justify-between md:block">
             <div className="text-xs font-semibold text-[#5B6170]">Components</div>
-            <div className="text-xs text-[#7D8494] md:mt-1">24 built · step by step</div>
+            <div className="text-xs text-[#7D8494] md:mt-1">{catalogItems.length} components</div>
           </div>
 
           <nav
-            aria-label="Built components"
+            aria-label="Component library"
             className="mt-3 grid grid-cols-2 gap-1.5 md:grid-cols-1 md:gap-1"
           >
             {catalogItems.map((item) => {
@@ -1368,15 +1441,6 @@ export default function App() {
               );
             })}
           </nav>
-
-          <div className="mt-6 hidden border-t border-[#ECEEF2] pt-5 md:block">
-            <div className="text-xs font-semibold text-[#5B6170]">Glass Engine</div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5B6170]">
-              Hardware-accelerated native CSS{' '}
-              <code className="font-mono text-[11px] text-[#111318]">backdrop-filter</code> blur,
-              vibrancy, and specular rim highlights.
-            </p>
-          </div>
         </aside>
 
         {/* Primary Viewport */}
@@ -2657,6 +2721,143 @@ export default function App() {
               )}
 
               {activeView === 'tokens' && <TextFieldTokensSpecView config={textFieldConfig} />}
+            </>
+          )}
+
+          {/* 25: Toolbars */}
+          {activeComponent === 'toolbars' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">
+                        Toolbars
+                      </h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 65:1206–65:1554 · XL 36px Liquid Glass Button, Group,
+                        Pop-Up, Pull Down &amp; Segmented Control
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      36px tall · r:1000px · blur(6px) · {toolbarsConfig.mode}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <ToolbarsStage
+                      config={toolbarsConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setToolbarsConfig((prev) => ({ ...prev, mode }))}
+                      onActiveElementChange={(activeElement) =>
+                        setToolbarsConfig((prev) => ({ ...prev, activeElement }))
+                      }
+                      onPopupChange={(popupValue) =>
+                        setToolbarsConfig((prev) => ({ ...prev, popupValue }))
+                      }
+                      onSegmentedChange={(segmentedValue) =>
+                        setToolbarsConfig((prev) => ({ ...prev, segmentedValue }))
+                      }
+                      lastActionNote={toolbarsActionNote}
+                      onActionNote={setToolbarsActionNote}
+                    />
+                    <ToolbarsInspector
+                      config={toolbarsConfig}
+                      onChange={setToolbarsConfig}
+                      onResetDefaults={() => {
+                        setToolbarsConfig(createInitialToolbarsConfig());
+                        setToolbarsActionNote('Reset to Figma 65:1206–65:1554 defaults');
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <ToolbarsDocumentationView onOpenPreview={() => setToolbarsPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <ToolbarsTokensSpecView config={toolbarsConfig} />}
+            </>
+          )}
+
+          {/* 26: Menu */}
+          {activeComponent === 'menu' && (
+            <>
+              {activeView === 'playground' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-bold tracking-tight text-[#111318]">Menu</h1>
+                      <p className="mt-1 text-sm text-[#5B6170]">
+                        Slightly iOS Figma 65:723 · 244px macOS Liquid Glass Pull-Down Menu with
+                        Shortcuts &amp; Submenus
+                      </p>
+                    </div>
+                    <div className="font-mono text-xs text-[#5B6170] tabular-nums">
+                      {clampMenuWidth(menuConfig.width)}px · r:12px · {menuConfig.entries.length}{' '}
+                      entries
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-start gap-6 lg:flex-row">
+                    <MenuStage
+                      config={menuConfig}
+                      backdrop={backdrop}
+                      onBackdropChange={setBackdrop}
+                      onModeChange={(mode) => setMenuConfig((prev) => ({ ...prev, mode }))}
+                      lastSelected={menuLastSelected}
+                      onSelect={(event) => setMenuLastSelected(event)}
+                      onClearSelected={() => setMenuLastSelected(null)}
+                    />
+                    <MenuInspector
+                      config={menuConfig}
+                      onChange={setMenuConfig}
+                      onAddItem={() =>
+                        setMenuConfig((prev) => ({
+                          ...prev,
+                          entries: addMenuDemoItem(prev.entries),
+                        }))
+                      }
+                      onAddSeparator={() =>
+                        setMenuConfig((prev) => ({
+                          ...prev,
+                          entries: addMenuSeparator(prev.entries),
+                        }))
+                      }
+                      onUpdateRow={(id, patch) =>
+                        setMenuConfig((prev) => ({
+                          ...prev,
+                          entries: updateMenuRow(prev.entries, id, patch),
+                        }))
+                      }
+                      onRemoveRow={(id) =>
+                        setMenuConfig((prev) => ({
+                          ...prev,
+                          entries: removeMenuRow(prev.entries, id),
+                        }))
+                      }
+                      onMoveRow={(id, direction) =>
+                        setMenuConfig((prev) => ({
+                          ...prev,
+                          entries: moveMenuRow(prev.entries, id, direction),
+                        }))
+                      }
+                      onResetDefaults={() => {
+                        setMenuConfig(createInitialMenuConfig());
+                        setMenuLastSelected(null);
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeView === 'documentation' && (
+                <MenuDocumentationView onOpenPreview={() => setMenuPreviewOpen(true)} />
+              )}
+
+              {activeView === 'tokens' && <MenuTokensSpecView config={menuConfig} />}
             </>
           )}
         </main>
@@ -4494,6 +4695,92 @@ export default function App() {
                 </div>
               </LiquidGlassSurface>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Toolbars Overlay Preview (Component 25) */}
+      {toolbarsPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="toolbars-preview-overlay"
+        >
+          <div
+            onClick={() => setToolbarsPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 w-full max-w-[600px] overflow-hidden rounded-[28px] border border-white/25 shadow-2xl">
+            <div className="relative p-8">
+              <div className="pointer-events-none absolute inset-0">
+                <StageBackdropLayer backdrop={backdrop} />
+              </div>
+              <div className="relative z-10 flex flex-col items-center gap-6">
+                <div className="flex w-full items-center justify-between">
+                  <span className="rounded-lg bg-white/85 px-3 py-1 text-xs font-semibold text-[#111318] backdrop-blur-md">
+                    Toolbars · Size XL (36px)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setToolbarsPreviewOpen(false)}
+                    aria-label="Close toolbars preview"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-[#111318] backdrop-blur-md hover:bg-white"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <Toolbar
+                  mode={toolbarsConfig.mode}
+                  buttonSymbol={toolbarsConfig.buttonSymbol}
+                  buttonGroupItems={toolbarsConfig.buttonGroupItems}
+                  popupValue={toolbarsConfig.popupValue}
+                  popupOptions={toolbarsConfig.popupOptions}
+                  onPopupChange={(popupValue) =>
+                    setToolbarsConfig((prev) => ({ ...prev, popupValue }))
+                  }
+                  pullDownSymbol={toolbarsConfig.pullDownSymbol}
+                  pullDownOptions={toolbarsConfig.pullDownOptions}
+                  segmentedValue={toolbarsConfig.segmentedValue}
+                  segmentedItems={toolbarsConfig.segmentedItems}
+                  onSegmentedChange={(segmentedValue) =>
+                    setToolbarsConfig((prev) => ({ ...prev, segmentedValue }))
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Live Menu Overlay Preview (Component 26) */}
+      {menuPreviewOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          data-testid="menu-preview-overlay"
+        >
+          <div
+            onClick={() => setMenuPreviewOpen(false)}
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/45 backdrop-blur-[4px]"
+          />
+          <div className="relative z-10 flex flex-col items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setMenuPreviewOpen(false)}
+              aria-label="Close menu preview"
+              className="self-end flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#111318] shadow-md hover:bg-white"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <Menu
+              mode={menuConfig.mode}
+              width={menuConfig.width}
+              entries={menuConfig.entries}
+              onSelect={(event) => {
+                setMenuLastSelected(event);
+                setMenuPreviewOpen(false);
+              }}
+            />
           </div>
         </div>
       )}

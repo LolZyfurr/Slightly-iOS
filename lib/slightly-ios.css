@@ -350,6 +350,9 @@
   .top-1\/2 {
     top: calc(1 / 2 * 100%);
   }
+  .top-\[-5px\] {
+    top: -5px;
+  }
   .top-\[calc\(100\%\+6px\)\] {
     top: calc(100% + 6px);
   }
@@ -380,6 +383,9 @@
   .left-\[2px\] {
     left: 2px;
   }
+  .left-\[calc\(100\%\+10px\)\] {
+    left: calc(100% + 10px);
+  }
   .isolate {
     isolation: isolate;
   }
@@ -388,6 +394,9 @@
   }
   .z-20 {
     z-index: 20;
+  }
+  .z-30 {
+    z-index: 30;
   }
   .z-40 {
     z-index: 40;
@@ -439,6 +448,9 @@
   }
   .flex {
     display: flex;
+  }
+  .grid {
+    display: grid;
   }
   .hidden {
     display: none;
@@ -560,11 +572,17 @@
   .min-w-4 {
     min-width: calc(var(--spacing) * 4);
   }
+  .min-w-\[144px\] {
+    min-width: 144px;
+  }
   .min-w-\[148px\] {
     min-width: 148px;
   }
   .min-w-\[164px\] {
     min-width: 164px;
+  }
+  .min-w-\[172px\] {
+    min-width: 172px;
   }
   .flex-1 {
     flex: 1;
@@ -702,8 +720,14 @@
   .rounded-\[6px\] {
     border-radius: 6px;
   }
+  .rounded-\[8px\] {
+    border-radius: 8px;
+  }
   .rounded-\[9px\] {
     border-radius: 9px;
+  }
+  .rounded-\[12px\] {
+    border-radius: 12px;
   }
   .rounded-\[14px\] {
     border-radius: 14px;
@@ -1081,6 +1105,9 @@
   .opacity-50 {
     opacity: 50%;
   }
+  .opacity-65 {
+    opacity: 65%;
+  }
   .opacity-70 {
     opacity: 70%;
   }
@@ -1263,6 +1290,9 @@
         border-color: color-mix(in oklab, var(--color-white) 25%, transparent);
       }
     }
+    .hover\:bg-\[\#0088FF\]:hover {
+      background-color: #0088FF;
+    }
     .hover\:bg-black\/5:hover {
       background-color: color-mix(in srgb, #000 5%, transparent);
     }
@@ -1297,6 +1327,9 @@
       .hover\:bg-white\/\[0\.08\]:hover {
         background-color: color-mix(in oklab, var(--color-white) 8%, transparent);
       }
+    }
+    .hover\:text-white:hover {
+      color: var(--color-white);
     }
     .hover\:opacity-80:hover {
       opacity: 80%;

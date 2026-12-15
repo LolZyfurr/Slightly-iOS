@@ -1,9 +1,40 @@
+# Dependencies
 node_modules/
+
+# Build & output artifacts
 public/
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+server.js
+*.tsbuildinfo
+.vite/
+.cache/
+.parcel-cache/
+.turbo/
+
+# Environment & OS files
 .env*
 !.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.orig
+tmp/
+temp/
+
+# Editors & local tooling
+.vscode/
+.idea/
+bun.lock
+bun.lockb
+.playwright-cli/
+.aistudio/
+.agents/
+.claude/
+.cursor/
+.skills/
+metadata.json

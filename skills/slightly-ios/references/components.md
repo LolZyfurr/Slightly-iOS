@@ -4,7 +4,7 @@
 
 ## Exports Overview
 
-- **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 24 React components & foundations + `LiquidGlassSurface` + native CSS `backdrop-filter` blur & token helpers.
+- **`slightly-ios`** (`lib/slightly-ios.js` / `.cjs`): All 26 React components & foundations + `LiquidGlassSurface` + native CSS `backdrop-filter` blur & token helpers.
 - **`slightly-ios/tokens`** (`lib/tokens.js` / `.cjs`): Zero-React, Node-safe tokens, defaults, state helpers, and JSX/CSS code generators.
 - **`slightly-ios/electron`** (`lib/electron.js` / `.cjs`): `createSlightlyWindowOptions`, `attachSlightlyWindowEvents`, `registerSlightlyWindowIpc`, `createSlightlyPreloadBridge`, `exposeSlightlyWindowBridge`, `getSlightlyWindowHandlers`, `SLIGHTLY_IPC_CHANNELS`, `SLIGHTLY_ELECTRON_HOST_CSS`, `getSlightlyElectronHostCss`, `SLIGHTLY_TRANSPARENT_HOST_CSS`, `getSlightlyTransparentHostCss`.
 - **`slightly-ios/standalone`** (`lib/slightly-ios.standalone.js`): Self-contained browser ESM with bundled React 19, ReactDOM, Lucide icons, `renderSlightlyIOS()`, and `injectSlightlyIOSStyles()`.
@@ -220,3 +220,33 @@ import { TextField } from 'slightly-ios';
 
 - **Figma Source**: Nodes `63:3997` (Grouped Stack `272×104px`, `r:26px`, `Fills/Secondary`), `63:4009` (List Row `402×52px`, `Separators/Vibrant`), and `63:4014` (Compact Desktop `120×24px`, `r:6px`, `8px` insets).
 - **Props**: `variant?: 'grouped' | 'list-row' | 'compact'` ('grouped'), `value?`, `defaultValue?`, `onChange?: (next: string) => void`, `placeholder?`, `secondField?: boolean` (true), `secondaryValue?`, `defaultSecondaryValue?`, `onSecondaryChange?: (next: string) => void`, `secondaryPlaceholder?`, `rows?: TextFieldRowSpec[]`, `onRowChange?: (rowId: string, nextValue: string) => void`, `onSubmit?: (value: string) => void`, `mode?: 'light' | 'dark'`, `width?: number | string`, `showTopSeparator?: boolean` (true), `showText?: boolean` (true), `showClearButton?: boolean` (true), `secure?: boolean`, `disabled?: boolean`, `ariaLabel?`, `secondaryAriaLabel?`.
+
+## 25. Toolbars (`Toolbar`, `ToolbarButton`, `ToolbarButtonGroup`, `ToolbarPopupButton`, `ToolbarPullDownButton`, `ToolbarSegmentedControl`)
+
+```tsx
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarButtonGroup,
+  ToolbarPopupButton,
+  ToolbarPullDownButton,
+  ToolbarSegmentedControl,
+} from 'slightly-ios';
+```
+
+- **Figma Source**: Size XL (`36px` tall, `r:1000px`, `blur(6px)`) nodes `65:1206` (`36×36px` Button), `65:1290` (`100×36px` Button Group, `4px` gap), `65:1372` (`63×36px` Pop-Up Button), `65:1446` (`50×36px` Pull Down Button), and `65:1554` (`145×36px` 4-item Segmented Control hiding adjacent `1×20px` dividers beside selection). Exact 4-fill Liquid Glass stack and 3 inner highlights with zero extra effects.
+- **`ToolbarButton` props**: `symbol?: 'command' | 'sparkles' | 'plus' | 'share' | 'sliders' | 'layers' | 'star' | 'search'`, `customIcon?: ReactNode`, `mode?: 'light' | 'dark'`, `disabled?`, `onClick?`, `ariaLabel?`.
+- **`ToolbarButtonGroup` props**: `items?: ToolbarButtonItem[]`, `mode?`, `disabled?`, `onSelect?: (item) => void`, `ariaLabel?`.
+- **`ToolbarPopupButton` props**: `value?`, `defaultValue?`, `options?: ToolbarOption[]`, `onChange?: (nextValue, option?) => void`, `mode?`, `disabled?`, `ariaLabel?`.
+- **`ToolbarPullDownButton` props**: `symbol?`, `customIcon?`, `options?: ToolbarOption[]`, `onSelect?: (option) => void`, `mode?`, `disabled?`, `ariaLabel?`.
+- **`ToolbarSegmentedControl` props**: `items?: ToolbarButtonItem[]`, `value?`, `defaultValue?`, `onChange?: (nextValue, item?) => void`, `mode?`, `disabled?`, `ariaLabel?`.
+- **`Toolbar` props**: `variant?: 'all' | 'button' | 'button-group' | 'pop-up-button' | 'pull-down-button' | 'segmented-control'`, `mode?`, `buttonSymbol?`, `buttonGroupItems?`, `popupValue?`, `popupOptions?`, `onPopupChange?`, `pullDownSymbol?`, `pullDownOptions?`, `segmentedValue?`, `segmentedItems?`, `onSegmentedChange?`, `onButtonClick?`, `onGroupSelect?`, `onPullDownSelect?`.
+
+## 26. Menu
+
+```tsx
+import { Menu } from 'slightly-ios';
+```
+
+- **Figma Source**: Node `65:723` (`244×284px`, `padding: 5px 12px`, `r:12px`, `blur(25px) saturate(1.735)`, exact visible drop/inner shadow stacks), `24px` action rows (`13/16px` SF Pro `510`), `11px` overhanging `1px` separators (`222.666px`), `25px` bold `700` headers, `12×24px` symbol slot, right-aligned `12×16px` keyboard shortcut glyphs, disabled rows (`#BFBFBF`), and `234×24px` (`-7px` horizontal overhang, `r:8px`) submenu hover highlight.
+- **Props**: `mode?: 'light' | 'dark'`, `width?: number` (244), `entries?: MenuEntry[]` (`item | separator | header | submenu`), `onSelect?: (event: MenuSelectionEvent) => void`, `renderSymbol?: (symbol, color) => ReactNode`, `ariaLabel?`.
